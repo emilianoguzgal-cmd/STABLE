@@ -1,11 +1,88 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ThemeProvider } from '@/theme';
+import { ConfigMissing } from '@/components/ConfigMissing';
+import { Loading } from '@/components/ui';
+import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { useProfile } from '@/features/data/queries';
+import { PrivacyProvider } from '@/features/privacy';
+import { isSupabaseConfigured } from '@/lib/env';
+import { ThemeProvider, useTheme } from '@/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+function RootNavigator() {
+  const { session, loading } = useAuth();
+  const profile = useProfile();
+  const { colors, isDark } = useTheme();
+
+  const ready = !loading && (!session || !profile.isLoading);
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready]);
+
+  if (!ready) return <Loading />;
+
+  const signedIn = !!session;
+  const onboarded = profile.data?.onboarding_completed ?? false;
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          headerBackTitle: 'Atrás',
+        }}
+      >
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !onboarded}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && onboarded}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+      }),
+  );
+
   return (
-    <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          {isSupabaseConfigured ? (
+            <QueryClientProvider client={queryClient}>
+              <AuthProvider>
+                <PrivacyProvider>
+                  <RootNavigator />
+                </PrivacyProvider>
+              </AuthProvider>
+            </QueryClientProvider>
+          ) : (
+            <ConfigMissing />
+          )}
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

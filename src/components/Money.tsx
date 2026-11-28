@@ -1,0 +1,53 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Text, View, type StyleProp, type TextStyle } from 'react-native';
+
+import { formatMoney, type Cents } from '@/lib/money';
+import { usePrivacy } from '@/features/privacy';
+import { fontSize as fs, useTheme } from '@/theme';
+
+/**
+ * Muestra un monto en formato $1,234. Respeta el modo "ocultar montos".
+ * El color nunca va solo: los negativos llevan signo y, si se pide, ícono.
+ */
+export function Money({
+  cents,
+  size = fs.md,
+  weight = '600',
+  tone = 'default',
+  signed,
+  showIcon,
+  style,
+}: {
+  cents: Cents;
+  size?: number;
+  weight?: TextStyle['fontWeight'];
+  tone?: 'default' | 'auto' | 'muted' | 'inverse';
+  signed?: boolean;
+  showIcon?: boolean;
+  style?: StyleProp<TextStyle>;
+}) {
+  const { colors } = useTheme();
+  const { hidden } = usePrivacy();
+  let color = colors.text;
+  if (tone === 'muted') color = colors.textMuted;
+  if (tone === 'inverse') color = '#FFFFFF';
+  if (tone === 'auto')
+    color = cents < 0 ? colors.danger : cents > 0 ? colors.positive : colors.text;
+  const text = hidden ? '$ •••' : formatMoney(cents, { signed });
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {showIcon && !hidden && cents < 0 ? (
+        <Ionicons name="alert-circle" size={size * 0.8} color={color} />
+      ) : null}
+      <Text
+        accessibilityLabel={hidden ? 'Monto oculto' : text}
+        style={[
+          { fontSize: size, fontWeight: weight, color, fontVariant: ['tabular-nums'] },
+          style,
+        ]}
+      >
+        {text}
+      </Text>
+    </View>
+  );
+}

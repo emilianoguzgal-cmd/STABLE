@@ -39,3 +39,11 @@ Cada decisión que el documento original no definía, con la razón.
 27. **Insight de subida**: el presupuesto sugerido es lo gastado el periodo anterior redondeado a $100; el ahorro es la diferencia con lo gastado ahora. La categoría de recargos no participa (tiene su propio insight).
 28. **Notificaciones**: la del día sale a la hora del aviso de mayor prioridad y su texto junta todos los avisos del día. El avance de metas se avisa a las 8:00 pm del día en que se cruza el hito. Hoy no se programa nada cuya hora ya pasó.
 29. **"Por día"** redondea hacia abajo; el "por periodo" de metas redondea hacia arriba.
+
+## Auth y navegación
+
+30. **Rutas protegidas con `Stack.Protected`** (API de Expo Router 58): sin sesión → `(auth)`; con sesión sin onboarding → `onboarding`; con onboarding → `(tabs)` y el resto.
+31. **Sesión en AsyncStorage** (recomendación de Supabase para React Native; SecureStore tiene límite de 2 KB). El PIN sí va en SecureStore.
+32. **Si falta `.env`** la app muestra "Falta configurar STABL" en lugar de tronar.
+33. **El nombre del registro** se guarda en `profiles.display_name` desde el trigger (migración 2).
+34. **`@expo/vector-icons` (Ionicons)** para íconos; los nombres de ícono de las categorías son de Ionicons.
