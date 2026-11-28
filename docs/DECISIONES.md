@@ -57,3 +57,13 @@ Cada decisión que el documento original no definía, con la razón.
 39. **Metas en onboarding**: fecha objetivo opcional en 3, 6 o 12 meses (se puede cambiar después).
 40. **El permiso de notificaciones** se pide al continuar del paso 2 solo si eligió al menos un gasto fijo (o al crear el primer gasto fijo en Ajustes).
 41. **Prueba de integración** (`npm run test:integration`) contra Supabase local: verifica que el onboarding + 10 sincronizaciones no duplican periodos ni transacciones.
+
+## Plantillas, grupos y categorías
+
+42. **Rutas de configuración en `/config/*`** (no `/ajustes/*`) para no chocar con la pestaña Ajustes.
+43. **Borrar una plantilla = desactivarla** (`is_active = false`): deja de generar pagos y su historial se conserva. Sus pendientes del periodo actual se quitan.
+44. **Editar una plantilla fija** borra sus pendientes generados del periodo actual y los vuelve a generar (con el monto o fechas nuevos). Los pendientes "pasados" de periodos anteriores no se tocan.
+45. **Próximo cobro en frecuencias de varios meses** (bimestral, trimestral, anual…): el usuario elige el mes del próximo cobro; eso fija el ancla del ciclo.
+46. **Un grupo necesita al menos 2 gastos fijos**; un gasto solo puede estar en un grupo (si se elige en otro, se mueve). "Deshacer grupo" borra el grupo y los gastos vuelven a verse sueltos.
+47. **Categorías**: se pueden crear (nombre, ícono de una lista corta y color), renombrar, ocultar y cambiar de color. "Recargos e intereses" es de sistema: no se renombra, no se oculta ni se borra (también protegido por RLS).
+48. **Suscripciones** = gastos fijos activos de la categoría "Suscripciones". El aviso de cambio de precio compara los dos últimos cobros (pagados o pendientes, sin descartados).

@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+import { saveTemplate } from '@/features/data/mutations';
 import { syncPeriods } from '@/features/data/sync';
 import { PRESET_EXPENSES } from '@/features/onboarding/presets';
 import { saveOnboarding } from '@/features/onboarding/save';
@@ -123,6 +124,55 @@ d('sincronización idempotente (Supabase local)', () => {
     const income = await client.from('transactions').select('period_id').eq('type', 'ingreso');
     const perPeriod = new Set(income.data?.map((r) => r.period_id));
     expect(perPeriod.size).toBe(income.data?.length);
+  });
+
+  it('editar una plantilla regenera sus pendientes sin duplicar', async () => {
+    const profile = (await client.from('profiles').select('*').single()).data;
+    if (!profile) throw new Error('sin perfil');
+    const today = new Date().toISOString().slice(0, 10);
+    const period = (
+      await client
+        .from('periods')
+        .select('*')
+        .lte('start_date', today)
+        .order('start_date', { ascending: false })
+        .limit(1)
+    ).data?.[0];
+    const input = {
+      kind: 'fijo' as const,
+      name: 'Gym semanal',
+      amount: 15_000,
+      categoryId: null,
+      groupId: null,
+      frequency: 'semanal' as const,
+      everyNMonths: null,
+      dueDay: 1,
+      dueDay2: null,
+      nextDueDate: null,
+      isAutopay: false,
+    };
+    const tpl = await saveTemplate({ userId, profile, currentPeriod: period, input });
+    const countFor = async () =>
+      (await client.from('transactions').select('id,amount').eq('template_id', tpl.id)).data ?? [];
+    const before = await countFor();
+    expect(before.length).toBeGreaterThanOrEqual(1);
+    await saveTemplate({
+      userId,
+      profile,
+      currentPeriod: period,
+      input: { ...input, amount: 20_000 },
+      existing: tpl,
+    });
+    await saveTemplate({
+      userId,
+      profile,
+      currentPeriod: period,
+      input: { ...input, amount: 20_000 },
+      existing: tpl,
+    });
+    const after = await countFor();
+    expect(after.length).toBe(before.length);
+    expect(after.every((t) => t.amount === 20_000)).toBe(true);
   });
 });
 

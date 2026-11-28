@@ -1,4 +1,10 @@
-import { dueDatesInRange, nextDueDate, firstAnchor, occurrencesPerYear } from '../schedule';
+import {
+  dueDatesInRange,
+  firstAnchor,
+  nextDueDate,
+  nextDueOptions,
+  occurrencesPerYear,
+} from '../schedule';
 import type { Schedule } from '../types';
 
 const s = (partial: Partial<Schedule> & Pick<Schedule, 'frequency'>): Schedule => ({
@@ -164,5 +170,15 @@ describe('vencimientos por frecuencia', () => {
     expect(occurrencesPerYear(s({ frequency: 'mensual' }))).toBe(12);
     expect(occurrencesPerYear(s({ frequency: 'bimestral' }))).toBe(6);
     expect(occurrencesPerYear(s({ frequency: 'cada_n_meses', everyNMonths: 5 }))).toBeCloseTo(2.4);
+  });
+});
+
+describe('opciones de próximo cobro', () => {
+  it('bimestral: los próximos 2 meses posibles desde hoy', () => {
+    expect(nextDueOptions(20, 2, '2026-11-28')).toEqual(['2026-12-20', '2027-01-20']);
+    expect(nextDueOptions(28, 2, '2026-11-28')).toEqual(['2026-11-28', '2026-12-28']);
+  });
+  it('día 31 se ajusta al último día', () => {
+    expect(nextDueOptions(31, 3, '2026-11-28')).toEqual(['2026-11-30', '2026-12-31', '2027-01-31']);
   });
 });

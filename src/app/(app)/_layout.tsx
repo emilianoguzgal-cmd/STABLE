@@ -1,0 +1,32 @@
+import { Stack } from 'expo-router';
+
+import { useTheme } from '@/theme';
+
+/** Zona de la app (requiere sesión y onboarding). */
+export default function AppLayout() {
+  const { colors } = useTheme();
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: colors.background },
+    headerTintColor: colors.text,
+    headerShadowVisible: false,
+    headerBackTitle: 'Atrás',
+    headerTransparent: false,
+  } as const;
+  return (
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+    >
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen
+        name="config/gastos"
+        options={{ ...header, title: 'Gastos fijos y variables' }}
+      />
+      <Stack.Screen name="config/gasto/[id]" options={{ ...header, title: 'Gasto' }} />
+      <Stack.Screen name="config/grupos" options={{ ...header, title: 'Grupos de gastos' }} />
+      <Stack.Screen name="config/grupo/[id]" options={{ ...header, title: 'Grupo' }} />
+      <Stack.Screen name="config/categorias" options={{ ...header, title: 'Categorías' }} />
+      <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
+    </Stack>
+  );
+}

@@ -101,3 +101,17 @@ export const FREQUENCY_LABELS: Record<Frequency, string> = {
   anual: 'Anual',
   cada_n_meses: 'Cada N meses',
 };
+
+/**
+ * Opciones de "próximo cobro" para frecuencias de varios meses (bimestral, anual…):
+ * las siguientes `step` fechas posibles con ese día, desde hoy.
+ */
+export function nextDueOptions(dueDay: number, step: number, today: ISODate): ISODate[] {
+  const { year, month } = parseISODate(today);
+  const out: ISODate[] = [];
+  for (let k = 0; out.length < Math.max(1, step); k++) {
+    const d = clampedDate(year, month + k, dueDay);
+    if (d >= today) out.push(d);
+  }
+  return out;
+}

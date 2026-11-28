@@ -1,0 +1,204 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Pressable, Switch, View } from 'react-native';
+
+import {
+  Banner,
+  Button,
+  Card,
+  CategoryIcon,
+  Chip,
+  Divider,
+  Field,
+  Loading,
+  Row,
+  Screen,
+  SectionTitle,
+  T,
+  type IconName,
+} from '@/components/ui';
+import { useUserId } from '@/features/auth/AuthProvider';
+import type { Category } from '@/features/data/mappers';
+import { createCategory, updateCategory } from '@/features/data/mutations';
+import { useCategories } from '@/features/data/queries';
+import { radius, spacing, useTheme } from '@/theme';
+import { categoryColors } from '@/theme/colors';
+
+const ICONS: IconName[] = [
+  'pricetag',
+  'paw',
+  'gift',
+  'fitness',
+  'cafe',
+  'beer',
+  'book',
+  'construct',
+  'heart',
+  'airplane',
+  'bus',
+  'basket',
+];
+
+function ColorRow({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      {categoryColors.map((c) => (
+        <Pressable
+          key={c}
+          onPress={() => onChange(c)}
+          accessibilityRole="radio"
+          accessibilityLabel={`Color ${c}`}
+          accessibilityState={{ selected: c === value }}
+          style={{
+            width: 30,
+            height: 30,
+            borderRadius: radius.pill,
+            backgroundColor: c,
+            borderWidth: c === value ? 3 : 0,
+            borderColor: '#14232E',
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+export default function CategoriasScreen() {
+  const categories = useCategories();
+  const userId = useUserId();
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
+  const [newColor, setNewColor] = useState<string>(categoryColors[0]);
+  const [newIcon, setNewIcon] = useState<IconName>('pricetag');
+  const [error, setError] = useState<string | null>(null);
+
+  if (!categories.data) return <Loading />;
+
+  const refresh = () => qc.invalidateQueries();
+
+  const add = async () => {
+    if (newName.trim() === '') {
+      setError('Escribe el nombre de la categoría.');
+      return;
+    }
+    setError(null);
+    try {
+      await createCategory({ userId, name: newName, color: newColor, icon: newIcon });
+      setNewName('');
+      await refresh();
+    } catch {
+      setError('No pudimos crear la categoría.');
+    }
+  };
+
+  return (
+    <Screen edges={[]}>
+      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      <Card style={{ gap: spacing.md }}>
+        <T variant="subtitle">Nueva categoría</T>
+        <Field placeholder="Mascotas, regalos…" value={newName} onChangeText={setNewName} />
+        <Row style={{ flexWrap: 'wrap' }}>
+          {ICONS.map((i) => (
+            <Pressable
+              key={i}
+              onPress={() => setNewIcon(i)}
+              accessibilityRole="radio"
+              accessibilityLabel={`Ícono ${i}`}
+              accessibilityState={{ selected: i === newIcon }}
+              style={{ opacity: i === newIcon ? 1 : 0.45 }}
+            >
+              <CategoryIcon icon={i} color={newColor} />
+            </Pressable>
+          ))}
+        </Row>
+        <ColorRow value={newColor} onChange={setNewColor} />
+        <Button title="Crear" icon="add" onPress={add} />
+      </Card>
+
+      <SectionTitle>Tus categorías</SectionTitle>
+      <Card style={{ paddingVertical: 0 }}>
+        {categories.data.map((c, i) => (
+          <View key={c.id}>
+            {i > 0 ? <Divider /> : null}
+            <CategoryRow
+              category={c}
+              open={editing === c.id}
+              onToggle={() => setEditing(editing === c.id ? null : c.id)}
+              onChanged={refresh}
+            />
+          </View>
+        ))}
+      </Card>
+    </Screen>
+  );
+}
+
+function CategoryRow({
+  category,
+  open,
+  onToggle,
+  onChanged,
+}: {
+  category: Category;
+  open: boolean;
+  onToggle: () => void;
+  onChanged: () => Promise<unknown>;
+}) {
+  const { colors } = useTheme();
+  const [name, setName] = useState(category.name);
+  const patch = async (p: Parameters<typeof updateCategory>[1]) => {
+    await updateCategory(category.id, p);
+    await onChanged();
+  };
+  return (
+    <View style={{ paddingVertical: spacing.md, gap: spacing.md }}>
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityLabel={`Editar ${category.name}`}
+      >
+        <Row>
+          <CategoryIcon icon={category.icon} color={category.color} />
+          <T style={{ flex: 1, fontWeight: '600', opacity: category.is_hidden ? 0.5 : 1 }}>
+            {category.name}
+          </T>
+          {category.is_system ? <Chip label="Sistema" /> : null}
+          {category.is_hidden ? <Chip label="Oculta" icon="eye-off" /> : null}
+        </Row>
+      </Pressable>
+      {open ? (
+        <View style={{ gap: spacing.md }}>
+          {!category.is_system ? (
+            <Row>
+              <View style={{ flex: 1 }}>
+                <Field value={name} onChangeText={setName} accessibilityLabel="Nombre" />
+              </View>
+              <Button
+                title="Renombrar"
+                small
+                variant="secondary"
+                onPress={() => name.trim() && patch({ name: name.trim() })}
+              />
+            </Row>
+          ) : null}
+          <ColorRow value={category.color} onChange={(color) => patch({ color })} />
+          {!category.is_system ? (
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T>Ocultar al registrar gastos</T>
+              <Switch
+                value={category.is_hidden}
+                onValueChange={(v) => patch({ is_hidden: v })}
+                trackColor={{ true: colors.primary, false: colors.border }}
+              />
+            </Row>
+          ) : (
+            <T variant="caption">
+              Esta categoría la usa STABL para los recargos; no se puede ocultar.
+            </T>
+          )}
+        </View>
+      ) : null}
+    </View>
+  );
+}
