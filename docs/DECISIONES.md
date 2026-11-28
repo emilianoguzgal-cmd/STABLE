@@ -85,3 +85,11 @@ Cada decisión que el documento original no definía, con la razón.
 58. **Sugerencia de retiro de metas**: si el Saldo libre es negativo y hay metas con dinero, se sugiere tomar de la meta con más dinero, sin pasar de lo acumulado.
 59. **"¿Retomamos?"**: se muestra si el último movimiento capturado a mano (no generado) fue hace 5 días o más.
 60. **Modo oculto**: tocar la tarjeta de Saldo libre cambia todos los montos por "$ •••" (se recuerda en el teléfono).
+
+## Registro rápido
+
+61. **2 toques**: escribir el monto (el teclado abre solo) → tocar la categoría guarda. Los atajos guardan con 1 toque y siempre hay "Deshacer".
+62. **Atajos** = las 4 combinaciones categoría + monto capturadas a mano que más se repiten (mínimo 2 veces) en los últimos 400 días. Si aún no hay, no se muestran.
+63. **Presupuesto automático**: si la categoría tiene una plantilla variable activa, el gasto la consume; en "Más opciones" se puede elegir otro presupuesto o ninguno.
+64. **Fecha**: hoy, ayer o antier, sin salir del periodo actual.
+65. **Ingreso**: para ingreso FIJO la pestaña dice "Ingreso extra" (bono, aguinaldo, PTU, venta, freelance, otro). Para ingreso VARIABLE dice "Ingreso" e incluye "Pago de mi trabajo" (cuenta contra el mínimo estimado) además de los extras.

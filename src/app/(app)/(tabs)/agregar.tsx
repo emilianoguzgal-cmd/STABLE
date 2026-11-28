@@ -1,9 +1,447 @@
-import { Screen, T } from '@/components/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
+import { useMemo, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
-export default function Placeholder() {
+import { CategoryGrid } from '@/components/CategoryGrid';
+import { Money } from '@/components/Money';
+import { MoneyInput } from '@/components/MoneyInput';
+import {
+  Banner,
+  Button,
+  Card,
+  CategoryIcon,
+  Field,
+  Icon,
+  Loading,
+  OptionPill,
+  Row,
+  Screen,
+  SectionTitle,
+  Segmented,
+  T,
+} from '@/components/ui';
+import { useUserId } from '@/features/auth/AuthProvider';
+import type { Category, TemplateRow, TransactionRow } from '@/features/data/mappers';
+import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
+import { addExpense, addIncome, deleteManualTx } from '@/features/data/txMutations';
+import { useCurrentSummary } from '@/features/data/useSummary';
+import { track } from '@/lib/analytics';
+import {
+  addDays,
+  expenseImpact,
+  formatShortDate,
+  topShortcuts,
+  type ExpenseImpact,
+  type IncomeTag,
+} from '@/lib/finance';
+import { formatMoney, type Cents } from '@/lib/money';
+import { spacing, useTheme } from '@/theme';
+
+const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
+  { tag: 'bono', label: 'Bono' },
+  { tag: 'aguinaldo', label: 'Aguinaldo' },
+  { tag: 'ptu', label: 'PTU' },
+  { tag: 'venta', label: 'Venta' },
+  { tag: 'freelance', label: 'Freelance' },
+  { tag: 'otro', label: 'Otro' },
+];
+
+interface Draft {
+  amount: Cents;
+  category: Category;
+  templateId: string | null;
+  via: 'categoria' | 'atajo';
+}
+
+function variableFor(
+  categoryId: string,
+  templates: readonly TemplateRow[],
+): TemplateRow | undefined {
+  return templates.find(
+    (t) => t.kind === 'variable' && t.is_active && t.category_id === categoryId,
+  );
+}
+
+export default function Agregar() {
+  const userId = useUserId();
+  const qc = useQueryClient();
+  const { colors } = useTheme();
+  const cs = useCurrentSummary();
+  const categories = useCategories();
+  const templates = useTemplates();
+  const recent = useRecentTransactions();
+
+  const [tab, setTab] = useState<'gasto' | 'ingreso'>('gasto');
+  const [amount, setAmount] = useState<Cents | null>(null);
+  const [showMore, setShowMore] = useState(false);
+  const [note, setNote] = useState('');
+  const [dayOffset, setDayOffset] = useState(0);
+  const [budgetChoice, setBudgetChoice] = useState<'auto' | 'ninguno' | string>('auto');
+  const [warning, setWarning] = useState<{ draft: Draft; impact: ExpenseImpact } | null>(null);
+  const [saved, setSaved] = useState<{ tx: TransactionRow; label: string } | null>(null);
+  const [incomeTag, setIncomeTag] = useState<IncomeTag | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const shortcuts = useMemo(
+    () =>
+      topShortcuts(
+        (recent.data ?? []).map((t) => ({
+          type: t.type,
+          status: t.status,
+          amount: t.amount,
+          categoryId: t.category_id,
+          templateId: t.template_id,
+          generated: !!t.dedupe_key,
+        })),
+      ),
+    [recent.data],
+  );
+
+  if (!categories.data || !templates.data || !cs.period || !cs.input || !cs.profile)
+    return <Loading />;
+  const period = cs.period;
+  const input = cs.input;
+  const isVariableIncome = cs.profile.income_type === 'variable';
+  const variables = templates.data.filter((t) => t.kind === 'variable' && t.is_active);
+
+  // Fechas permitidas: hoy, ayer, antier (sin salir del periodo actual)
+  const dateOptions = [0, 1, 2]
+    .map((o) => ({ offset: o, date: addDays(cs.today, -o) }))
+    .filter((d) => d.date >= period.start_date);
+  const date = dateOptions.find((d) => d.offset === dayOffset)?.date ?? cs.today;
+
+  const resolveTemplate = (category: Category): string | null => {
+    if (budgetChoice === 'ninguno') return null;
+    if (budgetChoice !== 'auto') return budgetChoice;
+    return variableFor(category.id, templates.data)?.id ?? null;
+  };
+
+  const reset = () => {
+    setAmount(null);
+    setNote('');
+    setDayOffset(0);
+    setBudgetChoice('auto');
+    setShowMore(false);
+    setWarning(null);
+  };
+
+  const commit = async (draft: Draft, exceeded: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const tx = await addExpense({
+        userId,
+        periodId: period.id,
+        amount: draft.amount,
+        categoryId: draft.category.id,
+        templateId: draft.templateId,
+        note: note || null,
+        date,
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      track('expense_added', {
+        kind: draft.templateId ? 'variable' : 'suelto',
+        via: draft.via,
+        exceeded,
+        with_note: note.trim() !== '',
+      });
+      setSaved({ tx, label: draft.category.name });
+      reset();
+      await qc.invalidateQueries({ queryKey: ['transactions'] });
+    } catch {
+      setError('No pudimos guardar el gasto. Intenta de nuevo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const tryAdd = (draft: Draft) => {
+    const impact = expenseImpact(input, { amount: draft.amount, templateId: draft.templateId });
+    if (impact.exceeds) {
+      setWarning({ draft, impact });
+      return;
+    }
+    commit(draft, false);
+  };
+
+  const onCategory = (category: Category) => {
+    if (amount === null || amount <= 0) {
+      setError('Primero escribe el monto.');
+      return;
+    }
+    setSaved(null);
+    tryAdd({ amount, category, templateId: resolveTemplate(category), via: 'categoria' });
+  };
+
+  const onShortcut = (s: (typeof shortcuts)[number]) => {
+    const category = categories.data.find((c) => c.id === s.categoryId);
+    if (!category) return;
+    setSaved(null);
+    tryAdd({
+      amount: s.amount,
+      category,
+      templateId: s.templateId ?? variableFor(category.id, templates.data)?.id ?? null,
+      via: 'atajo',
+    });
+  };
+
+  const undo = async () => {
+    if (!saved) return;
+    await deleteManualTx(saved.tx);
+    setSaved(null);
+    await qc.invalidateQueries({ queryKey: ['transactions'] });
+  };
+
+  const saveIncome = async () => {
+    const tag: IncomeTag | null = incomeTag ?? (isVariableIncome ? 'variable' : null);
+    if (amount === null || amount <= 0) {
+      setError('Escribe el monto.');
+      return;
+    }
+    if (!tag) {
+      setError('Elige qué tipo de ingreso es.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await addIncome({ userId, periodId: period.id, amount, tag, note: note || null });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      setSaved(null);
+      reset();
+      setIncomeTag(null);
+      await qc.invalidateQueries({ queryKey: ['transactions'] });
+      setError(null);
+    } catch {
+      setError('No pudimos guardar el ingreso.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <Screen>
-      <T variant="title">agregar</T>
-    </Screen>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <Screen>
+        <Segmented
+          options={[
+            { value: 'gasto', label: 'Gasto' },
+            { value: 'ingreso', label: isVariableIncome ? 'Ingreso' : 'Ingreso extra' },
+          ]}
+          value={tab}
+          onChange={(v) => {
+            setTab(v);
+            setError(null);
+            setWarning(null);
+          }}
+        />
+
+        {saved ? (
+          <Banner
+            tone="positive"
+            icon="checkmark-circle"
+            title={`Guardado en ${saved.label}`}
+            action={
+              <Row>
+                <Money cents={saved.tx.amount} />
+                <View style={{ flex: 1 }} />
+                <Button title="Deshacer" small variant="ghost" onPress={undo} />
+              </Row>
+            }
+          />
+        ) : null}
+        {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+
+        <MoneyInput
+          big
+          value={amount}
+          onChange={(v) => {
+            setAmount(v);
+            setError(null);
+            setWarning(null);
+          }}
+          autoFocus
+          placeholder="0"
+        />
+
+        {warning ? (
+          <Card style={{ gap: spacing.sm, borderColor: colors.warning }}>
+            <Row>
+              <Icon name="warning" color={colors.warning} />
+              <T style={{ fontWeight: '700', flex: 1 }}>
+                Con este gasto te faltarían {formatMoney(warning.impact.shortfall)}
+              </T>
+            </Row>
+            <T variant="caption">
+              Tu Saldo libre quedaría en {formatMoney(warning.impact.after)} para cubrir lo que ya
+              está comprometido. Tú decides.
+            </T>
+            <Row>
+              <Button
+                title="Cancelar"
+                variant="secondary"
+                small
+                style={{ flex: 1 }}
+                onPress={() => setWarning(null)}
+              />
+              <Button
+                title="Agregar de todos modos"
+                small
+                style={{ flex: 1 }}
+                loading={busy}
+                onPress={() => commit(warning.draft, true)}
+              />
+            </Row>
+          </Card>
+        ) : null}
+
+        {tab === 'gasto' ? (
+          <>
+            {shortcuts.length > 0 && !warning ? (
+              <>
+                <SectionTitle>Atajos</SectionTitle>
+                <Row style={{ flexWrap: 'wrap' }}>
+                  {shortcuts.map((s) => {
+                    const c = categories.data.find((x) => x.id === s.categoryId);
+                    if (!c) return null;
+                    return (
+                      <Pressable
+                        key={`${s.categoryId}-${s.amount}`}
+                        onPress={() => onShortcut(s)}
+                        disabled={busy}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Atajo ${c.name} ${formatMoney(s.amount)}`}
+                        style={({ pressed }) => ({
+                          width: '48%',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: spacing.sm,
+                          padding: spacing.sm,
+                          borderRadius: 12,
+                          backgroundColor: pressed ? colors.cardAlt : colors.card,
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                        })}
+                      >
+                        <CategoryIcon icon={c.icon} color={c.color} size={30} />
+                        <View style={{ flex: 1 }}>
+                          <T numberOfLines={1} variant="caption" color={colors.text}>
+                            {c.name}
+                          </T>
+                          <Money cents={s.amount} size={14} weight="700" />
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </Row>
+              </>
+            ) : null}
+
+            {!warning ? (
+              <>
+                <SectionTitle>Toca la categoría para guardar</SectionTitle>
+                <CategoryGrid categories={categories.data} onSelect={onCategory} />
+              </>
+            ) : null}
+
+            <Pressable
+              onPress={() => setShowMore((s) => !s)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showMore }}
+            >
+              <Row style={{ justifyContent: 'center', paddingVertical: spacing.sm }}>
+                <T variant="caption">Más opciones (nota, fecha, presupuesto)</T>
+                <Icon
+                  name={showMore ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={colors.textMuted}
+                />
+              </Row>
+            </Pressable>
+            {showMore ? (
+              <Card style={{ gap: spacing.md }}>
+                <Field
+                  label="Nota"
+                  placeholder="Tacos con amigos…"
+                  value={note}
+                  onChangeText={setNote}
+                  maxLength={200}
+                />
+                <T variant="label">Fecha</T>
+                <Row style={{ flexWrap: 'wrap' }}>
+                  {dateOptions.map((d) => (
+                    <OptionPill
+                      key={d.offset}
+                      label={
+                        d.offset === 0 ? 'Hoy' : d.offset === 1 ? 'Ayer' : formatShortDate(d.date)
+                      }
+                      selected={dayOffset === d.offset}
+                      onPress={() => setDayOffset(d.offset)}
+                    />
+                  ))}
+                </Row>
+                {variables.length > 0 ? (
+                  <>
+                    <T variant="label">¿De qué presupuesto sale?</T>
+                    <Row style={{ flexWrap: 'wrap' }}>
+                      <OptionPill
+                        label="Según categoría"
+                        selected={budgetChoice === 'auto'}
+                        onPress={() => setBudgetChoice('auto')}
+                      />
+                      {variables.map((v) => (
+                        <OptionPill
+                          key={v.id}
+                          label={v.name}
+                          selected={budgetChoice === v.id}
+                          onPress={() => setBudgetChoice(v.id)}
+                        />
+                      ))}
+                      <OptionPill
+                        label="Ninguno"
+                        selected={budgetChoice === 'ninguno'}
+                        onPress={() => setBudgetChoice('ninguno')}
+                      />
+                    </Row>
+                  </>
+                ) : null}
+              </Card>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <T variant="label">¿Qué tipo de ingreso es?</T>
+            <Row style={{ flexWrap: 'wrap' }}>
+              {isVariableIncome ? (
+                <OptionPill
+                  label="Pago de mi trabajo"
+                  selected={incomeTag === null || incomeTag === 'variable'}
+                  onPress={() => setIncomeTag('variable')}
+                />
+              ) : null}
+              {EXTRA_TAGS.map((t) => (
+                <OptionPill
+                  key={t.tag}
+                  label={t.label}
+                  selected={incomeTag === t.tag}
+                  onPress={() => setIncomeTag(t.tag)}
+                />
+              ))}
+            </Row>
+            <T variant="caption">
+              {isVariableIncome
+                ? 'Lo que te pagan por tu trabajo reemplaza a tu mínimo estimado cuando lo supera. Los extras se suman aparte.'
+                : 'Se suma a este periodo y no cambia tu ingreso fijo.'}
+            </T>
+            <Field label="Nota (opcional)" value={note} onChangeText={setNote} maxLength={200} />
+            <Button title="Guardar ingreso" icon="add-circle" onPress={saveIncome} loading={busy} />
+          </>
+        )}
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
