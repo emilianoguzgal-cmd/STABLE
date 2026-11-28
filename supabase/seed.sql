@@ -2,7 +2,7 @@
 -- Correo: prueba@stabl.mx   Contraseña: stabl1234
 -- Las fechas son relativas a hoy (zona America/Monterrey) para que el periodo actual siempre tenga datos.
 -- Llaves de idempotencia iguales a las de la app:
---   ingreso fijo: 'income:<inicio_periodo>'   pendientes: 'tpl:<template_id>:<fecha>'
+--   ingreso fijo: 'income:<id_periodo>'   pendientes: 'tpl:<template_id>:<fecha>'
 
 do $$
 declare
@@ -119,8 +119,8 @@ begin
   -- Ingreso fijo al inicio de cada periodo
   insert into public.transactions (user_id, period_id, type, amount, status, date, paid_at, income_tag, dedupe_key)
   values
-    (uid, per_prev, 'ingreso', 1400000, 'pagado', prev_start, prev_start, 'fijo', 'income:' || prev_start),
-    (uid, per_cur, 'ingreso', 1400000, 'pagado', cur_start, cur_start, 'fijo', 'income:' || cur_start);
+    (uid, per_prev, 'ingreso', 1400000, 'pagado', prev_start, prev_start, 'fijo', 'income:' || per_prev),
+    (uid, per_cur, 'ingreso', 1400000, 'pagado', cur_start, cur_start, 'fijo', 'income:' || per_cur);
 
   -- Vencimientos de plantillas fijas en ambos periodos (mensual y bimestral)
   for r in select * from public.expense_templates where user_id = uid and kind = 'fijo' loop

@@ -12,7 +12,8 @@ import type {
 } from './types';
 
 /** Llaves de idempotencia: la base tiene unique(user_id, dedupe_key). */
-export const incomeDedupeKey = (periodStart: ISODate) => `income:${periodStart}`;
+/** Por id de periodo: si el usuario cambia el tipo de periodo, el ingreso no se duplica. */
+export const incomeDedupeKey = (periodId: string) => `income:${periodId}`;
 export const templateDedupeKey = (templateId: string, date: ISODate) => `tpl:${templateId}:${date}`;
 
 export interface GeneratedItem {
@@ -34,6 +35,7 @@ export interface GeneratedItem {
  */
 export function generatePeriodItems(args: {
   period: PeriodRange;
+  periodId: string;
   templates: readonly FinanceTemplate[];
   incomeType: IncomeType;
   incomeAmount: Cents;
@@ -48,7 +50,7 @@ export function generatePeriodItems(args: {
       incomeTag: 'fijo',
       templateId: null,
       categoryId: null,
-      dedupeKey: incomeDedupeKey(args.period.start),
+      dedupeKey: incomeDedupeKey(args.periodId),
     });
   }
   const dues: GeneratedItem[] = [];

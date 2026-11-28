@@ -47,3 +47,13 @@ Cada decisión que el documento original no definía, con la razón.
 32. **Si falta `.env`** la app muestra "Falta configurar STABL" en lugar de tronar.
 33. **El nombre del registro** se guarda en `profiles.display_name` desde el trigger (migración 2).
 34. **`@expo/vector-icons` (Ionicons)** para íconos; los nombres de ícono de las categorías son de Ionicons.
+
+## Onboarding
+
+35. **Gasolina va como presupuesto variable** (no como fijo): se gasta en varias cargas, así que encaja mejor como "variable con presupuesto por periodo".
+36. **El onboarding es idempotente**: si se interrumpe y se repite, primero limpia lo que haya quedado (el usuario todavía no tiene datos reales) y vuelve a guardar.
+37. **El primer periodo de la cuenta ya nace "revisado"** (no hay nada que cerrar).
+38. **El PIN es requisito para la biometría**: si la huella/rostro falla, se usa el PIN.
+39. **Metas en onboarding**: fecha objetivo opcional en 3, 6 o 12 meses (se puede cambiar después).
+40. **El permiso de notificaciones** se pide al continuar del paso 2 solo si eligió al menos un gasto fijo (o al crear el primer gasto fijo en Ajustes).
+41. **Prueba de integración** (`npm run test:integration`) contra Supabase local: verifica que el onboarding + 10 sincronizaciones no duplican periodos ni transacciones.

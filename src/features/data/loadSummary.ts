@@ -1,0 +1,42 @@
+import { computePeriodSummary, getPeriodForDate, todayIn, type PeriodSummary } from '@/lib/finance';
+import { supabase } from '@/lib/supabase/client';
+import { must } from '@/lib/supabase/result';
+
+import { periodConfigOf, type PeriodRow, type Profile } from './mappers';
+import { buildSummaryInput } from './useSummary';
+
+/** Carga datos de un periodo y calcula su resumen (fuera de React). */
+export async function loadPeriodSummary(
+  profile: Profile,
+  period: PeriodRow,
+  opts: { ignoreEstimate?: boolean; today?: string } = {},
+): Promise<PeriodSummary> {
+  const [transactions, templates, movements] = await Promise.all([
+    supabase.from('transactions').select('*').eq('period_id', period.id).then(must),
+    supabase.from('expense_templates').select('*').then(must),
+    supabase.from('goal_movements').select('*').eq('period_id', period.id).then(must),
+  ]);
+  return computePeriodSummary(
+    buildSummaryInput({
+      profile,
+      period,
+      transactions,
+      templates,
+      movements,
+      today: opts.today,
+      ignoreEstimate: opts.ignoreEstimate,
+    }),
+  );
+}
+
+export async function loadCurrentSummary(
+  profile: Profile,
+): Promise<{ period: PeriodRow; summary: PeriodSummary } | null> {
+  const range = getPeriodForDate(periodConfigOf(profile), todayIn(profile.timezone));
+  const rows = must(
+    await supabase.from('periods').select('*').eq('start_date', range.start).limit(1),
+  );
+  const period = rows[0];
+  if (!period) return null;
+  return { period, summary: await loadPeriodSummary(profile, period) };
+}

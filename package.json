@@ -67,7 +67,9 @@
     "test": "jest",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
+    "test:integration": "STABL_INTEGRATION=1 jest --config jest.integration.config.js",
+    "check": "npm run typecheck && npm run lint && npm test -- --silent"
   },
   "private": true,
   "jest": {
@@ -77,6 +79,10 @@
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.integration\\.test\\.ts$"
+    ]
   }
 }

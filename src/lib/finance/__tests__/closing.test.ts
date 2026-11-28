@@ -49,6 +49,7 @@ describe('inicio de periodo', () => {
   it('crea el ingreso fijo y un pendiente por cada vencimiento dentro del periodo', () => {
     const items = generatePeriodItems({
       period,
+      periodId: 'p1',
       templates,
       incomeType: 'fijo',
       incomeAmount: pesos(10000),
@@ -63,7 +64,7 @@ describe('inicio de periodo', () => {
         incomeTag: 'fijo',
         templateId: null,
         categoryId: null,
-        dedupeKey: incomeDedupeKey(period.start),
+        dedupeKey: incomeDedupeKey('p1'),
       },
     ]);
     const gastos = items.filter((i) => i.type === 'gasto');
@@ -79,8 +80,20 @@ describe('inicio de periodo', () => {
   });
 
   it('es determinista: generar dos veces da las mismas llaves (idempotente con la base)', () => {
-    const a = generatePeriodItems({ period, templates, incomeType: 'fijo', incomeAmount: 1 });
-    const b = generatePeriodItems({ period, templates, incomeType: 'fijo', incomeAmount: 1 });
+    const a = generatePeriodItems({
+      period,
+      periodId: 'p1',
+      templates,
+      incomeType: 'fijo',
+      incomeAmount: 1,
+    });
+    const b = generatePeriodItems({
+      period,
+      periodId: 'p1',
+      templates,
+      incomeType: 'fijo',
+      incomeAmount: 1,
+    });
     expect(a.map((i) => i.dedupeKey)).toEqual(b.map((i) => i.dedupeKey));
     expect(new Set(a.map((i) => i.dedupeKey)).size).toBe(a.length);
   });
@@ -88,6 +101,7 @@ describe('inicio de periodo', () => {
   it('ingreso variable no crea transacción (se usa el estimado)', () => {
     const items = generatePeriodItems({
       period,
+      periodId: 'p1',
       templates: [],
       incomeType: 'variable',
       incomeAmount: pesos(8000),
@@ -97,7 +111,13 @@ describe('inicio de periodo', () => {
 
   it('ingreso fijo en 0 no crea transacción', () => {
     expect(
-      generatePeriodItems({ period, templates: [], incomeType: 'fijo', incomeAmount: 0 }),
+      generatePeriodItems({
+        period,
+        periodId: 'p1',
+        templates: [],
+        incomeType: 'fijo',
+        incomeAmount: 0,
+      }),
     ).toEqual([]);
   });
 });

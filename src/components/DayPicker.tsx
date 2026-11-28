@@ -1,0 +1,61 @@
+import { Pressable, ScrollView, Text } from 'react-native';
+
+import { radius, spacing, useTheme } from '@/theme';
+
+import { T } from './ui';
+
+/** Selector horizontal de día del mes (1–31). */
+export function DayPicker({
+  value,
+  onChange,
+  label,
+  max = 31,
+}: {
+  value: number;
+  onChange: (day: number) => void;
+  label?: string;
+  max?: number;
+}) {
+  const { colors } = useTheme();
+  const days = Array.from({ length: max }, (_, i) => i + 1);
+  return (
+    <>
+      {label ? <T variant="label">{label}</T> : null}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 6 }}
+      >
+        {days.map((d) => {
+          const selected = d === value;
+          return (
+            <Pressable
+              key={d}
+              onPress={() => onChange(d)}
+              accessibilityRole="radio"
+              accessibilityLabel={`Día ${d}`}
+              accessibilityState={{ selected }}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: radius.pill,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: selected ? colors.primary : colors.card,
+                borderWidth: 1,
+                borderColor: selected ? colors.primary : colors.border,
+                marginVertical: spacing.xs,
+              }}
+            >
+              <Text
+                style={{ color: selected ? colors.primaryText : colors.text, fontWeight: '700' }}
+              >
+                {d}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </>
+  );
+}
