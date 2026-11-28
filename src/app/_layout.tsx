@@ -13,10 +13,12 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
 import { PrivacyProvider } from '@/features/privacy';
 import { LockProvider, useLock } from '@/features/security/LockProvider';
+import { initAnalytics } from '@/lib/analyticsClient';
 import { isSupabaseConfigured } from '@/lib/env';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+initAnalytics();
 
 function RootNavigator() {
   const { session, loading } = useAuth();

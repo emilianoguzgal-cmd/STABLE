@@ -125,3 +125,10 @@ Cada decisión que el documento original no definía, con la razón.
 83. **Los vencidos se avisan como "de hoy"** (siguen pendientes). Los vencimientos futuros se proyectan desde las plantillas aunque su periodo aún no exista.
 84. **Revisión semanal**: semana de lunes a domingo; se abre desde la notificación del domingo 7:00 pm o desde una tarjeta en Inicio los domingos y lunes. Se puede apagar en Ajustes → Notificaciones.
 85. **Celebraciones**: modal pequeño con vibración suave (primer periodo completo, cierre con saldo a favor, meta al 50% y al 100%). Sin rachas ni puntos.
+
+## Analítica
+
+86. **PostHog solo si hay `EXPO_PUBLIC_POSTHOG_KEY`**; sin llave no se crea el cliente y `track()` no hace nada.
+87. **Eventos anónimos por dispositivo**: no se llama `identify` (ni correo ni id de usuario). Al cerrar sesión se hace `reset()`.
+88. **Filtro de privacidad en `track()`**: cualquier propiedad cuyo nombre parezca monto, saldo, correo, nombre o nota se elimina antes de enviar. Sin captura automática de pantallas, ciclo de vida ni grabación de sesión.
+89. **Propiedades que sí se mandan**: tipo de gasto (suelto/variable), origen (categoría/atajo/deslizar/detalle/grupo), banderas (excedió, editado, tiene fecha objetivo) y conteos.

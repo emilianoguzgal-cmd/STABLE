@@ -15,6 +15,7 @@
 | 11. Historial con insights | ✅ |
 | 12. Seguridad y cuenta | ✅ |
 | 13. Notificaciones, revisión semanal y celebraciones | ✅ |
+| 14. Analítica (PostHog) | ✅ |
 
 ## Bloqueos (más de 3 intentos)
 

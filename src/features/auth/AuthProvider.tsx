@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { resetAnalytics } from '@/lib/analyticsClient';
 import { isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // El PIN es de esta cuenta en este teléfono: se borra al salir
         await clearSecurity().catch(() => undefined);
         await supabase.auth.signOut();
+        resetAnalytics();
         queryClient.clear();
       },
     }),

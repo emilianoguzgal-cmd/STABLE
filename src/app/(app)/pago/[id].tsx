@@ -102,7 +102,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
     run(async () => {
       await markPaid(tx, amount !== tx.amount ? amount : undefined);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-      track('payment_marked_paid', { source: 'detalle', amount_changed: amount !== tx.amount });
+      track('payment_marked_paid', { source: 'detalle', edited: amount !== tx.amount });
     });
   };
 
