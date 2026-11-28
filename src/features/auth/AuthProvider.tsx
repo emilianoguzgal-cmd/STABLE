@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import { isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 
+import { clearSecurity } from '../security/pin';
+
 interface AuthValue {
   session: Session | null;
   userId: string | null;
@@ -47,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       userId: session?.user.id ?? null,
       loading,
       signOut: async () => {
+        // El PIN es de esta cuenta en este teléfono: se borra al salir
+        await clearSecurity().catch(() => undefined);
         await supabase.auth.signOut();
         queryClient.clear();
       },

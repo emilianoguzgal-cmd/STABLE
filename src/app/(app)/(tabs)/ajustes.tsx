@@ -1,35 +1,186 @@
-import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
+import { useRouter, type Href } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Divider, Icon, ListItem, Screen, T } from '@/components/ui';
+import {
+  Banner,
+  Button,
+  Card,
+  Divider,
+  Field,
+  Icon,
+  ListItem,
+  Screen,
+  SectionTitle,
+  Segmented,
+  T,
+  type IconName,
+} from '@/components/ui';
+import { deleteAccount, exportCsv } from '@/features/account/service';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useProfile } from '@/features/data/queries';
+import { useTheme, type ThemeMode } from '@/theme';
+import { spacing } from '@/theme';
+
+interface LinkItem {
+  title: string;
+  subtitle?: string;
+  icon: IconName;
+  href: Href;
+}
+
+function LinkList({ items }: { items: LinkItem[] }) {
+  const router = useRouter();
+  return (
+    <Card style={{ paddingVertical: 0 }}>
+      {items.map((l, i) => (
+        <View key={l.title}>
+          {i > 0 ? <Divider /> : null}
+          <ListItem
+            title={l.title}
+            subtitle={l.subtitle}
+            left={<Icon name={l.icon} />}
+            onPress={() => router.push(l.href)}
+            chevron
+          />
+        </View>
+      ))}
+    </Card>
+  );
+}
 
 export default function Ajustes() {
-  const router = useRouter();
-  const { signOut } = useAuth();
-  const links = [
-    { title: 'Gastos fijos y variables', icon: 'calendar', href: '/config/gastos' },
-    { title: 'Grupos de gastos', icon: 'albums', href: '/config/grupos' },
-    { title: 'Categorías y colores', icon: 'color-palette', href: '/config/categorias' },
-    { title: 'Suscripciones', icon: 'play-circle', href: '/suscripciones' },
-  ] as const;
+  const { signOut, session } = useAuth();
+  const { mode, setMode, colors } = useTheme();
+  const profile = useProfile();
+  const [exporting, setExporting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteText, setDeleteText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const p = profile.data;
+  const incomeSubtitle = p
+    ? `${p.income_type === 'fijo' ? 'Fijo' : 'Variable'} · ${
+        p.period_type === 'quincenal'
+          ? `quincenal (días ${p.period_start_day1} y ${p.period_start_day2})`
+          : `mensual (día ${p.period_start_day1})`
+      }`
+    : undefined;
+
+  const doExport = async () => {
+    setExporting(true);
+    setMsg(null);
+    try {
+      await exportCsv();
+    } catch {
+      setMsg('No pudimos exportar. Intenta de nuevo.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const doDelete = async () => {
+    setBusy(true);
+    try {
+      await deleteAccount();
+    } catch {
+      setMsg('No pudimos borrar la cuenta. Revisa tu conexión.');
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen>
       <T variant="title">Ajustes</T>
-      <Card style={{ paddingVertical: 0 }}>
-        {links.map((l, i) => (
-          <View key={l.href}>
-            {i > 0 ? <Divider /> : null}
-            <ListItem
-              title={l.title}
-              left={<Icon name={l.icon} />}
-              onPress={() => router.push(l.href)}
-              chevron
-            />
-          </View>
-        ))}
+      {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
+      {msg ? <Banner tone="danger" icon="alert-circle" title={msg} /> : null}
+
+      <SectionTitle>Tu dinero</SectionTitle>
+      <LinkList
+        items={[
+          {
+            title: 'Ingreso y periodo',
+            subtitle: incomeSubtitle,
+            icon: 'wallet',
+            href: '/config/ingreso',
+          },
+          { title: 'Gastos fijos y variables', icon: 'calendar', href: '/config/gastos' },
+          { title: 'Grupos de gastos', icon: 'albums', href: '/config/grupos' },
+          { title: 'Categorías y colores', icon: 'color-palette', href: '/config/categorias' },
+          { title: 'Suscripciones', icon: 'play-circle', href: '/suscripciones' },
+        ]}
+      />
+
+      <SectionTitle>App</SectionTitle>
+      <Card style={{ gap: spacing.sm }}>
+        <T variant="label">Apariencia</T>
+        <Segmented<ThemeMode>
+          options={[
+            { value: 'system', label: 'Sistema' },
+            { value: 'light', label: 'Claro' },
+            { value: 'dark', label: 'Oscuro' },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
       </Card>
-      <Button title="Cerrar sesión" variant="secondary" onPress={signOut} />
+      <LinkList
+        items={[
+          {
+            title: 'PIN y biometría',
+            subtitle: 'Bloqueo automático',
+            icon: 'lock-closed',
+            href: '/config/seguridad',
+          },
+          { title: 'Notificaciones', icon: 'notifications', href: '/config/notificaciones' },
+        ]}
+      />
+      <Card style={{ gap: 2 }}>
+        <T variant="label">Moneda</T>
+        <T>MXN · Peso mexicano</T>
+      </Card>
+
+      <SectionTitle>Tus datos</SectionTitle>
+      <Button
+        title="Exportar movimientos (CSV)"
+        icon="download"
+        variant="secondary"
+        onPress={doExport}
+        loading={exporting}
+      />
+      <Button title="Cerrar sesión" icon="log-out" variant="secondary" onPress={signOut} />
+      {!confirmDelete ? (
+        <Button
+          title="Borrar mi cuenta"
+          icon="trash"
+          variant="ghost"
+          onPress={() => setConfirmDelete(true)}
+        />
+      ) : (
+        <Card style={{ gap: spacing.md, borderColor: colors.danger }}>
+          <T style={{ fontWeight: '700' }}>¿Seguro? Esto borra tu cuenta y todos tus datos.</T>
+          <T variant="caption">No se puede deshacer. Si quieres, exporta tus movimientos antes.</T>
+          <Field
+            label='Escribe "BORRAR" para confirmar'
+            value={deleteText}
+            onChangeText={setDeleteText}
+            autoCapitalize="characters"
+          />
+          <Button
+            title="Borrar definitivamente"
+            variant="danger"
+            disabled={deleteText.trim().toUpperCase() !== 'BORRAR'}
+            onPress={doDelete}
+            loading={busy}
+          />
+          <Button title="Cancelar" variant="ghost" onPress={() => setConfirmDelete(false)} />
+        </Card>
+      )}
+      <T variant="caption" align="center">
+        STABL {Constants.expoConfig?.version ?? ''} · Tranquilidad financiera
+      </T>
     </Screen>
   );
 }

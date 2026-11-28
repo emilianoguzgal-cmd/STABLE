@@ -9,6 +9,7 @@ import { join } from 'path';
 
 import { finishClosing, loadClosingState } from '@/features/closing/service';
 import { saveTemplate } from '@/features/data/mutations';
+import { updateIncomeAndPeriod } from '@/features/data/profileMutations';
 import { syncPeriods } from '@/features/data/sync';
 import { PRESET_EXPENSES } from '@/features/onboarding/presets';
 import { saveOnboarding } from '@/features/onboarding/save';
@@ -174,6 +175,37 @@ d('sincronización idempotente (Supabase local)', () => {
     const after = await countFor();
     expect(after.length).toBe(before.length);
     expect(after.every((t) => t.amount === 20_000)).toBe(true);
+  });
+
+  it('cambiar ingreso y periodo no duplica el ingreso fijo', async () => {
+    const profile = (await client.from('profiles').select('*').single()).data;
+    if (!profile) throw new Error('sin perfil');
+    for (let i = 0; i < 3; i++) {
+      await updateIncomeAndPeriod({
+        profile: (await client.from('profiles').select('*').single()).data ?? profile,
+        incomeType: 'fijo',
+        incomeAmount: 2_000_000,
+        period: { type: 'mensual', startDay: 1 },
+      });
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const cur = (
+      await client.from('periods').select('*').lte('start_date', today).gte('end_date', today)
+    ).data;
+    expect(cur).toHaveLength(1);
+    const income = await client
+      .from('transactions')
+      .select('amount')
+      .eq('type', 'ingreso')
+      .eq('period_id', cur?.[0]?.id ?? '');
+    expect(income.data).toEqual([{ amount: 2_000_000 }]);
+    // Regresa a quincenal para las siguientes pruebas
+    await updateIncomeAndPeriod({
+      profile: (await client.from('profiles').select('*').single()).data ?? profile,
+      incomeType: 'fijo',
+      incomeAmount: 1_000_000,
+      period: { type: 'quincenal', startDay1: 1, startDay2: 16 },
+    });
   });
 
   it('el cierre es idempotente: el sobrante se aplica una sola vez', async () => {

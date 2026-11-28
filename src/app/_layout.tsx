@@ -7,10 +7,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConfigMissing } from '@/components/ConfigMissing';
+import { LockScreen } from '@/components/LockScreen';
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
 import { PrivacyProvider } from '@/features/privacy';
+import { LockProvider, useLock } from '@/features/security/LockProvider';
 import { isSupabaseConfigured } from '@/lib/env';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -19,7 +21,6 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 function RootNavigator() {
   const { session, loading } = useAuth();
   const profile = useProfile();
-  const { colors, isDark } = useTheme();
 
   const ready = !loading && (!session || !profile.isLoading);
   useEffect(() => {
@@ -31,6 +32,16 @@ function RootNavigator() {
   const signedIn = !!session;
   const onboarded = profile.data?.onboarding_completed ?? false;
 
+  return (
+    <LockProvider enabled={signedIn && onboarded}>
+      <Navigator signedIn={signedIn} onboarded={onboarded} />
+    </LockProvider>
+  );
+}
+
+function Navigator({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolean }) {
+  const { colors, isDark } = useTheme();
+  const { locked } = useLock();
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -54,6 +65,7 @@ function RootNavigator() {
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>
+      {locked ? <LockScreen /> : null}
     </>
   );
 }

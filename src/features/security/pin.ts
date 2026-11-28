@@ -8,6 +8,7 @@ import * as SecureStore from 'expo-secure-store';
  */
 const PIN_HASH = 'stabl.pin.hash';
 const PIN_SALT = 'stabl.pin.salt';
+const PIN_LEN = 'stabl.pin.len';
 const BIOMETRIC = 'stabl.biometric';
 const LOCK_MODE = 'stabl.lockMode';
 
@@ -42,7 +43,23 @@ export async function setPin(pin: string): Promise<void> {
   const salt = Crypto.randomUUID();
   await SecureStore.setItemAsync(PIN_SALT, salt);
   await SecureStore.setItemAsync(PIN_HASH, await hashPin(pin, salt));
+  await SecureStore.setItemAsync(PIN_LEN, String(pin.length));
   if ((await getLockMode()) === 'desactivado') await setLockMode('inmediato');
+}
+
+export async function getPinLength(): Promise<number> {
+  const v = Number(await SecureStore.getItemAsync(PIN_LEN));
+  return v >= 4 && v <= 6 ? v : 4;
+}
+
+export async function removePin(): Promise<void> {
+  await Promise.all([
+    SecureStore.deleteItemAsync(PIN_HASH),
+    SecureStore.deleteItemAsync(PIN_SALT),
+    SecureStore.deleteItemAsync(PIN_LEN),
+    SecureStore.deleteItemAsync(BIOMETRIC),
+  ]);
+  await setLockMode('desactivado');
 }
 
 export async function verifyPin(pin: string): Promise<boolean> {
@@ -58,6 +75,7 @@ export async function clearSecurity(): Promise<void> {
   await Promise.all([
     SecureStore.deleteItemAsync(PIN_HASH),
     SecureStore.deleteItemAsync(PIN_SALT),
+    SecureStore.deleteItemAsync(PIN_LEN),
     SecureStore.deleteItemAsync(BIOMETRIC),
     SecureStore.deleteItemAsync(LOCK_MODE),
   ]);

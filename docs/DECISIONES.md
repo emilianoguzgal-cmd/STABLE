@@ -106,3 +106,14 @@ Cada decisión que el documento original no definía, con la razón.
 70. **Tres vistas**: Calendario (gasto por día con puntos de color por categoría; tocar un día muestra sus movimientos), Resumen (ingresos, gastos, sobrante, barras por categoría y % vs periodo anterior + "Lo que vimos") y Movimientos (todo, incluidos ajustes, ingresos y descartados).
 71. **Sobrante del resumen** = ingresos reales + ajustes − gastos pagados (no incluye el estimado del ingreso variable ni los apartados a metas).
 72. **Subidas de gasto en ámbar con flecha** (no en rojo): el rojo se reserva para vencido y sobregiro.
+
+## Seguridad y cuenta
+
+73. **PIN de 4 a 6 números** guardado como SHA-256 con sal aleatoria en SecureStore (nunca en texto ni en la base). También se guarda su longitud para validar al completar los dígitos.
+74. **Cambiar PIN pide el PIN actual**; quitar el PIN también. Tras 3 intentos fallidos aparece "¿Olvidaste tu PIN? Entra con tu correo" (borra el PIN local y cierra sesión).
+75. **Al cerrar sesión se borra el PIN/biometría** del teléfono (son de esa cuenta en ese teléfono).
+76. **Bloqueo automático**: inmediato, 1 min, 5 min o desactivado, medido desde que la app pasa a segundo plano. Al terminar el onboarding no se bloquea de inmediato.
+77. **Cambiar el periodo** ajusta las fechas del periodo actual guardado y regenera su ingreso fijo con el monto nuevo (verificado sin duplicados). Los pendientes ya generados se quedan.
+78. **Exportar CSV**: todos los movimientos (paginado de 1000 en 1000), montos en pesos con punto decimal, gastos en negativo, con BOM para Excel y protección contra fórmulas. Se comparte con el menú del sistema.
+79. **Borrar cuenta**: doble confirmación (escribir "BORRAR"); borra el usuario y todo en cascada, limpia el PIN y cierra sesión.
+80. **Moneda**: se muestra MXN (solo lectura); el campo `currency` ya existe en el perfil.

@@ -31,6 +31,7 @@ import {
   setBiometricEnabled,
   setPin,
 } from '@/features/security/pin';
+import { suppressStartLock } from '@/features/security/LockProvider';
 import { track } from '@/lib/analytics';
 import {
   clampedDate,
@@ -172,6 +173,7 @@ export default function Onboarding() {
   const start = async () => {
     setBusy(true);
     try {
+      suppressStartLock();
       await completeOnboarding(userId);
       track('onboarding_completed', {
         income_type: incomeType,
