@@ -83,6 +83,15 @@ export function divFloor(cents: Cents, parts: number): Cents {
   return Math.floor(cents / parts);
 }
 
+/** Formato corto para espacios chicos (calendario): $850, $1.2k, $15k */
+export function formatCompact(cents: Cents): string {
+  const whole = Math.floor(Math.abs(cents) / 100);
+  const sign = cents < 0 ? '−' : '';
+  if (whole >= 10000) return `${sign}$${Math.floor(whole / 1000)}k`;
+  if (whole >= 1000) return `${sign}$${Math.floor(whole / 100) / 10}k`;
+  return `${sign}$${whole}`;
+}
+
 /** Porcentaje entero (redondeado) de part respecto a total. */
 export function percentOf(part: Cents, total: Cents): number {
   if (total === 0) return 0;

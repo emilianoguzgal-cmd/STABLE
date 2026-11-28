@@ -12,6 +12,7 @@
 | 8. Inicio y ajuste de saldo | ✅ |
 | 9. Registro rápido | ✅ |
 | 10. Metas | ✅ |
+| 11. Historial con insights | ✅ |
 
 ## Bloqueos (más de 3 intentos)
 

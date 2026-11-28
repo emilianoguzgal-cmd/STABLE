@@ -1,5 +1,5 @@
 import { pesos } from '../../money';
-import { buildInsights, periodReport } from '../insights';
+import { buildInsights, dailyTotals, periodReport } from '../insights';
 import type { FinanceTransaction } from '../types';
 
 let n = 0;
@@ -138,6 +138,25 @@ describe('Lo que vimos (insights por reglas)', () => {
         title: 'Apartaste $1,000 para tus metas',
         recommendation: 'A este ritmo completas "Viaje" en 12 quincenas.',
       },
+    ]);
+  });
+});
+
+describe('calendario', () => {
+  it('total por día y categorías ordenadas por monto', () => {
+    const days = dailyTotals(
+      [
+        g('comida', 300, { date: '2026-11-16' }),
+        g('super', 1000, { date: '2026-11-16' }),
+        g('super', 50, { date: '2026-11-17', status: 'pendiente' }),
+        g('comida', 99, { date: '2026-12-01' }),
+      ],
+      { start: '2026-11-16', end: '2026-11-18' },
+    );
+    expect(days).toEqual([
+      { date: '2026-11-16', total: 1300, categoryIds: ['super', 'comida'] },
+      { date: '2026-11-17', total: 0, categoryIds: [] },
+      { date: '2026-11-18', total: 0, categoryIds: [] },
     ]);
   });
 });

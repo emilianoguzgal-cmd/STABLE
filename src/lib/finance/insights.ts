@@ -1,4 +1,5 @@
 import { formatMoney, sumCents, type Cents } from '../money';
+import { addDays } from './dates';
 import { isOverdue } from './status';
 import type { FinanceTransaction, ISODate, PeriodRange } from './types';
 
@@ -200,4 +201,34 @@ export function buildInsights(input: InsightsInput): Insight[] {
   }
 
   return out.slice(0, 3);
+}
+
+export interface DayTotal {
+  date: ISODate;
+  total: Cents;
+  /** Categorías del día ordenadas por monto (para los puntos de color) */
+  categoryIds: string[];
+}
+
+/** Gastos pagados por día del periodo (vista Calendario). */
+export function dailyTotals(txs: readonly FinanceTransaction[], period: PeriodRange): DayTotal[] {
+  const out: DayTotal[] = [];
+  const byDay = new Map<ISODate, Map<string, Cents>>();
+  for (const t of paidExpenses(txs)) {
+    if (t.date < period.start || t.date > period.end) continue;
+    const m = byDay.get(t.date) ?? new Map<string, Cents>();
+    const key = t.categoryId ?? 'sin_categoria';
+    m.set(key, (m.get(key) ?? 0) + t.amount);
+    byDay.set(t.date, m);
+  }
+  for (let d = period.start; d <= period.end; d = addDays(d, 1)) {
+    const m = byDay.get(d);
+    const entries = m ? [...m.entries()].sort((a, b) => b[1] - a[1]) : [];
+    out.push({
+      date: d,
+      total: sumCents(entries.map((e) => e[1])),
+      categoryIds: entries.map((e) => e[0]),
+    });
+  }
+  return out;
 }

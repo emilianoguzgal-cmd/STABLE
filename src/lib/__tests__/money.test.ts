@@ -2,6 +2,7 @@ import {
   centsToInput,
   divCeil,
   divFloor,
+  formatCompact,
   formatMoney,
   parseMoneyInput,
   percentOf,
@@ -40,6 +41,12 @@ describe('money', () => {
     expect(divFloor(1000, 3)).toBe(333);
     expect(pesos(10000)).toBe(1000000);
     expect(percentOf(50, 200)).toBe(25);
+  });
+
+  it('formato compacto', () => {
+    expect(formatCompact(85000)).toBe('$850');
+    expect(formatCompact(123400)).toBe('$1.2k');
+    expect(formatCompact(1500000)).toBe('$15k');
   });
 
   it('rechaza montos no enteros', () => {

@@ -100,3 +100,9 @@ Cada decisión que el documento original no definía, con la razón.
 67. **Plan por periodo** (con fecha objetivo): lo que falta ÷ periodos hasta la fecha (incluye el actual), redondeado hacia arriba. Si la fecha ya pasó, se sugiere todo lo que falta.
 68. **Borrar una meta** solo si está en $0 (primero se retira el dinero). Las metas se pueden renombrar y cambiar monto y fecha.
 69. **Hitos 25/50/75/100%** se guardan en el teléfono para el aviso de las 8:00 pm; se celebra en pantalla al llegar al 50% y al 100%.
+
+## Historial
+
+70. **Tres vistas**: Calendario (gasto por día con puntos de color por categoría; tocar un día muestra sus movimientos), Resumen (ingresos, gastos, sobrante, barras por categoría y % vs periodo anterior + "Lo que vimos") y Movimientos (todo, incluidos ajustes, ingresos y descartados).
+71. **Sobrante del resumen** = ingresos reales + ajustes − gastos pagados (no incluye el estimado del ingreso variable ni los apartados a metas).
+72. **Subidas de gasto en ámbar con flecha** (no en rojo): el rojo se reserva para vencido y sobregiro.
