@@ -9,6 +9,7 @@
 | 5. Onboarding (5 pasos) | ✅ |
 | 6. Plantillas, grupos, categorías y suscripciones | ✅ |
 | 7. Periodos y cierre idempotente | ✅ |
+| 8. Inicio y ajuste de saldo | ✅ |
 
 ## Bloqueos (más de 3 intentos)
 

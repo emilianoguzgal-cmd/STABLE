@@ -1,0 +1,102 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+
+import { dueChip, formatShortDate } from '@/lib/finance';
+import type { Cents } from '@/lib/money';
+import { radius, spacing, useTheme } from '@/theme';
+
+import { Money } from './Money';
+import { Chip, T } from './ui';
+
+/** Fila de próximo pago con chip (Hoy / En N días / Vencido) y deslizar para marcar pagado. */
+export function PaymentRow({
+  title,
+  subtitle,
+  amount,
+  date,
+  today,
+  left,
+  onPress,
+  onSwipePaid,
+  extra,
+}: {
+  title: string;
+  subtitle?: string;
+  amount: Cents;
+  date: string;
+  today: string;
+  left?: ReactNode;
+  onPress: () => void;
+  /** Si no se pasa, la fila no se puede deslizar (ej. grupos) */
+  onSwipePaid?: () => void;
+  extra?: ReactNode;
+}) {
+  const { colors } = useTheme();
+  const chip = dueChip(date, today);
+  const content = (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${chip.label}`}
+      accessibilityHint={onSwipePaid ? 'Desliza a la derecha para marcar pagado' : undefined}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.lg,
+        backgroundColor: pressed ? colors.cardAlt : colors.card,
+      })}
+    >
+      {left}
+      <View style={{ flex: 1, gap: 3 }}>
+        <T numberOfLines={1} style={{ fontWeight: '600' }}>
+          {title}
+        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <Chip
+            label={chip.label}
+            tone={chip.tone}
+            icon={
+              chip.tone === 'danger' ? 'alert-circle' : chip.tone === 'warning' ? 'time' : undefined
+            }
+          />
+          <T variant="caption">{subtitle ?? formatShortDate(date)}</T>
+        </View>
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <Money cents={amount} />
+        {extra}
+      </View>
+    </Pressable>
+  );
+  if (!onSwipePaid) return content;
+  return (
+    <ReanimatedSwipeable
+      friction={1.5}
+      leftThreshold={80}
+      overshootLeft={false}
+      onSwipeableOpen={() => onSwipePaid()}
+      renderLeftActions={() => (
+        <View
+          style={{
+            backgroundColor: colors.positive,
+            justifyContent: 'center',
+            paddingHorizontal: spacing.xl,
+            borderRadius: radius.sm,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
+          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Pagado</Text>
+        </View>
+      )}
+    >
+      {content}
+    </ReanimatedSwipeable>
+  );
+}

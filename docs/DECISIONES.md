@@ -75,3 +75,13 @@ Cada decisión que el documento original no definía, con la razón.
 51. **Cierre idempotente**: primero se marcan como `cerrado` los periodos que sigan abiertos; si ya no había ninguno (doble toque, otra sesión), no se vuelve a aplicar el sobrante. El recargo usa `dedupe_key = recargo:<id del pendiente>`. Verificado con prueba de integración.
 52. **Sobrante con ingreso variable**: para el cierre se usa solo lo que realmente entró (no el estimado), para no inventar dinero.
 53. **"Nada"** con el sobrante = no se suma (útil si ya lo gastó en efectivo o lo tiene en otro lado).
+
+## Inicio
+
+54. **Deslizar a la derecha** marca pagado un pago suelto. Los grupos no se deslizan: se tocan para ver y pagar cada gasto (o "Marcar todos pagados").
+55. **Pagar con otro monto** (el recibo cambió): desde el detalle del pago. Si el pago supera lo esperado y deja el Saldo libre en negativo, se advierte con el faltante y se ofrece "Marcar pagado de todos modos".
+56. **Ajuste de saldo** con dos modos: "Cuánto tengo" (la app calcula la diferencia) o "Sumar o restar". Siempre se guarda como transacción `ajuste` con nota.
+57. **Pagos generados no se borran, se descartan** (si se borraran, la sincronización los volvería a crear). Los movimientos capturados a mano sí se pueden borrar.
+58. **Sugerencia de retiro de metas**: si el Saldo libre es negativo y hay metas con dinero, se sugiere tomar de la meta con más dinero, sin pasar de lo acumulado.
+59. **"¿Retomamos?"**: se muestra si el último movimiento capturado a mano (no generado) fue hace 5 días o más.
+60. **Modo oculto**: tocar la tarjeta de Saldo libre cambia todos los montos por "$ •••" (se recuerda en el teléfono).

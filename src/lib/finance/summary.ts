@@ -56,6 +56,7 @@ export function variableUsage(input: SummaryInput): VariableUsage[] {
         budget: t.amount,
         spent,
         remaining: Math.max(0, t.amount - spent),
+        overBy: Math.max(0, spent - t.amount),
         percent: percentOf(spent, t.amount),
       };
     });

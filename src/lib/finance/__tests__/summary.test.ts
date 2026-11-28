@@ -115,6 +115,7 @@ describe('Comprometido', () => {
     const superUsage = r.variables.find((v) => v.templateId === 'super');
     expect(superUsage?.remaining).toBe(0);
     expect(superUsage?.percent).toBe(125);
+    expect(superUsage?.overBy).toBe(pesos(500));
   });
 
   it('ignora plantillas variables inactivas', () => {

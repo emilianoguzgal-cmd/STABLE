@@ -14,7 +14,7 @@ import {
   T,
 } from '@/components/ui';
 import { useGroups, useTemplates } from '@/features/data/queries';
-import { sumCents } from '@/lib/money';
+import { totalOf } from '@/lib/finance';
 
 export default function GruposScreen() {
   const router = useRouter();
@@ -45,7 +45,7 @@ export default function GruposScreen() {
                   title={g.name}
                   subtitle={members.map((m) => m.name).join(', ') || 'Sin gastos'}
                   left={<Icon name="albums" />}
-                  right={<Money cents={sumCents(members.map((m) => m.amount))} />}
+                  right={<Money cents={totalOf(members)} />}
                   onPress={() =>
                     router.push({ pathname: '/config/grupo/[id]', params: { id: g.id } })
                   }

@@ -107,6 +107,8 @@ export interface VariableUsage {
   budget: Cents;
   spent: Cents;
   remaining: Cents;
+  /** Cuánto se pasó del presupuesto (0 si no) */
+  overBy: Cents;
   /** 0–100+ */
   percent: number;
 }

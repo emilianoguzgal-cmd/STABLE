@@ -32,6 +32,12 @@ export default function AppLayout() {
         name="cierre"
         options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
       />
+      <Stack.Screen name="pago/[id]" options={{ ...header, title: 'Pago' }} />
+      <Stack.Screen name="grupo/[id]" options={{ ...header, title: 'Grupo' }} />
+      <Stack.Screen
+        name="ajuste-saldo"
+        options={{ ...header, title: 'Ajustar saldo', presentation: 'modal' }}
+      />
       <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
     </Stack>
   );
