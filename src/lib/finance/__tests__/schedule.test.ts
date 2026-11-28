@@ -4,6 +4,7 @@ import {
   nextDueDate,
   nextDueOptions,
   occurrencesPerYear,
+  projectDues,
 } from '../schedule';
 import type { Schedule } from '../types';
 
@@ -180,5 +181,63 @@ describe('opciones de próximo cobro', () => {
   });
   it('día 31 se ajusta al último día', () => {
     expect(nextDueOptions(31, 3, '2026-11-28')).toEqual(['2026-11-30', '2026-12-31', '2027-01-31']);
+  });
+});
+
+describe('proyección de vencimientos', () => {
+  it('junta pendientes existentes y vencimientos futuros sin duplicar', () => {
+    const res = projectDues({
+      from: '2026-11-28',
+      to: '2026-12-10',
+      templates: [
+        {
+          id: 'renta',
+          kind: 'fijo',
+          amount: 700000,
+          schedule: { frequency: 'mensual', dueDay: 1, anchorDate: '2026-01-01' },
+        },
+        {
+          id: 'net',
+          kind: 'fijo',
+          amount: 50000,
+          schedule: { frequency: 'mensual', dueDay: 29, anchorDate: '2026-01-29' },
+        },
+        { id: 'super', kind: 'variable', amount: 1 },
+      ],
+      transactions: [
+        // Ya generado (periodo actual) y pendiente
+        {
+          id: 't1',
+          type: 'gasto',
+          status: 'pendiente',
+          date: '2026-11-29',
+          amount: 50000,
+          templateId: 'net',
+        },
+        // Vencido: se avisa como de hoy
+        {
+          id: 't2',
+          type: 'gasto',
+          status: 'pendiente',
+          date: '2026-11-20',
+          amount: 100,
+          templateId: null,
+        },
+        // Pagado: no se avisa
+        {
+          id: 't3',
+          type: 'gasto',
+          status: 'pagado',
+          date: '2026-11-30',
+          amount: 1,
+          templateId: 'x',
+        },
+      ],
+    });
+    expect(res.map((r) => `${r.templateId ?? r.txId}@${r.date}`)).toEqual([
+      't2@2026-11-28',
+      'net@2026-11-29',
+      'renta@2026-12-01',
+    ]);
   });
 });

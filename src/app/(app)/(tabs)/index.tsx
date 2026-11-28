@@ -40,6 +40,7 @@ import { usePrivacy } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   buildUpcoming,
+  dayOfWeek,
   diffDays,
   formatRange,
   formatShortDate,
@@ -165,6 +166,24 @@ export default function Inicio() {
       ) : null}
 
       <SaldoCard summary={summary} periodEnd={period.end_date} />
+
+      {dayOfWeek(today) === 0 || dayOfWeek(today) === 1 ? (
+        <Card
+          onPress={() =>
+            router.push({ pathname: '/revision-semanal', params: { source: 'inicio' } })
+          }
+          accessibilityLabel="Abrir revisión semanal"
+        >
+          <Row>
+            <Icon name="sparkles" color={colors.primary} />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontWeight: '700' }}>Tu revisión semanal</T>
+              <T variant="caption">1 minuto para ver cómo te fue y qué viene.</T>
+            </View>
+            <Icon name="chevron-forward" color={colors.textMuted} />
+          </Row>
+        </Card>
+      ) : null}
 
       {withdrawal ? (
         <Banner

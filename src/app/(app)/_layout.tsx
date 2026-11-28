@@ -1,12 +1,18 @@
 import { Stack } from 'expo-router';
 
 import { useAppSync } from '@/features/data/useAppSync';
+import {
+  useNotificationRouting,
+  useNotificationScheduler,
+} from '@/features/notifications/useNotifications';
 import { useTheme } from '@/theme';
 
 /** Zona de la app (requiere sesión y onboarding). */
 export default function AppLayout() {
   const { colors } = useTheme();
   useAppSync();
+  useNotificationRouting();
+  useNotificationScheduler();
   const header = {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
@@ -45,6 +51,11 @@ export default function AppLayout() {
       <Stack.Screen name="meta/[id]" options={{ ...header, title: 'Meta' }} />
       <Stack.Screen name="config/ingreso" options={{ ...header, title: 'Ingreso y periodo' }} />
       <Stack.Screen name="config/seguridad" options={{ ...header, title: 'PIN y biometría' }} />
+      <Stack.Screen name="config/notificaciones" options={{ ...header, title: 'Notificaciones' }} />
+      <Stack.Screen
+        name="revision-semanal"
+        options={{ ...header, title: 'Revisión semanal', presentation: 'modal' }}
+      />
       <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
     </Stack>
   );

@@ -115,3 +115,57 @@ export function nextDueOptions(dueDay: number, step: number, today: ISODate): IS
   }
   return out;
 }
+
+export interface ProjectedDue {
+  date: ISODate;
+  templateId: string | null;
+  txId: string | null;
+  amount: number;
+}
+
+/**
+ * Próximos vencimientos entre `from` y `to`: los pendientes que ya existen (incluidos
+ * los vencidos, con la fecha `from`) más los que generarán las plantillas fijas activas
+ * en fechas que todavía no tienen transacción.
+ */
+export function projectDues(args: {
+  from: ISODate;
+  to: ISODate;
+  templates: readonly {
+    id: string;
+    kind: 'fijo' | 'variable';
+    amount: number;
+    isActive?: boolean;
+    schedule?: Schedule | null;
+  }[];
+  transactions: readonly {
+    id: string;
+    type: string;
+    status: string;
+    date: ISODate;
+    amount: number;
+    templateId?: string | null;
+  }[];
+}): ProjectedDue[] {
+  const out: ProjectedDue[] = [];
+  const existing = new Set(
+    args.transactions.filter((t) => t.templateId).map((t) => `${t.templateId}|${t.date}`),
+  );
+  for (const t of args.transactions) {
+    if (t.type !== 'gasto' || t.status !== 'pendiente' || t.date > args.to) continue;
+    out.push({
+      date: t.date < args.from ? args.from : t.date,
+      templateId: t.templateId ?? null,
+      txId: t.id,
+      amount: t.amount,
+    });
+  }
+  for (const tpl of args.templates) {
+    if (tpl.kind !== 'fijo' || tpl.isActive === false || !tpl.schedule) continue;
+    for (const d of dueDatesInRange(tpl.schedule, args.from, args.to)) {
+      if (existing.has(`${tpl.id}|${d}`)) continue;
+      out.push({ date: d, templateId: tpl.id, txId: null, amount: tpl.amount });
+    }
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}

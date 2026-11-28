@@ -117,3 +117,11 @@ Cada decisión que el documento original no definía, con la razón.
 78. **Exportar CSV**: todos los movimientos (paginado de 1000 en 1000), montos en pesos con punto decimal, gastos en negativo, con BOM para Excel y protección contra fórmulas. Se comparte con el menú del sistema.
 79. **Borrar cuenta**: doble confirmación (escribir "BORRAR"); borra el usuario y todo en cascada, limpia el PIN y cierra sesión.
 80. **Moneda**: se muestra MXN (solo lectura); el campo `currency` ya existe en el perfil.
+
+## Notificaciones, revisión semanal y celebraciones
+
+81. **Notificaciones locales programadas para 14 días** y reprogramadas al abrir la app y cada vez que cambian los pagos del periodo. Máximo una por día: se juntan en un solo texto, a la hora del aviso más importante.
+82. **Sin montos en las notificaciones** (solo nombres de pagos y porcentajes de metas).
+83. **Los vencidos se avisan como "de hoy"** (siguen pendientes). Los vencimientos futuros se proyectan desde las plantillas aunque su periodo aún no exista.
+84. **Revisión semanal**: semana de lunes a domingo; se abre desde la notificación del domingo 7:00 pm o desde una tarjeta en Inicio los domingos y lunes. Se puede apagar en Ajustes → Notificaciones.
+85. **Celebraciones**: modal pequeño con vibración suave (primer periodo completo, cierre con saldo a favor, meta al 50% y al 100%). Sin rachas ni puntos.
