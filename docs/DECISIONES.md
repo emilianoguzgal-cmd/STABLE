@@ -93,3 +93,10 @@ Cada decisión que el documento original no definía, con la razón.
 63. **Presupuesto automático**: si la categoría tiene una plantilla variable activa, el gasto la consume; en "Más opciones" se puede elegir otro presupuesto o ninguno.
 64. **Fecha**: hoy, ayer o antier, sin salir del periodo actual.
 65. **Ingreso**: para ingreso FIJO la pestaña dice "Ingreso extra" (bono, aguinaldo, PTU, venta, freelance, otro). Para ingreso VARIABLE dice "Ingreso" e incluye "Pago de mi trabajo" (cuenta contra el mínimo estimado) además de los extras.
+
+## Metas
+
+66. **Apartar** resta del Saldo libre (movimiento +) y **retirar** lo regresa (movimiento −), en el periodo actual. Si apartar deja el Saldo libre en negativo, se avisa y se permite "Apartar de todos modos".
+67. **Plan por periodo** (con fecha objetivo): lo que falta ÷ periodos hasta la fecha (incluye el actual), redondeado hacia arriba. Si la fecha ya pasó, se sugiere todo lo que falta.
+68. **Borrar una meta** solo si está en $0 (primero se retira el dinero). Las metas se pueden renombrar y cambiar monto y fecha.
+69. **Hitos 25/50/75/100%** se guardan en el teléfono para el aviso de las 8:00 pm; se celebra en pantalla al llegar al 50% y al 100%.

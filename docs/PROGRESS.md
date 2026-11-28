@@ -11,6 +11,7 @@
 | 7. Periodos y cierre idempotente | ✅ |
 | 8. Inicio y ajuste de saldo | ✅ |
 | 9. Registro rápido | ✅ |
+| 10. Metas | ✅ |
 
 ## Bloqueos (más de 3 intentos)
 

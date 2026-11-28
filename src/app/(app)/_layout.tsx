@@ -38,6 +38,11 @@ export default function AppLayout() {
         name="ajuste-saldo"
         options={{ ...header, title: 'Ajustar saldo', presentation: 'modal' }}
       />
+      <Stack.Screen
+        name="meta/nueva"
+        options={{ ...header, title: 'Nueva meta', presentation: 'modal' }}
+      />
+      <Stack.Screen name="meta/[id]" options={{ ...header, title: 'Meta' }} />
       <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
     </Stack>
   );

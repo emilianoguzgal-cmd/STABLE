@@ -5,6 +5,7 @@ import {
   goalProgress,
   milestonesCrossed,
   perPeriodContribution,
+  previewGoalMovement,
   suggestWithdrawal,
 } from '../goals';
 import type { PeriodConfig } from '../types';
@@ -73,5 +74,43 @@ describe('metas', () => {
     expect(milestonesCrossed(pesos(5000), pesos(5100), pesos(10000))).toEqual([]);
     expect(milestonesCrossed(pesos(9000), pesos(12000), pesos(10000))).toEqual([100]);
     expect(milestonesCrossed(pesos(6000), pesos(4000), pesos(10000))).toEqual([]);
+  });
+});
+
+describe('vista previa de movimiento a meta', () => {
+  it('apartar resta del Saldo libre y avisa si queda negativo', () => {
+    expect(
+      previewGoalMovement({
+        mode: 'apartar',
+        amount: pesos(500),
+        balance: 0,
+        saldoLibre: pesos(800),
+      }),
+    ).toEqual({ signed: pesos(500), newBalance: pesos(500), valid: true, leavesNegative: false });
+    expect(
+      previewGoalMovement({
+        mode: 'apartar',
+        amount: pesos(900),
+        balance: 0,
+        saldoLibre: pesos(800),
+      }).leavesNegative,
+    ).toBe(true);
+  });
+  it('retirar no puede pasar de lo acumulado', () => {
+    const ok = previewGoalMovement({
+      mode: 'retirar',
+      amount: pesos(300),
+      balance: pesos(300),
+      saldoLibre: 0,
+    });
+    expect(ok).toEqual({ signed: -pesos(300), newBalance: 0, valid: true, leavesNegative: false });
+    expect(
+      previewGoalMovement({
+        mode: 'retirar',
+        amount: pesos(301),
+        balance: pesos(300),
+        saldoLibre: 0,
+      }).valid,
+    ).toBe(false);
   });
 });

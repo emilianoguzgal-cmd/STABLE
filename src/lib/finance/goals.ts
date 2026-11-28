@@ -60,3 +60,21 @@ export function milestonesCrossed(before: Cents, after: Cents, target: Cents): n
   const pa = goalProgress(after, target);
   return GOAL_MILESTONES.filter((m) => pb < m && pa >= m);
 }
+
+/** Vista previa de apartar/retirar: nuevo acumulado, si es válido y si deja el Saldo libre en negativo. */
+export function previewGoalMovement(args: {
+  mode: 'apartar' | 'retirar';
+  amount: Cents;
+  balance: Cents;
+  saldoLibre: Cents;
+}): { signed: Cents; newBalance: Cents; valid: boolean; leavesNegative: boolean } {
+  const signed = args.mode === 'apartar' ? args.amount : -args.amount;
+  const valid =
+    args.amount > 0 && (args.mode === 'apartar' || canWithdraw(args.balance, args.amount));
+  return {
+    signed,
+    newBalance: args.balance + signed,
+    valid,
+    leavesNegative: args.mode === 'apartar' && args.saldoLibre - args.amount < 0,
+  };
+}
