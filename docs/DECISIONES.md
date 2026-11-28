@@ -11,3 +11,31 @@ Cada decisión que el documento original no definía, con la razón.
 5. **Captura de montos por texto** (`parseMoneyInput`) para nunca convertir con floats; máximo 2 decimales.
 6. **"Por día" redondea hacia abajo** (al centavo) para nunca prometer de más.
 7. **Ícono**: paraguas blanco con signo `$` sobre celeste `#4FB3E8`, generado desde `assets/brand/stabl-icon.svg` a PNG.
+
+## Base de datos
+
+8. **`bigint` en la base → `number` en TypeScript.** Es seguro hasta 9 × 10¹⁵ centavos; siempre se valida que sea entero (`assertCents`).
+9. **"Vencido" no se guarda**: es un pendiente con fecha pasada. Se agregó el estado **`descartado`** para el cierre de periodo ("Descartar"), así queda en el historial sin contar en nada.
+10. **Idempotencia con `dedupe_key`** único por usuario: `income:<inicio>` para el ingreso fijo y `tpl:<plantilla>:<fecha>` para cada pendiente. Abrir la app 10 veces no duplica nada.
+11. **El sobrante aceptado vive en `periods.carryover_amount`** (no es una transacción, porque los tipos de transacción son solo ingreso/gasto/ajuste).
+12. **Ajustes**: `type = 'ajuste'` con monto con signo y nota obligatoria (constraint).
+13. **No se puede retirar más de lo acumulado**: además de la validación en la app, un trigger en `goal_movements` lo impide en la base.
+14. **Validación de dueño**: un trigger evita que una transacción apunte a un periodo, categoría o plantilla de otro usuario (además de RLS).
+15. **Borrar cuenta**: función `delete_my_account()` (security definer) que borra al usuario de `auth.users`; todo se borra en cascada.
+16. **Seed**: usuario `prueba@stabl.mx` / `stabl1234`, quincenal 1 y 16, ingreso fijo $14,000, con periodo anterior cerrado y actual con gastos, un vencido (Celular), un pendiente (Gimnasio), un ajuste, grupo "Servicios hogar" y 2 metas. Las fechas se calculan relativas a hoy.
+17. **Contraseña mínima de 8 caracteres** en Supabase Auth.
+
+## Motor financiero
+
+18. **Gastos fijos quincenales** = dos días al mes (`due_day` y `due_day2`; si no hay segundo día, 15 días después/antes).
+19. **Ancla de una plantilla nueva** = primer vencimiento en o después de hoy. Así una plantilla recién creada no aparece de golpe como "vencida".
+20. **Ingreso variable**: base = ingresos con etiqueta `variable` (o `fijo`); se usa `max(estimado, base)`. Los extras (bono, aguinaldo, PTU, venta, freelance, otro) siempre se suman aparte.
+21. **Advertencia de gasto**: se calcula el Saldo libre antes y después. Un gasto contra una plantilla variable con presupuesto disponible no mueve el Saldo libre (ya estaba comprometido); solo avisa si el resultado queda negativo.
+22. **Sobrante al cerrar** = `max(0, Σ Tengo de los periodos anteriores sin cerrar)`. Si quedó negativo no se arrastra (se ofrece el ajuste de saldo, sin culpar).
+23. **"Mandar a una meta"** el sobrante: se suma como sobrante al periodo nuevo y en el mismo periodo se aparta a la meta (efecto neto 0 en el Saldo libre, queda todo trazable).
+24. **Si el usuario vuelve después de varios periodos**, se crean hasta 6 periodos faltantes (con su ingreso y pendientes) para que el cierre pueda revisarlos.
+25. **Recargo** al pasar un pendiente: se guarda como gasto **pendiente** con fecha de hoy en el periodo nuevo, categoría "Recargos e intereses".
+26. **Chip "Mañana"** para 1 día (en lugar de "En 1 día").
+27. **Insight de subida**: el presupuesto sugerido es lo gastado el periodo anterior redondeado a $100; el ahorro es la diferencia con lo gastado ahora. La categoría de recargos no participa (tiene su propio insight).
+28. **Notificaciones**: la del día sale a la hora del aviso de mayor prioridad y su texto junta todos los avisos del día. El avance de metas se avisa a las 8:00 pm del día en que se cruza el hito. Hoy no se programa nada cuya hora ya pasó.
+29. **"Por día"** redondea hacia abajo; el "por periodo" de metas redondea hacia arriba.
