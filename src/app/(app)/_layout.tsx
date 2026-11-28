@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 
+import { useAppSync } from '@/features/data/useAppSync';
 import { useTheme } from '@/theme';
 
 /** Zona de la app (requiere sesión y onboarding). */
 export default function AppLayout() {
   const { colors } = useTheme();
+  useAppSync();
   const header = {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
@@ -26,6 +28,10 @@ export default function AppLayout() {
       <Stack.Screen name="config/grupos" options={{ ...header, title: 'Grupos de gastos' }} />
       <Stack.Screen name="config/grupo/[id]" options={{ ...header, title: 'Grupo' }} />
       <Stack.Screen name="config/categorias" options={{ ...header, title: 'Categorías' }} />
+      <Stack.Screen
+        name="cierre"
+        options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+      />
       <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
     </Stack>
   );

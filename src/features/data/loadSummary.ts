@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 
 import { periodConfigOf, type PeriodRow, type Profile } from './mappers';
-import { buildSummaryInput } from './useSummary';
+import { buildSummaryInput } from './summaryInput';
 
 /** Carga datos de un periodo y calcula su resumen (fuera de React). */
 export async function loadPeriodSummary(

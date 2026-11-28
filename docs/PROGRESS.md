@@ -8,6 +8,7 @@
 | 4. Auth y rutas protegidas | ✅ |
 | 5. Onboarding (5 pasos) | ✅ |
 | 6. Plantillas, grupos, categorías y suscripciones | ✅ |
+| 7. Periodos y cierre idempotente | ✅ |
 
 ## Bloqueos (más de 3 intentos)
 

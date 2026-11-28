@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+import { finishClosing, loadClosingState } from '@/features/closing/service';
 import { saveTemplate } from '@/features/data/mutations';
 import { syncPeriods } from '@/features/data/sync';
 import { PRESET_EXPENSES } from '@/features/onboarding/presets';
@@ -173,6 +174,25 @@ d('sincronización idempotente (Supabase local)', () => {
     const after = await countFor();
     expect(after.length).toBe(before.length);
     expect(after.every((t) => t.amount === 20_000)).toBe(true);
+  });
+
+  it('el cierre es idempotente: el sobrante se aplica una sola vez', async () => {
+    const profile = (await client.from('profiles').select('*').single()).data;
+    if (!profile) throw new Error('sin perfil');
+    // Simula abrir la app ~35 días después: hay periodos anteriores por cerrar
+    const future = new Date(Date.now() + 35 * 86_400_000);
+    await syncPeriods(profile, future);
+    const state = await loadClosingState(profile, future);
+    expect(state).not.toBeNull();
+    if (!state) return;
+    expect(state.oldPeriods.length).toBeGreaterThanOrEqual(1);
+    const first = await finishClosing({ userId, state, choice: 'sumar', goalId: null });
+    const second = await finishClosing({ userId, state, choice: 'sumar', goalId: null });
+    expect(first.applied).toBe(true);
+    expect(second.applied).toBe(false);
+    const cur = (await client.from('periods').select('*').eq('id', state.current.id).single()).data;
+    expect(cur?.carryover_amount).toBe(state.current.carryover_amount + state.carryover);
+    expect(await loadClosingState(profile, future)).toBeNull();
   });
 });
 

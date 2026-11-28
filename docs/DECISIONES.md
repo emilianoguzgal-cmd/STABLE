@@ -67,3 +67,11 @@ Cada decisión que el documento original no definía, con la razón.
 46. **Un grupo necesita al menos 2 gastos fijos**; un gasto solo puede estar en un grupo (si se elige en otro, se mueve). "Deshacer grupo" borra el grupo y los gastos vuelven a verse sueltos.
 47. **Categorías**: se pueden crear (nombre, ícono de una lista corta y color), renombrar, ocultar y cambiar de color. "Recargos e intereses" es de sistema: no se renombra, no se oculta ni se borra (también protegido por RLS).
 48. **Suscripciones** = gastos fijos activos de la categoría "Suscripciones". El aviso de cambio de precio compara los dos últimos cobros (pagados o pendientes, sin descartados).
+
+## Periodos y cierre
+
+49. **Sincronización al abrir y al volver a la app** (`useAppSync`): crea el periodo actual (y los que falten), genera ingreso fijo y pendientes, marca domiciliados. Si no hay conexión, no molesta: reintenta al volver.
+50. **El cierre se muestra** cuando hay periodos anteriores con estado `abierto`. Es pantalla completa y no se puede cerrar con gesto (hay que decidir), pero cada decisión se guarda al momento.
+51. **Cierre idempotente**: primero se marcan como `cerrado` los periodos que sigan abiertos; si ya no había ninguno (doble toque, otra sesión), no se vuelve a aplicar el sobrante. El recargo usa `dedupe_key = recargo:<id del pendiente>`. Verificado con prueba de integración.
+52. **Sobrante con ingreso variable**: para el cierre se usa solo lo que realmente entró (no el estimado), para no inventar dinero.
+53. **"Nada"** con el sobrante = no se suma (útil si ya lo gastó en efectivo o lo tiene en otro lado).
