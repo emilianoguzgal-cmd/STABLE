@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "STABL",
+    "slug": "stabl",
+    "scheme": "stabl",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "mx.stabl.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "STABL usa Face ID para proteger tu información financiera."
+      }
+    },
+    "android": {
+      "package": "mx.stabl.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#4FB3E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#4FB3E8",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0E1820"
+          }
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "STABL usa Face ID para proteger tu información financiera."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4FB3E8"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

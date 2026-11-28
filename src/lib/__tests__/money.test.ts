@@ -1,0 +1,48 @@
+import {
+  centsToInput,
+  divCeil,
+  divFloor,
+  formatMoney,
+  parseMoneyInput,
+  percentOf,
+  pesos,
+} from '../money';
+
+describe('money', () => {
+  it('formatea en MXN con comas', () => {
+    expect(formatMoney(123400)).toBe('$1,234');
+    expect(formatMoney(123450)).toBe('$1,234.50');
+    expect(formatMoney(0)).toBe('$0');
+    expect(formatMoney(-50000)).toBe('−$500');
+    expect(formatMoney(100000000)).toBe('$1,000,000');
+    expect(formatMoney(5000, { signed: true })).toBe('+$50');
+    expect(formatMoney(5000, { forceCents: true })).toBe('$50.00');
+  });
+
+  it('lee lo que escribe el usuario sin floats', () => {
+    expect(parseMoneyInput('1,234.5')).toBe(123450);
+    expect(parseMoneyInput('$ 80')).toBe(8000);
+    expect(parseMoneyInput('0.1')).toBe(10);
+    expect(parseMoneyInput('99.99')).toBe(9999);
+    expect(parseMoneyInput('12.345')).toBeNull();
+    expect(parseMoneyInput('abc')).toBeNull();
+    expect(parseMoneyInput('')).toBeNull();
+    expect(parseMoneyInput('-20')).toBe(-2000);
+  });
+
+  it('convierte a texto editable', () => {
+    expect(centsToInput(123450)).toBe('1234.50');
+    expect(centsToInput(8000)).toBe('80');
+  });
+
+  it('divide sin floats', () => {
+    expect(divCeil(1000, 3)).toBe(334);
+    expect(divFloor(1000, 3)).toBe(333);
+    expect(pesos(10000)).toBe(1000000);
+    expect(percentOf(50, 200)).toBe(25);
+  });
+
+  it('rechaza montos no enteros', () => {
+    expect(() => formatMoney(1.5)).toThrow();
+  });
+});
