@@ -1,22 +1,29 @@
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 
 import { useProfile } from '../data/queries';
 import { useCurrentSummary } from '../data/useSummary';
 import { rescheduleNotifications } from './scheduler';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+const isNative = Platform.OS !== 'web';
 
-/** Abre la pantalla indicada al tocar una notificación. */
-export function useNotificationRouting() {
+if (isNative) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+/** Abre la pantalla indicada al tocar una notificación. (En web no hay notificaciones.) */
+export const useNotificationRouting = isNative ? useNotificationRoutingNative : () => undefined;
+
+function useNotificationRoutingNative() {
   const router = useRouter();
   const response = Notifications.useLastNotificationResponse();
   const handled = useRef<string | null>(null);
@@ -40,7 +47,7 @@ export function useNotificationScheduler() {
   const cs = useCurrentSummary();
   const key = cs.transactions.map((t) => `${t.id}:${t.status}:${t.date}`).join('|');
   useEffect(() => {
-    if (!profile.data) return;
+    if (!profile.data || !isNative) return;
     const timer = setTimeout(() => {
       if (profile.data) rescheduleNotifications(profile.data).catch(() => undefined);
     }, 1500);

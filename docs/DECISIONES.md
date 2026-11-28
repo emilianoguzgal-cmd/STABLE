@@ -132,3 +132,8 @@ Cada decisión que el documento original no definía, con la razón.
 87. **Eventos anónimos por dispositivo**: no se llama `identify` (ni correo ni id de usuario). Al cerrar sesión se hace `reset()`.
 88. **Filtro de privacidad en `track()`**: cualquier propiedad cuyo nombre parezca monto, saldo, correo, nombre o nota se elimina antes de enviar. Sin captura automática de pantallas, ciclo de vida ni grabación de sesión.
 89. **Propiedades que sí se mandan**: tipo de gasto (suelto/variable), origen (categoría/atajo/deslizar/detalle/grupo), banderas (excedió, editado, tiene fecha objetivo) y conteos.
+
+## Verificación final
+
+90. **Prueba de humo en navegador** (Expo web + Chromium sin interfaz): login con el usuario de prueba, las 5 pestañas, registro → onboarding completo → gasto → apartar a meta → gastos, suscripciones y revisión semanal. Sin errores en consola. En web las notificaciones se desactivan (no existen en navegador).
+91. **Insight de "subida"** ignora pagos de plantillas fijas (renta, luz bimestral…): solo compara gasto variable y suelto, que es el que el usuario puede ajustar.

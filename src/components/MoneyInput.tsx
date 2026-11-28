@@ -79,6 +79,7 @@ export function MoneyInput({
           accessibilityLabel={label ?? 'Monto'}
           style={{
             flex: 1,
+            minWidth: 0,
             color: colors.text,
             fontSize: big ? fontSize.hero : fontSize.md,
             fontWeight: big ? '800' : '600',

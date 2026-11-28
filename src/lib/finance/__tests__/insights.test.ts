@@ -84,6 +84,20 @@ describe('Lo que vimos (insights por reglas)', () => {
     });
   });
 
+  it('no cuenta pagos de plantillas fijas (ej. luz bimestral)', () => {
+    const ins = buildInsights({
+      periodNoun: 'quincena',
+      period,
+      today: '2026-11-28',
+      categories,
+      current: [g('comida', pesos(650), { templateId: 'luz' }), g('comida', pesos(100))],
+      previous: [g('comida', pesos(100))],
+      goals: [],
+      fixedTemplateIds: ['luz'],
+    });
+    expect(ins.find((i) => i.kind === 'subida')).toBeUndefined();
+  });
+
   it('no avisa si subió 20% o menos', () => {
     const ins = buildInsights({
       periodNoun: 'mes',

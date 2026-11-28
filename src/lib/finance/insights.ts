@@ -107,6 +107,8 @@ export interface InsightsInput {
   current: readonly FinanceTransaction[];
   previous: readonly FinanceTransaction[] | null;
   goals: readonly GoalInsightInput[];
+  /** Plantillas fijas: sus pagos (renta, luz…) no cuentan para la regla de "subida" */
+  fixedTemplateIds?: readonly string[];
 }
 
 const ROUND_TO: Cents = 10_000; // $100
@@ -122,8 +124,11 @@ export function buildInsights(input: InsightsInput): Insight[] {
 
   // 1. Categoría que más subió (> 20%)
   if (input.previous) {
-    const cur = byCategory(input.current);
-    const prev = byCategory(input.previous);
+    const fixed = new Set(input.fixedTemplateIds ?? []);
+    const flexible = (txs: readonly FinanceTransaction[]) =>
+      txs.filter((t) => !t.templateId || !fixed.has(t.templateId));
+    const cur = byCategory(flexible(input.current));
+    const prev = byCategory(flexible(input.previous));
     const recargosIds = new Set(
       input.categories.filter((c) => c.slug === 'recargos').map((c) => c.id),
     );

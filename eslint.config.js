@@ -14,6 +14,7 @@ module.exports = defineConfig([
       'supabase/*',
       'coverage/*',
       'src/lib/supabase/database.types.ts',
+      'expo-env.d.ts',
     ],
   },
   {

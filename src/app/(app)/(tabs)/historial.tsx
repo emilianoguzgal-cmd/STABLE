@@ -95,6 +95,7 @@ export default function Historial() {
       categories: categories.data,
       current: cur,
       previous: prev,
+      fixedTemplateIds: (templates.data ?? []).filter((t) => t.kind === 'fijo').map((t) => t.id),
       goals: goals.data.map((g) => ({
         name: g.name,
         balance: goalBalance(allMovs, g.id),
@@ -114,6 +115,7 @@ export default function Historial() {
     txs.data,
     prevTxs.data,
     categories.data,
+    templates.data,
     profile.data,
     goals.data,
     movements.data,

@@ -5,3 +5,4 @@ coverage
 supabase/.temp
 src/lib/supabase/database.types.ts
 package-lock.json
+expo-env.d.ts
