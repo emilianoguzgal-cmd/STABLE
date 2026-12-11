@@ -1,4 +1,10 @@
-import { firstAnchor, todayIn, type Frequency } from '@/lib/finance';
+import {
+  firstAnchor,
+  isScheduledKind,
+  todayIn,
+  type Frequency,
+  type TemplateKind,
+} from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must, ok } from '@/lib/supabase/result';
@@ -10,7 +16,7 @@ import { syncPeriods } from './sync';
 // Plantillas
 // ---------------------------------------------------------------------------
 export interface TemplateInput {
-  kind: 'fijo' | 'variable';
+  kind: TemplateKind;
   name: string;
   amount: Cents;
   categoryId: string | null;
@@ -48,7 +54,7 @@ export async function saveTemplate(args: {
 }): Promise<TemplateRow> {
   const { input, existing } = args;
   const today = todayIn(args.profile.timezone);
-  const fixed = input.kind === 'fijo' && input.frequency !== null;
+  const fixed = isScheduledKind(input.kind) && input.frequency !== null;
   let anchor: string | null = null;
   if (fixed && input.frequency) {
     const scheduleChanged =
@@ -67,7 +73,7 @@ export async function saveTemplate(args: {
     name: input.name.trim(),
     amount: input.amount,
     category_id: input.categoryId,
-    group_id: input.kind === 'fijo' ? input.groupId : null,
+    group_id: isScheduledKind(input.kind) ? input.groupId : null,
     frequency: fixed ? input.frequency : null,
     every_n_months: fixed && input.frequency === 'cada_n_meses' ? input.everyNMonths : null,
     due_day: fixed ? input.dueDay : null,
@@ -87,7 +93,7 @@ export async function saveTemplate(args: {
       )
     : must(await supabase.from('expense_templates').insert(row).select().single());
 
-  if (saved.kind === 'fijo') {
+  if (isScheduledKind(saved.kind)) {
     await clearGeneratedPending(saved.id, args.currentPeriod);
     await syncPeriods(args.profile);
   }

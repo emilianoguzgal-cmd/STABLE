@@ -39,6 +39,7 @@ import {
   clampedDate,
   FREQUENCY_LABELS,
   parseISODate,
+  isScheduledKind,
   todayIn,
   type PeriodConfig,
   type PeriodSummary,
@@ -115,7 +116,7 @@ export default function Onboarding() {
       }
       setStep(2);
     } else if (step === 2) {
-      if (expenses.some((e) => e.selected && e.kind === 'fijo')) {
+      if (expenses.some((e) => e.selected && isScheduledKind(e.kind))) {
         // El permiso se pide al crear el primer gasto fijo, no al abrir la app
         await askNotificationPermissionOnce();
       }
@@ -182,6 +183,7 @@ export default function Onboarding() {
         income_type: incomeType,
         period_type: periodType,
         fixed_expenses: expenses.filter((e) => e.selected && e.kind === 'fijo').length,
+        bills: expenses.filter((e) => e.selected && e.kind === 'recibo').length,
         variable_budgets: expenses.filter((e) => e.selected && e.kind === 'variable').length,
         has_goal: goalName.trim() !== '',
         has_pin: pin !== '',
@@ -313,7 +315,9 @@ export default function Onboarding() {
                         <T variant="caption">
                           {e.kind === 'variable'
                             ? `Presupuesto por ${periodNoun}`
-                            : FREQUENCY_LABELS[e.frequency ?? 'mensual']}
+                            : e.kind === 'recibo'
+                              ? `Recibo ${FREQUENCY_LABELS[e.frequency ?? 'mensual'].toLowerCase()} · cambia cada vez`
+                              : FREQUENCY_LABELS[e.frequency ?? 'mensual']}
                         </T>
                       </View>
                       <Switch
@@ -329,9 +333,10 @@ export default function Onboarding() {
                           <MoneyInput
                             value={e.amount}
                             onChange={(v) => updateExpense(e.key, { amount: v ?? 0 })}
+                            label={e.kind === 'recibo' ? 'Tu último recibo' : undefined}
                           />
                         </View>
-                        {e.kind === 'fijo' ? (
+                        {isScheduledKind(e.kind) ? (
                           <Pressable
                             onPress={() => setOpenDay((k) => (k === e.key ? null : e.key))}
                             accessibilityRole="button"
@@ -356,7 +361,7 @@ export default function Onboarding() {
                         ) : null}
                       </Row>
                     ) : null}
-                    {e.selected && e.kind === 'fijo' && openDay === e.key ? (
+                    {e.selected && isScheduledKind(e.kind) && openDay === e.key ? (
                       <DayPicker
                         label="Día en que vence"
                         value={e.dueDay}

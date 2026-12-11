@@ -15,6 +15,8 @@ import {
   deleteManualTx,
   discardTx,
   markPaid,
+  payBill,
+  reestimateBills,
   revertToPending,
   updateTx,
 } from '@/features/data/txMutations';
@@ -58,6 +60,8 @@ function Detail({ tx }: { tx: TransactionRow }) {
   const isPending = tx.status === 'pendiente';
   const fromTemplate = !!tx.dedupe_key;
   const inCurrent = cs.period?.id === tx.period_id;
+  const isBill =
+    !!tx.template_id && templates.data.find((t) => t.id === tx.template_id)?.kind === 'recibo';
 
   const done = async () => {
     await qc.invalidateQueries();
@@ -91,7 +95,8 @@ function Detail({ tx }: { tx: TransactionRow }) {
       return;
     }
     run(async () => {
-      await markPaid(tx, amount !== tx.amount ? amount : undefined);
+      if (isBill) await payBill(tx, amount);
+      else await markPaid(tx, amount !== tx.amount ? amount : undefined);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       track('payment_marked_paid', { source: 'detalle', edited: amount !== tx.amount });
     });
@@ -102,7 +107,10 @@ function Detail({ tx }: { tx: TransactionRow }) {
       setError('El monto no puede quedar vacío.');
       return;
     }
-    run(() => updateTx(tx.id, { amount, note: note.trim() || null }));
+    run(async () => {
+      await updateTx(tx.id, { amount, note: note.trim() || null });
+      if (isBill) await reestimateBills(tx.template_id);
+    });
   };
 
   const remove = () =>
@@ -147,7 +155,13 @@ function Detail({ tx }: { tx: TransactionRow }) {
       {tx.status !== 'descartado' ? (
         <>
           <MoneyInput
-            label={isPending ? 'Monto a pagar' : 'Monto'}
+            label={
+              isBill && isPending
+                ? 'Monto del recibo (estimado)'
+                : isPending
+                  ? 'Monto a pagar'
+                  : 'Monto'
+            }
             value={amount}
             onChange={(v) => {
               setAmount(v);

@@ -1,11 +1,11 @@
-import type { Frequency } from '@/lib/finance';
+import type { Frequency, TemplateKind } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 
 export interface PresetExpense {
   key: string;
   name: string;
   categorySlug: string;
-  kind: 'fijo' | 'variable';
+  kind: TemplateKind;
   frequency: Frequency | null;
   dueDay: number;
   amount: Cents;
@@ -13,7 +13,10 @@ export interface PresetExpense {
   isSubscription?: boolean;
 }
 
-/** Plantilla típica para México (montos editables). */
+/**
+ * Plantilla típica para México (montos editables).
+ * Luz, agua y gas son recibos variables: fecha fija, monto que cambia (se estima).
+ */
 export const PRESET_EXPENSES: PresetExpense[] = [
   {
     key: 'renta',
@@ -29,7 +32,7 @@ export const PRESET_EXPENSES: PresetExpense[] = [
     key: 'luz',
     name: 'Luz CFE',
     categorySlug: 'servicios',
-    kind: 'fijo',
+    kind: 'recibo',
     frequency: 'bimestral',
     dueDay: 20,
     amount: 60000,
@@ -39,11 +42,21 @@ export const PRESET_EXPENSES: PresetExpense[] = [
     key: 'agua',
     name: 'Agua',
     categorySlug: 'servicios',
-    kind: 'fijo',
+    kind: 'recibo',
     frequency: 'mensual',
     dueDay: 10,
     amount: 25000,
     selected: true,
+  },
+  {
+    key: 'gas',
+    name: 'Gas',
+    categorySlug: 'servicios',
+    kind: 'recibo',
+    frequency: 'mensual',
+    dueDay: 12,
+    amount: 35000,
+    selected: false,
   },
   {
     key: 'internet',

@@ -13,7 +13,7 @@ export const FREQUENCIES = [
 
 export const templateSchema = z
   .object({
-    kind: z.enum(['fijo', 'variable']),
+    kind: z.enum(['fijo', 'recibo', 'variable']),
     name: z.string().trim().min(1, 'Ponle un nombre').max(60, 'Máximo 60 caracteres'),
     amount: z.number({ message: 'Escribe un monto' }).int().positive('El monto debe ser mayor a 0'),
     categoryId: z.string().nullable(),

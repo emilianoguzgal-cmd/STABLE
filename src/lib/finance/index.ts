@@ -12,3 +12,4 @@ export * from './notifications';
 export * from './subscriptions';
 export * from './weekly';
 export * from './helpers';
+export * from './bills';

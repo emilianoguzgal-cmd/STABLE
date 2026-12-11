@@ -1,4 +1,5 @@
 import type { Tables } from '@/lib/supabase/client';
+import { isScheduledKind } from '@/lib/finance';
 import type {
   FinanceGoal,
   FinanceTemplate,
@@ -50,7 +51,7 @@ export function toFinanceTemplate(r: TemplateRow): FinanceTemplate {
     isAutopay: r.is_autopay,
     isActive: r.is_active,
     schedule:
-      r.kind === 'fijo' && r.frequency && r.anchor_date
+      isScheduledKind(r.kind) && r.frequency && r.anchor_date
         ? {
             frequency: r.frequency,
             dueDay: r.due_day ?? Number(r.anchor_date.slice(8, 10)),

@@ -1,4 +1,5 @@
 import { sumCents, type Cents } from '../money';
+import { dueAmount, isScheduledKind, type BillPayment } from './bills';
 import { dueDatesInRange } from './schedule';
 import type {
   FinanceTemplate,
@@ -39,6 +40,8 @@ export function generatePeriodItems(args: {
   templates: readonly FinanceTemplate[];
   incomeType: IncomeType;
   incomeAmount: Cents;
+  /** Recibos pagados por plantilla, para estimar recibos variables. */
+  billHistory?: Readonly<Record<string, readonly BillPayment[]>>;
 }): GeneratedItem[] {
   const out: GeneratedItem[] = [];
   if (args.incomeType === 'fijo' && args.incomeAmount > 0) {
@@ -55,11 +58,11 @@ export function generatePeriodItems(args: {
   }
   const dues: GeneratedItem[] = [];
   for (const t of args.templates) {
-    if (t.kind !== 'fijo' || t.isActive === false || !t.schedule) continue;
+    if (!isScheduledKind(t.kind) || t.isActive === false || !t.schedule) continue;
     for (const date of dueDatesInRange(t.schedule, args.period.start, args.period.end)) {
       dues.push({
         type: 'gasto',
-        amount: t.amount,
+        amount: dueAmount(t, date, args.billHistory?.[t.id]),
         status: 'pendiente',
         date,
         incomeTag: null,

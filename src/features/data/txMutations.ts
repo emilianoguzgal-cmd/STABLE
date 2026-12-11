@@ -1,11 +1,11 @@
 import type { IncomeTag } from '@/lib/finance';
-import { todayIn } from '@/lib/finance';
+import { reestimatePendingBills, todayIn } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { assertCents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must, ok } from '@/lib/supabase/result';
 
-import type { TransactionRow } from './mappers';
+import { toFinanceTemplate, toFinanceTx, type TransactionRow } from './mappers';
 
 /** Marcar pagado (opcionalmente con otro monto, p. ej. si el recibo cambió). */
 export async function markPaid(tx: TransactionRow, amount?: Cents): Promise<void> {
@@ -20,6 +20,44 @@ export async function markPaid(tx: TransactionRow, amount?: Cents): Promise<void
       .eq('id', tx.id)
       .eq('status', 'pendiente'),
   );
+}
+
+/**
+ * Pagar un recibo variable con su monto real y volver a estimar sus siguientes pendientes
+ * (el estimado depende de los recibos ya pagados).
+ */
+export async function payBill(tx: TransactionRow, amount: Cents): Promise<void> {
+  await markPaid(tx, amount);
+  await reestimateBills(tx.template_id);
+}
+
+/** Recalcula el monto estimado de los recibos pendientes de una plantilla tipo recibo. */
+export async function reestimateBills(templateId: string | null): Promise<void> {
+  if (!templateId) return;
+  const tpl = must(
+    await supabase.from('expense_templates').select('*').eq('id', templateId).maybeSingle(),
+  );
+  if (!tpl || tpl.kind !== 'recibo') return;
+  const txs = must(
+    await supabase
+      .from('transactions')
+      .select('*')
+      .eq('template_id', templateId)
+      .in('status', ['pagado', 'pendiente']),
+  );
+  const updates = reestimatePendingBills({
+    template: toFinanceTemplate(tpl),
+    transactions: txs.map(toFinanceTx),
+  });
+  for (const u of updates) {
+    ok(
+      await supabase
+        .from('transactions')
+        .update({ amount: assertCents(u.amount) })
+        .eq('id', u.id)
+        .eq('status', 'pendiente'),
+    );
+  }
 }
 
 export async function revertToPending(tx: TransactionRow): Promise<void> {

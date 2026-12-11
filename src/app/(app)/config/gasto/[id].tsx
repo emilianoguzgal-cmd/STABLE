@@ -35,13 +35,34 @@ import { FREQUENCIES, templateSchema, type TemplateFormValues } from '@/features
 import {
   formatShortDate,
   FREQUENCY_LABELS,
+  isScheduledKind,
   monthStep,
   nextDueDate,
   nextDueOptions,
   parseISODate,
   todayIn,
+  type TemplateKind,
 } from '@/lib/finance';
 import { spacing, useTheme } from '@/theme';
+
+const KIND_OPTIONS: { value: TemplateKind; label: string }[] = [
+  { value: 'fijo', label: 'Fijo' },
+  { value: 'recibo', label: 'Recibo' },
+  { value: 'variable', label: 'Presupuesto' },
+];
+
+const KIND_HELP: Record<TemplateKind, string> = {
+  fijo: 'Mismo monto y misma fecha: renta, Netflix, gimnasio.',
+  recibo:
+    'Fecha fija, monto que cambia: luz, agua, gas. Estimamos el monto con tus recibos anteriores.',
+  variable: 'Un tope que gastas en muchas compras: súper, gasolina.',
+};
+
+const NAME_HINT: Record<TemplateKind, string> = {
+  fijo: 'Renta, Netflix, gimnasio…',
+  recibo: 'Luz, agua, gas…',
+  variable: 'Súper, gasolina…',
+};
 
 export default function TemplateForm() {
   const { id, kind: kindParam } = useLocalSearchParams<{ id: string; kind?: string }>();
@@ -57,13 +78,13 @@ export default function TemplateForm() {
     <Form
       key={id}
       existing={existing}
-      defaultKind={kindParam === 'variable' ? 'variable' : 'fijo'}
+      defaultKind={kindParam === 'variable' || kindParam === 'recibo' ? kindParam : 'fijo'}
       data={{
         categories: categories.data,
         groups: groups.data,
         profile: profile.data,
         period,
-        hasFixed: templates.data.some((t) => t.kind === 'fijo' && t.is_active),
+        hasFixed: templates.data.some((t) => isScheduledKind(t.kind) && t.is_active),
       }}
     />
   );
@@ -71,7 +92,7 @@ export default function TemplateForm() {
 
 type FormProps = {
   existing: TemplateRow | undefined;
-  defaultKind: 'fijo' | 'variable';
+  defaultKind: TemplateKind;
   data: {
     categories: Category[];
     groups: GroupRow[];
@@ -90,7 +111,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
   const today = todayIn(data.profile.timezone);
 
   const initialNext =
-    existing?.kind === 'fijo' && existing.frequency && existing.anchor_date
+    existing && isScheduledKind(existing.kind) && existing.frequency && existing.anchor_date
       ? nextDueDate(
           {
             frequency: existing.frequency,
@@ -111,7 +132,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
       amount: existing?.amount ?? 0,
       categoryId: existing?.category_id ?? null,
       groupId: existing?.group_id ?? null,
-      frequency: existing?.frequency ?? (defaultKind === 'fijo' ? 'mensual' : null),
+      frequency: existing?.frequency ?? (isScheduledKind(defaultKind) ? 'mensual' : null),
       everyNMonths: existing?.every_n_months ?? null,
       dueDay: existing?.due_day ?? parseISODate(today).day,
       dueDay2: existing?.due_day2 ?? null,
@@ -121,6 +142,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
   });
 
   const kind = useWatch({ control, name: 'kind' });
+  const scheduled = isScheduledKind(kind);
   const frequency = useWatch({ control, name: 'frequency' });
   const dueDay = useWatch({ control, name: 'dueDay' });
   const everyN = useWatch({ control, name: 'everyNMonths' });
@@ -134,7 +156,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
     setError(null);
     try {
       const nextDue =
-        v.kind === 'fijo' && step > 1
+        isScheduledKind(v.kind) && step > 1
           ? v.nextDueDate && dueOptions.includes(v.nextDueDate)
             ? v.nextDueDate
             : (dueOptions[0] ?? null)
@@ -146,11 +168,11 @@ function Form({ existing, defaultKind, data }: FormProps) {
         existing,
         input: {
           ...v,
-          frequency: v.kind === 'fijo' ? v.frequency : null,
+          frequency: isScheduledKind(v.kind) ? v.frequency : null,
           nextDueDate: nextDue,
         },
       });
-      if (v.kind === 'fijo' && !data.hasFixed) await askNotificationPermissionOnce();
+      if (isScheduledKind(v.kind) && !data.hasFixed) await askNotificationPermissionOnce();
       await qc.invalidateQueries();
       router.back();
     } catch {
@@ -184,22 +206,26 @@ function Form({ existing, defaultKind, data }: FormProps) {
     <Screen edges={[]}>
       <Stack.Screen options={{ title: existing ? existing.name : 'Nuevo gasto' }} />
       {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
-      {!existing ? (
+      {!existing || isScheduledKind(existing.kind) ? (
         <Controller
           control={control}
           name="kind"
           render={({ field }) => (
-            <Segmented
-              options={[
-                { value: 'fijo', label: 'Fijo' },
-                { value: 'variable', label: 'Variable' },
-              ]}
-              value={field.value}
-              onChange={(k) => {
-                field.onChange(k);
-                setValue('frequency', k === 'fijo' ? 'mensual' : null);
-              }}
-            />
+            <>
+              <Segmented<TemplateKind>
+                options={
+                  existing ? KIND_OPTIONS.filter((o) => o.value !== 'variable') : KIND_OPTIONS
+                }
+                value={field.value}
+                onChange={(k) => {
+                  field.onChange(k);
+                  if (isScheduledKind(k) !== isScheduledKind(field.value)) {
+                    setValue('frequency', isScheduledKind(k) ? 'mensual' : null);
+                  }
+                }}
+              />
+              <T variant="caption">{KIND_HELP[field.value]}</T>
+            </>
           )}
         />
       ) : null}
@@ -209,7 +235,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
         render={({ field, fieldState }) => (
           <Field
             label="Nombre"
-            placeholder={kind === 'fijo' ? 'Renta, luz, gimnasio…' : 'Súper, gasolina…'}
+            placeholder={NAME_HINT[kind]}
             value={field.value}
             onChangeText={field.onChange}
             error={fieldState.error?.message}
@@ -221,7 +247,13 @@ function Form({ existing, defaultKind, data }: FormProps) {
         name="amount"
         render={({ field, fieldState }) => (
           <MoneyInput
-            label={kind === 'fijo' ? 'Monto' : `Presupuesto por ${noun}`}
+            label={
+              kind === 'fijo'
+                ? 'Monto'
+                : kind === 'recibo'
+                  ? 'Monto de tu último recibo'
+                  : `Presupuesto por ${noun}`
+            }
             value={field.value || null}
             onChange={(c) => field.onChange(c ?? 0)}
             error={fieldState.error?.message}
@@ -241,7 +273,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
         )}
       />
 
-      {kind === 'fijo' ? (
+      {scheduled ? (
         <Card style={{ gap: spacing.md }}>
           <T variant="label">¿Cada cuándo se paga?</T>
           <Controller
@@ -351,7 +383,11 @@ function Form({ existing, defaultKind, data }: FormProps) {
               <Row style={{ justifyContent: 'space-between' }}>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '600' }}>Domiciliado</T>
-                  <T variant="caption">Se marca pagado solo en su fecha.</T>
+                  <T variant="caption">
+                    {kind === 'recibo'
+                      ? 'Se marca pagado solo en su fecha con el estimado. Si llega distinto, corrige el monto.'
+                      : 'Se marca pagado solo en su fecha.'}
+                  </T>
                 </View>
                 <Switch
                   value={field.value}

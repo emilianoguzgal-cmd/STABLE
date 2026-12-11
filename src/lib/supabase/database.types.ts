@@ -188,7 +188,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "frequency": "semanal"|"quincenal"|"mensual"|"bimestral"|"trimestral"|"semestral"|"anual"|"cada_n_meses","income_tag": "fijo"|"variable"|"bono"|"aguinaldo"|"ptu"|"venta"|"freelance"|"otro","income_type": "fijo"|"variable","period_status": "abierto"|"cerrado","period_type": "mensual"|"quincenal","template_kind": "fijo"|"variable","transaction_status": "pendiente"|"pagado"|"descartado","transaction_type": "ingreso"|"gasto"|"ajuste"
+            "frequency": "semanal"|"quincenal"|"mensual"|"bimestral"|"trimestral"|"semestral"|"anual"|"cada_n_meses","income_tag": "fijo"|"variable"|"bono"|"aguinaldo"|"ptu"|"venta"|"freelance"|"otro","income_type": "fijo"|"variable","period_status": "abierto"|"cerrado","period_type": "mensual"|"quincenal","template_kind": "fijo"|"recibo"|"variable","transaction_status": "pendiente"|"pagado"|"descartado","transaction_type": "ingreso"|"gasto"|"ajuste"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -308,7 +308,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "frequency": ["semanal", "quincenal", "mensual", "bimestral", "trimestral", "semestral", "anual", "cada_n_meses"],"income_tag": ["fijo", "variable", "bono", "aguinaldo", "ptu", "venta", "freelance", "otro"],"income_type": ["fijo", "variable"],"period_status": ["abierto", "cerrado"],"period_type": ["mensual", "quincenal"],"template_kind": ["fijo", "variable"],"transaction_status": ["pendiente", "pagado", "descartado"],"transaction_type": ["ingreso", "gasto", "ajuste"]
+            "frequency": ["semanal", "quincenal", "mensual", "bimestral", "trimestral", "semestral", "anual", "cada_n_meses"],"income_tag": ["fijo", "variable", "bono", "aguinaldo", "ptu", "venta", "freelance", "otro"],"income_type": ["fijo", "variable"],"period_status": ["abierto", "cerrado"],"period_type": ["mensual", "quincenal"],"template_kind": ["fijo", "recibo", "variable"],"transaction_status": ["pendiente", "pagado", "descartado"],"transaction_type": ["ingreso", "gasto", "ajuste"]
           }
         }
 } as const

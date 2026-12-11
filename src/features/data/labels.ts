@@ -23,7 +23,7 @@ export function txLabel(
     return tx.note ? `${base} · ${tx.note}` : base;
   }
   const t = tx.template_id ? templates.find((x) => x.id === tx.template_id) : undefined;
-  if (t && t.kind === 'fijo') return t.name;
+  if (t && t.kind !== 'variable') return t.name;
   if (tx.note) return tx.note;
   if (t) return t.name;
   return categories.find((c) => c.id === tx.category_id)?.name ?? 'Gasto';

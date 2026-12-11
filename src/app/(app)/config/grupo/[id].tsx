@@ -23,7 +23,7 @@ export default function GroupEdit() {
     <Editor
       key={id}
       group={group}
-      fixed={templates.data.filter((t) => t.kind === 'fijo' && t.is_active)}
+      fixed={templates.data.filter((t) => t.kind !== 'variable' && t.is_active)}
       groups={groups.data}
     />
   );

@@ -1,4 +1,4 @@
-import { firstAnchor, todayIn, type PeriodConfig } from '@/lib/finance';
+import { firstAnchor, isScheduledKind, todayIn, type PeriodConfig } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must, ok } from '@/lib/supabase/result';
@@ -57,10 +57,12 @@ export async function saveOnboarding(userId: string, data: OnboardingData): Prom
           name: e.name,
           amount: e.amount,
           category_id: catId(e.categorySlug),
-          frequency: e.kind === 'fijo' ? e.frequency : null,
-          due_day: e.kind === 'fijo' ? e.dueDay : null,
+          frequency: isScheduledKind(e.kind) ? e.frequency : null,
+          due_day: isScheduledKind(e.kind) ? e.dueDay : null,
           anchor_date:
-            e.kind === 'fijo' && e.frequency ? firstAnchor(e.frequency, e.dueDay, today) : null,
+            isScheduledKind(e.kind) && e.frequency
+              ? firstAnchor(e.frequency, e.dueDay, today)
+              : null,
         })),
       ),
     );

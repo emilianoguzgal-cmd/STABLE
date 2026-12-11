@@ -28,7 +28,7 @@ export default function GastosScreen() {
   if (!templates.data || !categories.data || !groups.data || !profile.data) return <LoadState />;
 
   const active = templates.data.filter((t) => t.is_active);
-  const fixed = active.filter((t) => t.kind === 'fijo');
+  const fixed = active.filter((t) => t.kind !== 'variable');
   const variable = active.filter((t) => t.kind === 'variable');
   const cat = (id: string | null) => categories.data.find((c) => c.id === id);
   const groupName = (id: string | null) => groups.data.find((g) => g.id === id)?.name;
@@ -82,7 +82,7 @@ export default function GastosScreen() {
                 {i > 0 ? <Divider /> : null}
                 <ListItem
                   title={t.name}
-                  subtitle={`${t.frequency ? FREQUENCY_LABELS[t.frequency] : ''}${
+                  subtitle={`${t.kind === 'recibo' ? 'Recibo variable · ' : ''}${t.frequency ? FREQUENCY_LABELS[t.frequency] : ''}${
                     t.frequency === 'cada_n_meses' ? ` (${t.every_n_months})` : ''
                   } · día ${t.due_day ?? ''}${t.is_autopay ? ' · domiciliado' : ''}`}
                   left={c ? <CategoryIcon icon={c.icon} color={c.color} /> : undefined}

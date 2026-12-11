@@ -1,5 +1,6 @@
 import {
   autopayToMark,
+  billHistoryOf,
   generatePeriodItems,
   getPeriodForDate,
   periodsToCreate,
@@ -64,8 +65,26 @@ export async function syncPeriods(profile: Profile, now: Date = new Date()): Pro
   );
 
   const templates = must(
-    await supabase.from('expense_templates').select('*').eq('kind', 'fijo').eq('is_active', true),
+    await supabase
+      .from('expense_templates')
+      .select('*')
+      .in('kind', ['fijo', 'recibo'])
+      .eq('is_active', true),
   ).map(toFinanceTemplate);
+
+  // Recibos variables: el pendiente se crea con el monto estimado a partir de los ya pagados
+  const billIds = templates.filter((t) => t.kind === 'recibo').map((t) => t.id);
+  const billTxs =
+    billIds.length > 0
+      ? must(
+          await supabase
+            .from('transactions')
+            .select('*')
+            .in('template_id', billIds)
+            .eq('status', 'pagado'),
+        ).map(toFinanceTx)
+      : [];
+  const billHistory = Object.fromEntries(billIds.map((id) => [id, billHistoryOf(id, billTxs)]));
 
   const rows = periodRows.flatMap((p) =>
     generatePeriodItems({
@@ -74,6 +93,7 @@ export async function syncPeriods(profile: Profile, now: Date = new Date()): Pro
       templates,
       incomeType: profile.income_type,
       incomeAmount: profile.income_amount,
+      billHistory,
     }).map((item) => ({
       user_id: userId,
       period_id: p.id,

@@ -58,11 +58,18 @@ export interface FinanceTransaction {
   note?: string | null;
 }
 
+/**
+ * fijo: mismo monto y fecha (renta, Netflix).
+ * recibo: fecha fija y monto que cambia (luz, agua, gas); se estima.
+ * variable: presupuesto que se gasta en muchas compras (súper, gasolina).
+ */
+export type TemplateKind = 'fijo' | 'recibo' | 'variable';
+
 export interface FinanceTemplate {
   id: string;
-  kind: 'fijo' | 'variable';
+  kind: TemplateKind;
   name: string;
-  /** fijo: monto por vencimiento; variable: presupuesto por periodo */
+  /** fijo: monto por vencimiento; recibo: monto capturado (primer estimado); variable: presupuesto por periodo */
   amount: Cents;
   categoryId?: string | null;
   groupId?: string | null;

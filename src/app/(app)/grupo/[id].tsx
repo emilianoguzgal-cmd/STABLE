@@ -50,10 +50,19 @@ export default function GrupoDetalle() {
     .filter((t) => t.status === 'pendiente')
     .sort((a, b) => (a.date < b.date ? -1 : 1));
   const paid = items.filter((t) => t.status === 'pagado');
+  const billIds = new Set(templates.data.filter((t) => t.kind === 'recibo').map((t) => t.id));
+  const isBill = (t: (typeof items)[number]) => !!t.template_id && billIds.has(t.template_id);
+  const fixedPending = pending.filter((t) => !isBill(t));
+  const hasBills = fixedPending.length < pending.length;
 
   const payOne = async (txId: string) => {
     const tx = pending.find((t) => t.id === txId);
     if (!tx) return;
+    // Recibo variable: primero se confirma el monto real
+    if (isBill(tx)) {
+      router.push({ pathname: '/recibo/[id]', params: { id: tx.id } });
+      return;
+    }
     await markPaid(tx);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     track('payment_marked_paid', { source: 'grupo' });
@@ -62,8 +71,8 @@ export default function GrupoDetalle() {
 
   const payAll = async () => {
     setBusy(true);
-    for (const t of pending) await markPaid(t);
-    track('payment_marked_paid', { source: 'grupo_todos', count: pending.length });
+    for (const t of fixedPending) await markPaid(t);
+    track('payment_marked_paid', { source: 'grupo_todos', count: fixedPending.length });
     await qc.invalidateQueries({ queryKey: ['transactions'] });
     setBusy(false);
   };
@@ -90,6 +99,7 @@ export default function GrupoDetalle() {
                 amount={t.amount}
                 date={t.date}
                 today={cs.today}
+                extra={isBill(t) ? <T variant="caption">estimado</T> : undefined}
                 onPress={() => router.push({ pathname: '/pago/[id]', params: { id: t.id } })}
                 onSwipePaid={() => payOne(t.id)}
               />
@@ -97,13 +107,20 @@ export default function GrupoDetalle() {
           ))
         )}
       </Card>
-      {pending.length > 1 ? (
-        <Button
-          title="Marcar todos pagados"
-          icon="checkmark-done"
-          onPress={payAll}
-          loading={busy}
-        />
+      {pending.length > 1 && fixedPending.length > 0 ? (
+        <>
+          <Button
+            title={hasBills ? 'Marcar pagados los fijos' : 'Marcar todos pagados'}
+            icon="checkmark-done"
+            onPress={payAll}
+            loading={busy}
+          />
+          {hasBills ? (
+            <T variant="caption" align="center">
+              Los recibos (luz, agua, gas) se confirman uno por uno con su monto real.
+            </T>
+          ) : null}
+        </>
       ) : null}
       {paid.length > 0 ? (
         <>

@@ -92,7 +92,7 @@ export default function Inicio() {
         t.type === 'gasto' &&
         t.status === 'pagado' &&
         t.template_id &&
-        templates.data.find((x) => x.id === t.template_id)?.kind === 'fijo',
+        templates.data.find((x) => x.id === t.template_id)?.kind !== 'variable',
     );
     return { pending, upcoming, paidFixed };
   }, [cs.summary, cs.period, cs.transactions, templates.data, groups.data]);
@@ -123,9 +123,17 @@ export default function Inicio() {
     }));
   const withdrawal = suggestWithdrawal(summary.saldoLibre, goalBalances);
 
+  const isBill = (tx: TransactionRow) =>
+    !!tx.template_id && templates.data.find((x) => x.id === tx.template_id)?.kind === 'recibo';
+
   const pay = async (id: string, source: 'swipe' | 'grupo') => {
     const tx = cs.transactions.find((t) => t.id === id);
     if (!tx) return;
+    // Recibo variable (luz, agua, gas): primero se confirma el monto real
+    if (isBill(tx)) {
+      router.push({ pathname: '/recibo/[id]', params: { id: tx.id } });
+      return;
+    }
     setPayError(false);
     try {
       await markPaid(tx);
@@ -319,6 +327,7 @@ export default function Inicio() {
                       date={tx.date}
                       today={today}
                       left={cat ? <CategoryIcon icon={cat.icon} color={cat.color} /> : undefined}
+                      extra={isBill(tx) ? <T variant="caption">estimado</T> : undefined}
                       onPress={() => router.push({ pathname: '/pago/[id]', params: { id: tx.id } })}
                       onSwipePaid={() => pay(tx.id, 'swipe')}
                     />

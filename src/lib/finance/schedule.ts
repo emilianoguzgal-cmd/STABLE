@@ -1,5 +1,6 @@
+import { billHistoryOf, dueAmount, isScheduledKind } from './bills';
 import { addDays, clampedDate, diffDays, monthIndex, parseISODate } from './dates';
-import type { Frequency, ISODate, Schedule } from './types';
+import type { Frequency, ISODate, Schedule, TemplateKind } from './types';
 
 /** Meses entre vencimientos para frecuencias mensuales. null = no es mensual. */
 export function monthStep(schedule: Pick<Schedule, 'frequency' | 'everyNMonths'>): number | null {
@@ -133,7 +134,7 @@ export function projectDues(args: {
   to: ISODate;
   templates: readonly {
     id: string;
-    kind: 'fijo' | 'variable';
+    kind: TemplateKind;
     amount: number;
     isActive?: boolean;
     schedule?: Schedule | null;
@@ -161,10 +162,11 @@ export function projectDues(args: {
     });
   }
   for (const tpl of args.templates) {
-    if (tpl.kind !== 'fijo' || tpl.isActive === false || !tpl.schedule) continue;
+    if (!isScheduledKind(tpl.kind) || tpl.isActive === false || !tpl.schedule) continue;
+    const history = tpl.kind === 'recibo' ? billHistoryOf(tpl.id, args.transactions) : undefined;
     for (const d of dueDatesInRange(tpl.schedule, args.from, args.to)) {
       if (existing.has(`${tpl.id}|${d}`)) continue;
-      out.push({ date: d, templateId: tpl.id, txId: null, amount: tpl.amount });
+      out.push({ date: d, templateId: tpl.id, txId: null, amount: dueAmount(tpl, d, history) });
     }
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
