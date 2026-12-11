@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { Category } from '@/features/data/mappers';
-import { fontSize, radius, spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 import { CategoryIcon } from './ui';
 
@@ -62,7 +62,7 @@ export function CategoryGrid({
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
-              style={{ color: colors.text, fontSize: fontSize.xs, textAlign: 'center' }}
+              style={{ color: colors.text, fontSize: 12, letterSpacing: -0.2, textAlign: 'center' }}
             >
               {c.name}
             </Text>

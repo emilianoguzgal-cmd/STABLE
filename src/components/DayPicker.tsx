@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
 
 import { radius, spacing, touch, useTheme } from '@/theme';
@@ -17,11 +18,17 @@ export function DayPicker({
   max?: number;
 }) {
   const { colors } = useTheme();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const days = Array.from({ length: max }, (_, i) => i + 1);
   return (
     <>
       {label ? <T variant="label">{label}</T> : null}
       <ScrollView
+        ref={scroll}
+        // Al abrir, el día elegido queda a la vista
+        onLayout={() =>
+          scroll.current?.scrollTo({ x: Math.max(0, value - 3) * (touch + 6), animated: false })
+        }
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 6 }}

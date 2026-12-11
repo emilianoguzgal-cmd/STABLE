@@ -34,7 +34,7 @@ export function Money({
   let color = colors.text;
   if (tone === 'muted') color = colors.textMuted;
   if (tone === 'inverse') color = '#FFFFFF';
-  if (tone === 'auto')
+  if (tone === 'auto' && !hidden)
     color = cents < 0 ? colors.danger : cents > 0 ? colors.positive : colors.text;
   const text = hidden ? '$ •••' : formatMoney(cents, { signed });
   return (
