@@ -65,7 +65,7 @@ export default function NotificacionesScreen() {
           <Switch
             value={enabled}
             onValueChange={toggleAll}
-            trackColor={{ true: colors.primary, false: colors.border }}
+            trackColor={{ true: colors.link, false: colors.inputBorder }}
             accessibilityLabel="Recordatorios"
           />
         </Row>
@@ -95,7 +95,7 @@ export default function NotificacionesScreen() {
                 await setWeeklyReviewEnabled(v);
                 await apply();
               }}
-              trackColor={{ true: colors.primary, false: colors.border }}
+              trackColor={{ true: colors.link, false: colors.inputBorder }}
               accessibilityLabel="Revisión semanal"
             />
           </Row>

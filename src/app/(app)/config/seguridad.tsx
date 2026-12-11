@@ -152,7 +152,7 @@ export default function SeguridadScreen() {
                     await setBiometricEnabled(v);
                     setBio(v);
                   }}
-                  trackColor={{ true: colors.primary, false: colors.border }}
+                  trackColor={{ true: colors.link, false: colors.inputBorder }}
                 />
               </Row>
             </Card>

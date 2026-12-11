@@ -120,7 +120,7 @@ function Editor({
                         onValueChange={(v) =>
                           setSelected((s) => (v ? [...s, t.id] : s.filter((x) => x !== t.id)))
                         }
-                        trackColor={{ true: colors.primary, false: colors.border }}
+                        trackColor={{ true: colors.link, false: colors.inputBorder }}
                         accessibilityLabel={`Incluir ${t.name}`}
                       />
                     </View>

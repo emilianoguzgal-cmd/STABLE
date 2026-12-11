@@ -356,7 +356,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
                 <Switch
                   value={field.value}
                   onValueChange={field.onChange}
-                  trackColor={{ true: colors.primary, false: colors.border }}
+                  trackColor={{ true: colors.link, false: colors.inputBorder }}
                   accessibilityLabel="Domiciliado"
                 />
               </Row>

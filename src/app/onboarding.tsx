@@ -11,8 +11,10 @@ import {
   Banner,
   Button,
   Card,
+  Divider,
   Field,
   Icon,
+  IconButton,
   OptionPill,
   ProgressBar,
   Row,
@@ -42,7 +44,7 @@ import {
   type PeriodSummary,
 } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
-import { spacing, useTheme } from '@/theme';
+import { spacing, touch, useTheme } from '@/theme';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 const GOAL_MONTHS = [0, 3, 6, 12] as const;
@@ -64,6 +66,7 @@ export default function Onboarding() {
   const [monthDay, setMonthDay] = useState(1);
 
   // Paso 2
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const [expenses, setExpenses] = useState<PresetExpense[]>(PRESET_EXPENSES);
 
   // Paso 3
@@ -202,15 +205,13 @@ export default function Onboarding() {
       <Screen>
         <Row style={{ justifyContent: 'space-between' }}>
           {step > 1 && step < 5 ? (
-            <Pressable
+            <IconButton
+              icon="chevron-back"
+              label="Atrás"
               onPress={() => setStep((s) => (s > 1 ? ((s - 1) as Step) : s))}
-              accessibilityRole="button"
-              accessibilityLabel="Atrás"
-            >
-              <Icon name="chevron-back" size={26} />
-            </Pressable>
+            />
           ) : (
-            <Logo size={36} />
+            <Logo size={48} />
           )}
           <T variant="caption">Paso {step} de 5</T>
         </Row>
@@ -222,66 +223,76 @@ export default function Onboarding() {
           <>
             <T variant="title">Cuéntanos de tu ingreso</T>
             <T variant="caption">Con esto calculamos cuánto puedes gastar sin quedarte corto.</T>
-            <T variant="label">Tu ingreso es…</T>
-            <Row style={{ flexWrap: 'wrap' }}>
-              <OptionPill
-                label="Fijo (sueldo)"
-                icon="briefcase"
-                selected={incomeType === 'fijo'}
-                onPress={() => setIncomeType('fijo')}
-              />
-              <OptionPill
-                label="Variable (freelance, comisiones)"
-                icon="trending-up"
-                selected={incomeType === 'variable'}
-                onPress={() => setIncomeType('variable')}
-              />
-            </Row>
-            <T variant="label">¿Cada cuándo cobras?</T>
-            <Row>
-              <OptionPill
-                label="Cada quincena"
-                selected={periodType === 'quincenal'}
-                onPress={() => setPeriodType('quincenal')}
-              />
-              <OptionPill
-                label="Cada mes"
-                selected={periodType === 'mensual'}
-                onPress={() => setPeriodType('mensual')}
-              />
-            </Row>
-            <MoneyInput
-              label={
-                incomeType === 'fijo'
-                  ? `¿Cuánto recibes cada ${periodNoun}?`
-                  : `¿Cuánto es lo mínimo que sueles recibir por ${periodNoun}?`
-              }
-              value={income}
-              onChange={setIncome}
-            />
-            {incomeType === 'variable' ? (
-              <T variant="caption">
-                Usamos este mínimo para calcular. Cuando registres lo que realmente te pagan y sea
-                más, usamos lo real.
-              </T>
-            ) : null}
-            {periodType === 'mensual' ? (
-              <DayPicker label="¿Qué día empieza tu mes?" value={monthDay} onChange={setMonthDay} />
-            ) : (
-              <>
-                <DayPicker
-                  label="Primera quincena empieza el día"
-                  value={day1}
-                  onChange={setDay1}
+            <Card style={{ gap: spacing.md }}>
+              <T style={{ fontWeight: '600' }}>¿Cómo es tu ingreso?</T>
+              <Row style={{ flexWrap: 'wrap' }}>
+                <OptionPill
+                  label="Fijo, como un sueldo"
+                  icon="briefcase"
+                  selected={incomeType === 'fijo'}
+                  onPress={() => setIncomeType('fijo')}
                 />
-                <DayPicker
-                  label="Segunda quincena empieza el día"
-                  value={day2}
-                  onChange={setDay2}
+                <OptionPill
+                  label="Variable: freelance, comisiones"
+                  icon="trending-up"
+                  selected={incomeType === 'variable'}
+                  onPress={() => setIncomeType('variable')}
                 />
-              </>
-            )}
-            <T variant="caption">Si el día no existe en un mes (ej. 31), usamos el último día.</T>
+              </Row>
+            </Card>
+            <Card style={{ gap: spacing.md }}>
+              <T style={{ fontWeight: '600' }}>¿Cada cuándo cobras?</T>
+              <Row style={{ flexWrap: 'wrap' }}>
+                <OptionPill
+                  label="Cada quincena"
+                  selected={periodType === 'quincenal'}
+                  onPress={() => setPeriodType('quincenal')}
+                />
+                <OptionPill
+                  label="Cada mes"
+                  selected={periodType === 'mensual'}
+                  onPress={() => setPeriodType('mensual')}
+                />
+              </Row>
+              {periodType === 'mensual' ? (
+                <DayPicker
+                  label="¿Qué día empieza tu mes?"
+                  value={monthDay}
+                  onChange={setMonthDay}
+                />
+              ) : (
+                <>
+                  <DayPicker
+                    label="Primera quincena empieza el día"
+                    value={day1}
+                    onChange={setDay1}
+                  />
+                  <DayPicker
+                    label="Segunda quincena empieza el día"
+                    value={day2}
+                    onChange={setDay2}
+                  />
+                </>
+              )}
+              <T variant="caption">Si el día no existe en un mes (ej. 31), usamos el último día.</T>
+            </Card>
+            <Card style={{ gap: spacing.md }}>
+              <MoneyInput
+                label={
+                  incomeType === 'fijo'
+                    ? `¿Cuánto recibes cada ${periodNoun}?`
+                    : `¿Cuánto es lo mínimo que sueles recibir por ${periodNoun}?`
+                }
+                value={income}
+                onChange={setIncome}
+              />
+              {incomeType === 'variable' ? (
+                <T variant="caption">
+                  Usamos este mínimo para calcular. Cuando registres lo que realmente te pagan y sea
+                  más, usamos lo real.
+                </T>
+              ) : null}
+            </Card>
           </>
         ) : null}
 
@@ -291,41 +302,71 @@ export default function Onboarding() {
             <T variant="caption">
               Marca los que pagas y ajusta el monto. Puedes cambiarlos o agregar más en Ajustes.
             </T>
-            {expenses.map((e) => (
-              <Card key={e.key} style={{ gap: spacing.sm }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <View style={{ flex: 1 }}>
-                    <T style={{ fontWeight: '700' }}>{e.name}</T>
-                    <T variant="caption">
-                      {e.kind === 'variable'
-                        ? `Presupuesto por ${periodNoun}`
-                        : `${FREQUENCY_LABELS[e.frequency ?? 'mensual']} · día ${e.dueDay}`}
-                    </T>
-                  </View>
-                  <Switch
-                    value={e.selected}
-                    onValueChange={(v) => updateExpense(e.key, { selected: v })}
-                    trackColor={{ true: colors.primary, false: colors.border }}
-                    accessibilityLabel={`Incluir ${e.name}`}
-                  />
-                </Row>
-                {e.selected ? (
-                  <>
-                    <MoneyInput
-                      value={e.amount}
-                      onChange={(v) => updateExpense(e.key, { amount: v ?? 0 })}
-                    />
-                    {e.kind === 'fijo' ? (
+            <Card style={{ paddingVertical: 0 }}>
+              {expenses.map((e, i) => (
+                <View key={e.key}>
+                  {i > 0 ? <Divider /> : null}
+                  <View style={{ paddingVertical: spacing.md, gap: spacing.sm }}>
+                    <Row style={{ justifyContent: 'space-between', minHeight: touch }}>
+                      <View style={{ flex: 1 }}>
+                        <T style={{ fontWeight: '600' }}>{e.name}</T>
+                        <T variant="caption">
+                          {e.kind === 'variable'
+                            ? `Presupuesto por ${periodNoun}`
+                            : FREQUENCY_LABELS[e.frequency ?? 'mensual']}
+                        </T>
+                      </View>
+                      <Switch
+                        value={e.selected}
+                        onValueChange={(v) => updateExpense(e.key, { selected: v })}
+                        trackColor={{ true: colors.link, false: colors.inputBorder }}
+                        accessibilityLabel={`Incluir ${e.name}`}
+                      />
+                    </Row>
+                    {e.selected ? (
+                      <Row gap={spacing.md}>
+                        <View style={{ flex: 1 }}>
+                          <MoneyInput
+                            value={e.amount}
+                            onChange={(v) => updateExpense(e.key, { amount: v ?? 0 })}
+                          />
+                        </View>
+                        {e.kind === 'fijo' ? (
+                          <Pressable
+                            onPress={() => setOpenDay((k) => (k === e.key ? null : e.key))}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${e.name} vence el día ${e.dueDay}. Cambiar`}
+                            accessibilityState={{ expanded: openDay === e.key }}
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 6,
+                              minHeight: 52,
+                            }}
+                          >
+                            <T color={colors.link} style={{ fontWeight: '600' }}>
+                              Día {e.dueDay}
+                            </T>
+                            <Icon
+                              name={openDay === e.key ? 'chevron-up' : 'chevron-down'}
+                              size={16}
+                              color={colors.link}
+                            />
+                          </Pressable>
+                        ) : null}
+                      </Row>
+                    ) : null}
+                    {e.selected && e.kind === 'fijo' && openDay === e.key ? (
                       <DayPicker
                         label="Día en que vence"
                         value={e.dueDay}
                         onChange={(d) => updateExpense(e.key, { dueDay: d })}
                       />
                     ) : null}
-                  </>
-                ) : null}
-              </Card>
-            ))}
+                  </View>
+                </View>
+              ))}
+            </Card>
           </>
         ) : null}
 
@@ -389,7 +430,7 @@ export default function Onboarding() {
                 <Switch
                   value={bio}
                   onValueChange={setBio}
-                  trackColor={{ true: colors.primary, false: colors.border }}
+                  trackColor={{ true: colors.link, false: colors.inputBorder }}
                 />
               </Row>
             ) : null}

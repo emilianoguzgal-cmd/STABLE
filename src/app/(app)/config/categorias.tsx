@@ -189,7 +189,7 @@ function CategoryRow({
               <Switch
                 value={category.is_hidden}
                 onValueChange={(v) => patch({ is_hidden: v })}
-                trackColor={{ true: colors.primary, false: colors.border }}
+                trackColor={{ true: colors.link, false: colors.inputBorder }}
               />
             </Row>
           ) : (
