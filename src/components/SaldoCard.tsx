@@ -29,8 +29,8 @@ export function SaldoCard({
       style={{
         backgroundColor: colors.card,
         borderRadius: radius.xl,
-        padding: spacing.xl,
-        gap: spacing.lg,
+        padding: 20,
+        gap: spacing.md,
         borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
         borderColor: colors.border,
         boxShadow: colors.shadowRaised,

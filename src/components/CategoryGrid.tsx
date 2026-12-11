@@ -27,7 +27,8 @@ export function CategoryGrid({
       style={{
         flexDirection: 'row',
         flexWrap: 'wrap',
-        gap: spacing.sm,
+        columnGap: 4,
+        rowGap: spacing.sm,
         opacity: disabled ? 0.4 : 1,
       }}
     >
@@ -42,7 +43,7 @@ export function CategoryGrid({
             accessibilityLabel={c.name}
             accessibilityState={{ selected, disabled: !!disabled }}
             style={({ pressed }) => ({
-              width: '23%',
+              width: '23.5%',
               alignItems: 'center',
               gap: 4,
               paddingVertical: spacing.sm,

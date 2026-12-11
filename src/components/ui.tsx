@@ -607,7 +607,7 @@ export function ListItem({
     <>
       {left}
       <View style={{ flex: 1, gap: 2 }}>
-        <T numberOfLines={1} style={{ fontWeight: '600' }}>
+        <T numberOfLines={2} style={{ fontWeight: '600' }}>
           {title}
         </T>
         {subtitle ? (

@@ -183,7 +183,13 @@ export default function Historial() {
         <>
           <Card style={{ gap: spacing.md }}>
             <View>
-              <T variant="label">{data.report.leftover < 0 ? 'Te faltó' : 'Te sobra'}</T>
+              <T variant="label">
+                {index === 0
+                  ? 'Ingresos menos gastos, hasta hoy'
+                  : data.report.leftover < 0
+                    ? 'Te faltó'
+                    : 'Te sobró'}
+              </T>
               <Money
                 cents={data.report.leftover}
                 size={fontSize.hero}
