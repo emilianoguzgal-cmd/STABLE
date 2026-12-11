@@ -94,19 +94,18 @@ export default function Metas() {
                 color={pct >= 100 ? colors.positive : colors.primary}
                 height={12}
               />
+              {/* Una sola línea: lo que hay que hacer si tiene fecha; si no, lo que falta */}
               {pct < 100 ? (
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T style={{ fontWeight: '600', flexShrink: 1 }}>
+                plan !== null && g.target_date ? (
+                  <T style={{ fontWeight: '600' }}>
+                    Aparta {money(plan)} por {periodNoun(config)} para el{' '}
+                    {formatShortDate(g.target_date)}
+                  </T>
+                ) : (
+                  <T style={{ fontWeight: '600' }}>
                     Te faltan {money(goalMissing(balance, g.target_amount))}
                   </T>
-                  <T variant="caption">{pct}%</T>
-                </Row>
-              ) : null}
-              {plan !== null && pct < 100 && g.target_date ? (
-                <T variant="caption">
-                  Aparta {money(plan)} por {periodNoun(config)} para llegar el{' '}
-                  {formatShortDate(g.target_date)}
-                </T>
+                )
               ) : null}
             </Card>
           );
