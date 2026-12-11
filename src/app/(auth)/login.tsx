@@ -9,7 +9,7 @@ import { Banner, Button, Field, Screen, T } from '@/components/ui';
 import { authErrorMessage } from '@/features/auth/AuthProvider';
 import { loginSchema, type LoginValues } from '@/features/auth/schemas';
 import { supabase } from '@/lib/supabase/client';
-import { spacing, useTheme } from '@/theme';
+import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -35,9 +35,11 @@ export default function LoginScreen() {
     >
       <Screen contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
         <View style={{ alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xl }}>
-          <Logo size={88} />
-          <T variant="title">STABL</T>
-          <T variant="caption">Tranquilidad financiera</T>
+          <Logo size={112} />
+          <T variant="title" style={{ fontSize: fontSize.xxl, fontWeight: '800' }}>
+            STABL
+          </T>
+          <T color={colors.textMuted}>Tranquilidad financiera</T>
         </View>
         {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
         <Controller
@@ -75,9 +77,9 @@ export default function LoginScreen() {
           )}
         />
         <Button title="Entrar" onPress={onSubmit} loading={formState.isSubmitting} />
-        <View style={{ alignItems: 'center', marginTop: spacing.md }}>
-          <Link href="/registro">
-            <T color={colors.primary} style={{ fontWeight: '700' }}>
+        <View style={{ alignItems: 'center' }}>
+          <Link style={{ padding: spacing.md }} href="/registro">
+            <T color={colors.link} style={{ fontWeight: '700' }}>
               ¿No tienes cuenta? Crea una
             </T>
           </Link>

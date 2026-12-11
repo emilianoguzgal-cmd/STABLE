@@ -86,9 +86,9 @@ export default function SignupScreen() {
           />
         ))}
         <Button title="Crear cuenta" onPress={onSubmit} loading={formState.isSubmitting} />
-        <View style={{ alignItems: 'center', marginTop: spacing.md }}>
-          <Link href="/login">
-            <T color={colors.primary} style={{ fontWeight: '700' }}>
+        <View style={{ alignItems: 'center' }}>
+          <Link style={{ padding: spacing.md }} href="/login">
+            <T color={colors.link} style={{ fontWeight: '700' }}>
               Ya tengo cuenta
             </T>
           </Link>
