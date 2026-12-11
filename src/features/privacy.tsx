@@ -32,6 +32,12 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
 
 export const usePrivacy = () => useContext(Ctx);
 
+/** Tapa los montos de un texto ya armado (ej. "Apartaste $2,000") si están ocultos. */
+export function useMaskMoney(): (text: string) => string {
+  const { hidden } = usePrivacy();
+  return (text) => (hidden ? text.replace(/\$\s?[\d,]+(\.\d+)?/g, '$ •••') : text);
+}
+
 /** Da formato a un monto dentro de un texto, respetando "ocultar montos". */
 export function useMoneyText(): (cents: Cents) => string {
   const { hidden } = usePrivacy();

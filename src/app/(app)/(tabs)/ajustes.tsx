@@ -11,9 +11,11 @@ import {
   Field,
   Icon,
   ListItem,
+  Row,
   Screen,
   SectionTitle,
   Segmented,
+  Spacer,
   T,
   type IconName,
 } from '@/components/ui';
@@ -32,6 +34,7 @@ interface LinkItem {
 
 function LinkList({ items }: { items: LinkItem[] }) {
   const router = useRouter();
+  const { colors } = useTheme();
   return (
     <Card style={{ paddingVertical: 0 }}>
       {items.map((l, i) => (
@@ -40,7 +43,20 @@ function LinkList({ items }: { items: LinkItem[] }) {
           <ListItem
             title={l.title}
             subtitle={l.subtitle}
-            left={<Icon name={l.icon} />}
+            left={
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: colors.primarySoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon name={l.icon} size={20} color={colors.link} />
+              </View>
+            }
             onPress={() => router.push(l.href)}
             chevron
           />
@@ -57,6 +73,7 @@ export default function Ajustes() {
   const [exporting, setExporting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteText, setDeleteText] = useState('');
+  const [confirmOut, setConfirmOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -103,13 +120,17 @@ export default function Ajustes() {
           {
             title: 'Ingreso y periodo',
             subtitle: incomeSubtitle,
-            icon: 'wallet',
+            icon: 'wallet-outline',
             href: '/config/ingreso',
           },
-          { title: 'Gastos fijos y variables', icon: 'calendar', href: '/config/gastos' },
-          { title: 'Grupos de gastos', icon: 'albums', href: '/config/grupos' },
-          { title: 'Categorías y colores', icon: 'color-palette', href: '/config/categorias' },
-          { title: 'Suscripciones', icon: 'play-circle', href: '/suscripciones' },
+          { title: 'Gastos fijos y variables', icon: 'calendar-outline', href: '/config/gastos' },
+          { title: 'Grupos de gastos', icon: 'albums-outline', href: '/config/grupos' },
+          {
+            title: 'Categorías y colores',
+            icon: 'color-palette-outline',
+            href: '/config/categorias',
+          },
+          { title: 'Suscripciones', icon: 'sync', href: '/suscripciones' },
         ]}
       />
 
@@ -131,10 +152,14 @@ export default function Ajustes() {
           {
             title: 'PIN y biometría',
             subtitle: 'Bloqueo automático',
-            icon: 'lock-closed',
+            icon: 'lock-closed-outline',
             href: '/config/seguridad',
           },
-          { title: 'Notificaciones', icon: 'notifications', href: '/config/notificaciones' },
+          {
+            title: 'Notificaciones',
+            icon: 'notifications-outline',
+            href: '/config/notificaciones',
+          },
         ]}
       />
       <Card style={{ gap: 2 }}>
@@ -145,16 +170,41 @@ export default function Ajustes() {
       <SectionTitle>Tus datos</SectionTitle>
       <Button
         title="Exportar movimientos (CSV)"
-        icon="download"
+        icon="download-outline"
         variant="secondary"
         onPress={doExport}
         loading={exporting}
       />
-      <Button title="Cerrar sesión" icon="log-out" variant="secondary" onPress={signOut} />
+
+      <SectionTitle>Tu cuenta</SectionTitle>
+      {!confirmOut ? (
+        <Button
+          title="Cerrar sesión"
+          icon="log-out-outline"
+          variant="secondary"
+          onPress={() => setConfirmOut(true)}
+        />
+      ) : (
+        <Card style={{ gap: spacing.md }}>
+          <T style={{ fontWeight: '700' }}>¿Cerrar sesión?</T>
+          <T variant="caption">Tus datos se quedan guardados. Vuelves a entrar con tu correo.</T>
+          <Row>
+            <Button
+              title="Cancelar"
+              variant="ghost"
+              style={{ flex: 1 }}
+              onPress={() => setConfirmOut(false)}
+            />
+            <Button title="Cerrar sesión" style={{ flex: 1 }} onPress={signOut} />
+          </Row>
+        </Card>
+      )}
+      <Spacer size={spacing.xl} />
+      <Divider />
       {!confirmDelete ? (
         <Button
           title="Borrar mi cuenta"
-          icon="trash"
+          icon="trash-outline"
           variant="ghost"
           onPress={() => setConfirmDelete(true)}
         />

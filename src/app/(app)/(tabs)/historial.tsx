@@ -30,6 +30,7 @@ import {
   useProfile,
   useTemplates,
 } from '@/features/data/queries';
+import { useMaskMoney } from '@/features/privacy';
 import {
   buildInsights,
   dailyTotals,
@@ -58,6 +59,7 @@ const INSIGHT_ICON: Record<Insight['kind'], 'trending-up' | 'alert-circle' | 'ti
 
 export default function Historial() {
   const router = useRouter();
+  const mask = useMaskMoney();
   const { colors } = useTheme();
   const profile = useProfile();
   const periods = usePeriods();
@@ -218,10 +220,10 @@ export default function Historial() {
                 <Card key={ins.kind} style={{ gap: 4 }}>
                   <Row>
                     <Icon name={INSIGHT_ICON[ins.kind]} color={colors.link} />
-                    <T style={{ fontWeight: '700', flex: 1 }}>{ins.title}</T>
+                    <T style={{ fontWeight: '700', flex: 1 }}>{mask(ins.title)}</T>
                   </Row>
                   <T variant="caption" color={colors.text}>
-                    {ins.recommendation}
+                    {mask(ins.recommendation)}
                   </T>
                 </Card>
               ))}
