@@ -1,68 +1,88 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatWeekdayDay, type PeriodSummary } from '@/lib/finance';
 import { usePrivacy } from '@/features/privacy';
-import { brand } from '@/theme/colors';
-import { fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 import { Money } from './Money';
-import { T } from './ui';
+import { Chip, T } from './ui';
 
-/** Tarjeta celeste: Saldo libre y "≈ $X por día hasta el DÍA". Tocarla oculta los montos. */
+/** Tarjeta principal: Saldo libre y "≈ $X por día hasta el DÍA". Tocarla oculta los montos. */
 export function SaldoCard({
   summary,
   periodEnd,
   onPress,
+  children,
 }: {
   summary: PeriodSummary;
   periodEnd: string;
   onPress?: () => void;
+  children?: ReactNode;
 }) {
+  const { colors, isDark } = useTheme();
   const { hidden, toggle } = usePrivacy();
   const negative = summary.saldoLibre < 0;
   return (
-    <Pressable
-      onPress={onPress ?? toggle}
-      accessibilityRole="button"
-      accessibilityLabel={hidden ? 'Mostrar montos' : 'Ocultar montos'}
-      style={({ pressed }) => ({
-        backgroundColor: brand.celeste,
+    <View
+      style={{
+        backgroundColor: colors.card,
         borderRadius: radius.xl,
         padding: spacing.xl,
-        gap: spacing.sm,
-        opacity: pressed ? 0.92 : 1,
-      })}
+        gap: spacing.lg,
+        borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
+        borderColor: colors.border,
+        boxShadow: colors.shadowRaised,
+      }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T style={{ color: brand.ink, fontWeight: '700' }}>Saldo libre</T>
-        <Ionicons name={hidden ? 'eye-off' : 'eye'} size={18} color={brand.ink} />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        {negative && !hidden ? <Ionicons name="warning" size={28} color={brand.ink} /> : null}
+      <Pressable
+        onPress={onPress ?? toggle}
+        accessibilityRole={onPress ? undefined : 'button'}
+        accessibilityHint={
+          onPress ? undefined : hidden ? 'Muestra los montos' : 'Oculta los montos'
+        }
+        style={({ pressed }) => ({ gap: spacing.xs, opacity: pressed && !onPress ? 0.7 : 1 })}
+      >
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 28 }}
+        >
+          <T style={{ fontWeight: '600', flex: 1 }} color={colors.textMuted}>
+            Saldo libre
+          </T>
+          {negative && !hidden ? (
+            <Chip label="Sobregiro" tone="danger" icon="alert-circle" />
+          ) : null}
+          {onPress ? null : (
+            <Ionicons
+              name={hidden ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color={colors.textMuted}
+            />
+          )}
+        </View>
         <Money
           cents={summary.saldoLibre}
-          size={fontSize.hero + 4}
+          size={fontSize.hero}
           weight="800"
-          style={{ color: brand.ink }}
+          fit
+          style={{ letterSpacing: -1, color: negative && !hidden ? colors.danger : colors.text }}
         />
-      </View>
-      {negative ? (
-        <T style={{ color: brand.ink }}>
-          Te faltan para cubrir lo comprometido. Revisa qué puede esperar.
-        </T>
-      ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-          <T style={{ color: brand.ink }}>≈</T>
-          <Money
-            cents={summary.perDay}
-            size={fontSize.md}
-            weight="700"
-            style={{ color: brand.ink }}
-          />
-          <T style={{ color: brand.ink }}>por día hasta el {formatWeekdayDay(periodEnd)}</T>
-        </View>
-      )}
-    </Pressable>
+        {hidden ? (
+          <T color={colors.textMuted}>Toca para ver tus montos</T>
+        ) : negative ? (
+          <T color={colors.textMuted}>
+            Te faltan para cubrir lo comprometido. Revisa qué puede esperar.
+          </T>
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+            <T color={colors.textMuted}>≈</T>
+            <Money cents={summary.perDay} size={fontSize.md} weight="700" />
+            <T color={colors.textMuted}>por día hasta el {formatWeekdayDay(periodEnd)}</T>
+          </View>
+        )}
+      </Pressable>
+      {children}
+    </View>
   );
 }

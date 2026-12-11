@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import { PaymentRow } from '@/components/PaymentRow';
 import {
@@ -13,7 +14,6 @@ import {
   EmptyState,
   Icon,
   ListItem,
-  Loading,
   Row,
   Screen,
   SectionTitle,
@@ -40,7 +40,7 @@ export default function GrupoDetalle() {
   const [busy, setBusy] = useState(false);
 
   const group = groups.data?.find((g) => g.id === id);
-  if (!group || !templates.data || !categories.data || !cs.period) return <Loading />;
+  if (!group || !templates.data || !categories.data || !cs.period) return <LoadState />;
 
   const memberIds = templates.data.filter((t) => t.group_id === group.id).map((t) => t.id);
   const items = cs.transactions.filter(

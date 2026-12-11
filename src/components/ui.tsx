@@ -39,22 +39,57 @@ export function Screen({
   edges = ['top'],
   contentStyle,
   refreshControl,
+  header,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
   refreshControl?: ComponentProps<typeof ScrollView>['refreshControl'];
+  /** Encabezado celeste de borde a borde; el contenido se encima un poco sobre él */
+  header?: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={edges}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: header ? colors.header : colors.background }}
+      edges={edges}
+    >
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.screenContent, contentStyle]}
+          style={{ backgroundColor: colors.background }}
+          contentContainerStyle={[
+            styles.screenContent,
+            header ? { paddingTop: 0 } : null,
+            contentStyle,
+          ]}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
         >
+          {header ? (
+            <View
+              style={{
+                backgroundColor: colors.header,
+                marginHorizontal: -spacing.lg,
+                marginBottom: -HEADER_OVERLAP - spacing.md,
+                paddingHorizontal: spacing.lg,
+                paddingBottom: HEADER_OVERLAP + spacing.lg,
+              }}
+            >
+              {/* Al jalar hacia abajo en iPhone se sigue viendo celeste */}
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -600,
+                  left: 0,
+                  right: 0,
+                  height: 600,
+                  backgroundColor: colors.header,
+                }}
+              />
+              {header}
+            </View>
+          ) : null}
           {children}
         </ScrollView>
       ) : (
@@ -63,6 +98,9 @@ export function Screen({
     </SafeAreaView>
   );
 }
+
+/** Cuánto se encima la primera tarjeta sobre el encabezado. */
+const HEADER_OVERLAP = 72;
 
 type TextVariant = 'hero' | 'title' | 'subtitle' | 'body' | 'caption' | 'label';
 

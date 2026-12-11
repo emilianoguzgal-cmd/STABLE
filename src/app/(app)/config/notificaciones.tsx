@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Linking, Switch, View } from 'react-native';
 
-import { Banner, Button, Card, Divider, Loading, Row, Screen, T } from '@/components/ui';
+import { LoadState } from '@/components/LoadState';
+import { Banner, Button, Card, Divider, Row, Screen, T } from '@/components/ui';
 import { useProfile } from '@/features/data/queries';
 import {
   areNotificationsEnabled,
@@ -35,7 +36,7 @@ export default function NotificacionesScreen() {
     }),
   });
 
-  if (!state.data || !profile.data) return <Loading />;
+  if (!state.data || !profile.data) return <LoadState />;
   const { enabled, weekly } = state.data;
 
   const apply = async () => {

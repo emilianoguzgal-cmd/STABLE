@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { LoadState } from '@/components/LoadState';
 import { DayPicker } from '@/components/DayPicker';
 import { MoneyInput } from '@/components/MoneyInput';
-import { Banner, Button, Card, Loading, OptionPill, Row, Screen, T } from '@/components/ui';
+import { Banner, Button, Card, OptionPill, Row, Screen, T } from '@/components/ui';
 import type { Profile } from '@/features/data/mappers';
 import { updateIncomeAndPeriod } from '@/features/data/profileMutations';
 import { useProfile } from '@/features/data/queries';
@@ -13,7 +14,7 @@ import { spacing } from '@/theme';
 
 export default function IngresoScreen() {
   const profile = useProfile();
-  if (!profile.data) return <Loading />;
+  if (!profile.data) return <LoadState />;
   return <Form key={profile.data.updated_at} profile={profile.data} />;
 }
 

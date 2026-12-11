@@ -4,20 +4,10 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
-import {
-  Banner,
-  Button,
-  Card,
-  CategoryIcon,
-  Chip,
-  Field,
-  Loading,
-  Row,
-  Screen,
-  T,
-} from '@/components/ui';
+import { Banner, Button, Card, CategoryIcon, Chip, Field, Row, Screen, T } from '@/components/ui';
 import { categoryOf, txLabel } from '@/features/data/labels';
 import type { TransactionRow } from '@/features/data/mappers';
 import { useCategories, useTemplates } from '@/features/data/queries';
@@ -43,7 +33,7 @@ export default function PagoScreen() {
     queryFn: async (): Promise<TransactionRow> =>
       must(await supabase.from('transactions').select('*').eq('id', id).single()),
   });
-  if (!tx.data) return <Loading />;
+  if (!tx.data) return <LoadState />;
   return <Detail key={tx.data.id + tx.data.updated_at} tx={tx.data} />;
 }
 
@@ -60,7 +50,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!templates.data || !categories.data) return <Loading />;
+  if (!templates.data || !categories.data) return <LoadState />;
   const today = cs.today;
   const status = displayStatus({ status: tx.status, date: tx.date }, today);
   const cat = categoryOf(tx, categories.data);

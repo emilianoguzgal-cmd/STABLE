@@ -3,18 +3,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
-import {
-  Banner,
-  Button,
-  Card,
-  Divider,
-  Field,
-  ListItem,
-  Loading,
-  Screen,
-  T,
-} from '@/components/ui';
+import { Banner, Button, Card, Divider, Field, ListItem, Screen, T } from '@/components/ui';
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { GroupRow, TemplateRow } from '@/features/data/mappers';
 import { deleteGroup, saveGroup } from '@/features/data/mutations';
@@ -25,9 +16,9 @@ export default function GroupEdit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const groups = useGroups();
   const templates = useTemplates();
-  if (!groups.data || !templates.data) return <Loading />;
+  if (!groups.data || !templates.data) return <LoadState />;
   const group = id === 'nuevo' ? undefined : groups.data.find((g) => g.id === id);
-  if (id !== 'nuevo' && !group) return <Loading />;
+  if (id !== 'nuevo' && !group) return <LoadState />;
   return (
     <Editor
       key={id}

@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -13,7 +14,6 @@ import {
   CategoryIcon,
   Field,
   Icon,
-  Loading,
   OptionPill,
   Row,
   Screen,
@@ -102,7 +102,7 @@ export default function Agregar() {
   );
 
   if (!categories.data || !templates.data || !cs.period || !cs.input || !cs.profile)
-    return <Loading />;
+    return <LoadState />;
   const period = cs.period;
   const input = cs.input;
   const isVariableIncome = cs.profile.income_type === 'variable';

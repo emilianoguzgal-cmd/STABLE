@@ -1,18 +1,9 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
-import {
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  Icon,
-  ListItem,
-  Loading,
-  Screen,
-  T,
-} from '@/components/ui';
+import { Button, Card, Divider, EmptyState, Icon, ListItem, Screen, T } from '@/components/ui';
 import { useGroups, useTemplates } from '@/features/data/queries';
 import { totalOf } from '@/lib/finance';
 
@@ -20,7 +11,7 @@ export default function GruposScreen() {
   const router = useRouter();
   const groups = useGroups();
   const templates = useTemplates();
-  if (!groups.data || !templates.data) return <Loading />;
+  if (!groups.data || !templates.data) return <LoadState />;
   return (
     <Screen edges={[]}>
       <T variant="caption">

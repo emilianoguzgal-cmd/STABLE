@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import {
   Banner,
   Button,
@@ -10,7 +11,6 @@ import {
   Chip,
   Divider,
   Field,
-  Loading,
   Row,
   Screen,
   SectionTitle,
@@ -73,7 +73,7 @@ export default function CategoriasScreen() {
   const [newIcon, setNewIcon] = useState<IconName>('pricetag');
   const [error, setError] = useState<string | null>(null);
 
-  if (!categories.data) return <Loading />;
+  if (!categories.data) return <LoadState />;
 
   const refresh = () => qc.invalidateQueries();
 

@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConfigMissing } from '@/components/ConfigMissing';
 import { LockScreen } from '@/components/LockScreen';
+import { ErrorState } from '@/components/LoadState';
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
@@ -30,6 +31,11 @@ function RootNavigator() {
   }, [ready]);
 
   if (!ready) return <Loading />;
+
+  // Sin perfil no sabemos si ya hizo el onboarding: mejor avisar que mostrárselo otra vez
+  if (session && profile.isError && !profile.data) {
+    return <ErrorState onRetry={() => profile.refetch()} />;
+  }
 
   const signedIn = !!session;
   const onboarded = profile.data?.onboarding_completed ?? false;

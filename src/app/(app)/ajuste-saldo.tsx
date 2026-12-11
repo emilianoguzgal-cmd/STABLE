@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
-import { Banner, Button, Card, Field, Loading, Row, Screen, Segmented, T } from '@/components/ui';
+import { Banner, Button, Card, Field, Row, Screen, Segmented, T } from '@/components/ui';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { addAdjustment } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
@@ -29,7 +30,7 @@ export default function AjusteSaldo() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!cs.summary || !cs.period) return <Loading />;
+  if (!cs.summary || !cs.period) return <LoadState />;
   const tengo = cs.summary.tengo;
   const amount =
     mode === 'real'

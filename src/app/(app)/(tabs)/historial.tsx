@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
   Card,
@@ -11,7 +12,6 @@ import {
   EmptyState,
   Icon,
   ListItem,
-  Loading,
   Row,
   Screen,
   SectionTitle,
@@ -121,7 +121,7 @@ export default function Historial() {
     movements.data,
   ]);
 
-  if (!periods.data || !categories.data || !templates.data || !profile.data) return <Loading />;
+  if (!periods.data || !categories.data || !templates.data || !profile.data) return <LoadState />;
   if (!period) {
     return (
       <Screen>
@@ -175,7 +175,7 @@ export default function Historial() {
         onChange={setView}
       />
 
-      {!data ? <Loading /> : null}
+      {!data ? <LoadState /> : null}
 
       {data && view === 'resumen' ? (
         <>

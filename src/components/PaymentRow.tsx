@@ -8,9 +8,9 @@ import type { Cents } from '@/lib/money';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { Money } from './Money';
-import { Chip, T } from './ui';
+import { Chip, IconButton, T } from './ui';
 
-/** Fila de próximo pago con chip (Hoy / En N días / Vencido) y deslizar para marcar pagado. */
+/** Fila de próximo pago con chip (Hoy / En N días / Vencido). Se paga con ✓ o deslizando. */
 export function PaymentRow({
   title,
   subtitle,
@@ -35,24 +35,25 @@ export function PaymentRow({
 }) {
   const { colors } = useTheme();
   const chip = dueChip(date, today);
-  const content = (
+  const body = (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${chip.label}`}
-      accessibilityHint={onSwipePaid ? 'Desliza a la derecha para marcar pagado' : undefined}
       style={({ pressed }) => ({
+        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
         paddingVertical: spacing.md,
-        paddingHorizontal: spacing.lg,
+        paddingLeft: spacing.lg,
+        paddingRight: onSwipePaid ? spacing.xs : spacing.lg,
         backgroundColor: pressed ? colors.cardAlt : colors.card,
       })}
     >
       {left}
       <View style={{ flex: 1, gap: 3 }}>
-        <T numberOfLines={1} style={{ fontWeight: '600' }}>
+        <T numberOfLines={2} style={{ fontWeight: '600' }}>
           {title}
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -72,7 +73,20 @@ export function PaymentRow({
       </View>
     </Pressable>
   );
-  if (!onSwipePaid) return content;
+  if (!onSwipePaid) return <View style={{ flexDirection: 'row' }}>{body}</View>;
+  const content = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card }}>
+      {body}
+      <IconButton
+        icon="checkmark-circle-outline"
+        label={`Marcar ${title} como pagado`}
+        size={30}
+        color={colors.link}
+        onPress={onSwipePaid}
+        style={{ marginRight: spacing.sm }}
+      />
+    </View>
+  );
   return (
     <ReanimatedSwipeable
       friction={1.5}

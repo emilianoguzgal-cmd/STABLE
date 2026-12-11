@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, Switch, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { DayPicker } from '@/components/DayPicker';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -13,7 +14,6 @@ import {
   Button,
   Card,
   Field,
-  Loading,
   OptionPill,
   Row,
   Screen,
@@ -50,9 +50,9 @@ export default function TemplateForm() {
   const groups = useGroups();
   const profile = useProfile();
   const { period } = useCurrentPeriodRow();
-  if (!templates.data || !categories.data || !groups.data || !profile.data) return <Loading />;
+  if (!templates.data || !categories.data || !groups.data || !profile.data) return <LoadState />;
   const existing = id === 'nuevo' ? undefined : templates.data.find((t) => t.id === id);
-  if (id !== 'nuevo' && !existing) return <Loading />;
+  if (id !== 'nuevo' && !existing) return <LoadState />;
   return (
     <Form
       key={id}

@@ -7,6 +7,8 @@ export interface Palette {
   /** Encabezado de Inicio */
   header: string;
   headerText: string;
+  /** Logo sobre el encabezado */
+  logo: string;
   background: string;
   card: string;
   cardAlt: string;
@@ -45,6 +47,7 @@ export const lightPalette: Palette = {
   link: '#0F6A99',
   header: brand.celeste,
   headerText: brand.ink,
+  logo: '#FFFFFF',
   background: brand.mist,
   card: '#FFFFFF',
   cardAlt: '#EDF2F6',
@@ -71,6 +74,7 @@ export const darkPalette: Palette = {
   link: '#6BD5FD',
   header: '#12394B',
   headerText: '#FFFFFF',
+  logo: brand.celeste,
   background: '#0E1820',
   card: '#16232E',
   cardAlt: '#1D2D3A',

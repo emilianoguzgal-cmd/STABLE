@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
   Button,
@@ -10,7 +11,6 @@ import {
   Divider,
   EmptyState,
   ListItem,
-  Loading,
   Screen,
   SectionTitle,
   T,
@@ -25,7 +25,7 @@ export default function GastosScreen() {
   const categories = useCategories();
   const groups = useGroups();
   const profile = useProfile();
-  if (!templates.data || !categories.data || !groups.data || !profile.data) return <Loading />;
+  if (!templates.data || !categories.data || !groups.data || !profile.data) return <LoadState />;
 
   const active = templates.data.filter((t) => t.is_active);
   const fixed = active.filter((t) => t.kind === 'fijo');

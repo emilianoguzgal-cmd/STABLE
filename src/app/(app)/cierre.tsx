@@ -3,10 +3,11 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Celebration } from '@/components/Celebration';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
-import { Banner, Button, Card, Chip, Loading, OptionPill, Row, Screen, T } from '@/components/ui';
+import { Banner, Button, Card, Chip, OptionPill, Row, Screen, T } from '@/components/ui';
 import { useUserId } from '@/features/auth/AuthProvider';
 import {
   discardPending,
@@ -51,7 +52,7 @@ export default function CierreScreen() {
   const [celebrate, setCelebrate] = useState<C[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (state.isLoading || !categories.data || !templates.data || !goals.data) return <Loading />;
+  if (state.isLoading || !categories.data || !templates.data || !goals.data) return <LoadState />;
 
   const s = state.data;
   if (!s) {

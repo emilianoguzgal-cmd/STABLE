@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
   Button,
@@ -9,7 +10,6 @@ import {
   Divider,
   Icon,
   ListItem,
-  Loading,
   ProgressBar,
   Row,
   Screen,
@@ -87,7 +87,7 @@ export default function RevisionSemanal() {
     });
   }, [profile.data, txs.data, templates.data, goals.data, movements.data]);
 
-  if (!review) return <Loading />;
+  if (!review) return <LoadState />;
 
   return (
     <Screen edges={[]}>

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
   Banner,
@@ -11,7 +12,6 @@ import {
   Divider,
   EmptyState,
   ListItem,
-  Loading,
   Row,
   Screen,
   T,
@@ -48,7 +48,7 @@ export default function SuscripcionesScreen() {
     );
   }, [templates.data, categories.data, txs.data, profile.data]);
 
-  if (!data) return <Loading />;
+  if (!data) return <LoadState />;
 
   return (
     <Screen edges={[]}>

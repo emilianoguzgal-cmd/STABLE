@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
   Button,
@@ -8,7 +9,6 @@ import {
   CategoryIcon,
   Chip,
   EmptyState,
-  Loading,
   ProgressBar,
   Row,
   Screen,
@@ -34,7 +34,7 @@ export default function Metas() {
   const goals = useGoals();
   const movements = useGoalMovements();
   const profile = useProfile();
-  if (!goals.data || !movements.data || !profile.data) return <Loading />;
+  if (!goals.data || !movements.data || !profile.data) return <LoadState />;
 
   const config = periodConfigOf(profile.data);
   const today = todayIn(profile.data.timezone);

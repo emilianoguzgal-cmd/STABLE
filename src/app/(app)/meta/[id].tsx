@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Celebration } from '@/components/Celebration';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -15,7 +16,6 @@ import {
   Field,
   Icon,
   ListItem,
-  Loading,
   OptionPill,
   ProgressBar,
   Row,
@@ -53,7 +53,7 @@ export default function MetaDetalle() {
   const { id, retirar } = useLocalSearchParams<{ id: string; retirar?: string }>();
   const goals = useGoals();
   const goal = goals.data?.find((g) => g.id === id);
-  if (!goal) return <Loading />;
+  if (!goal) return <LoadState />;
   const suggested = retirar ? Number.parseInt(retirar, 10) : null;
   return (
     <Detail
@@ -84,7 +84,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
   const [name, setName] = useState(goal.name);
   const [target, setTarget] = useState<Cents | null>(goal.target_amount);
 
-  if (!movements.data || !cs.profile || !cs.period || !cs.summary) return <Loading />;
+  if (!movements.data || !cs.profile || !cs.period || !cs.summary) return <LoadState />;
   const profile = cs.profile;
   const period = cs.period;
   const config = periodConfigOf(profile);
