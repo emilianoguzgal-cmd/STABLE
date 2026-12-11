@@ -139,6 +139,16 @@ export default function Historial() {
 
   const maxCat = Math.max(1, ...(data?.report.byCategory.map((c) => c.amount) ?? [1]));
   const firstDow = (dayOfWeek(period.start_date) + 6) % 7; // lunes = 0
+  // El calendario abre con un día elegido (hoy, o el último del periodo) para no necesitar instrucciones
+  const day = selectedDay ?? (data ? (index === 0 ? data.today : period.end_date) : null);
+  const visibleTxs = txs.data ?? [];
+  // Movimientos agrupados por día: la fecha va una vez como título, no en cada fila
+  const byDay: { date: string; items: typeof visibleTxs }[] = [];
+  for (const t of visibleTxs) {
+    const last = byDay[byDay.length - 1];
+    if (last && last.date === t.date) last.items.push(t);
+    else byDay.push({ date: t.date, items: [t] });
+  }
 
   return (
     <Screen>
@@ -153,12 +163,7 @@ export default function Historial() {
           }}
           disabled={index >= list.length - 1}
         />
-        <View style={{ alignItems: 'center' }}>
-          <T style={{ fontWeight: '700' }}>{formatRange(period.start_date, period.end_date)}</T>
-          <T variant="caption">
-            {index === 0 ? 'Periodo actual' : period.status === 'cerrado' ? 'Cerrado' : 'Anterior'}
-          </T>
-        </View>
+        <T style={{ fontWeight: '700' }}>{formatRange(period.start_date, period.end_date)}</T>
         <IconButton
           icon="chevron-forward"
           label="Periodo siguiente"
@@ -255,12 +260,9 @@ export default function Historial() {
                         </T>
                       </Row>
                       <Row gap={6}>
-                        {c.changePct !== null && c.changePct !== 0 ? (
-                          <Chip
-                            label={`${c.changePct > 0 ? '+' : ''}${c.changePct}%`}
-                            tone={c.changePct > 20 ? 'warning' : 'neutral'}
-                            icon={c.changePct > 0 ? 'arrow-up' : 'arrow-down'}
-                          />
+                        {/* Solo si subió de verdad: lo demás no cambia ninguna decisión */}
+                        {c.changePct !== null && c.changePct > 20 ? (
+                          <Chip label={`+${c.changePct}%`} tone="warning" icon="arrow-up" />
                         ) : null}
                         <Money cents={c.amount} />
                       </Row>
@@ -307,12 +309,12 @@ export default function Historial() {
                 <View key={`pad${i}`} style={{ width: `${100 / 7}%` }} />
               ))}
               {data.days.map((d) => {
-                const selected = selectedDay === d.date;
+                const selected = day === d.date;
                 const isToday = d.date === data.today;
                 return (
                   <Pressable
                     key={d.date}
-                    onPress={() => setSelectedDay(selected ? null : d.date)}
+                    onPress={() => setSelectedDay(d.date)}
                     accessibilityRole="button"
                     accessibilityLabel={`Día ${parseISODate(d.date).day}${isToday ? ', hoy' : ''}${d.total > 0 ? ', con gastos' : ''}`}
                     accessibilityState={{ selected }}
@@ -356,26 +358,23 @@ export default function Historial() {
               })}
             </View>
           </Card>
-          {selectedDay ? (
+          {day ? (
             <Card style={{ paddingVertical: 0 }}>
               <Row style={{ justifyContent: 'space-between', paddingTop: spacing.lg }}>
-                <T variant="subtitle">{formatShortDate(selectedDay)}</T>
+                <T variant="subtitle">{formatShortDate(day)}</T>
                 <Row gap={4}>
                   <T variant="caption">Gastaste</T>
-                  <Money
-                    cents={data.days.find((d) => d.date === selectedDay)?.total ?? 0}
-                    weight="700"
-                  />
+                  <Money cents={data.days.find((d) => d.date === day)?.total ?? 0} weight="700" />
                 </Row>
               </Row>
-              {(txs.data ?? []).filter((t) => t.date === selectedDay && t.status !== 'descartado')
+              {(txs.data ?? []).filter((t) => t.date === day && t.status !== 'descartado')
                 .length === 0 ? (
                 <T style={{ paddingVertical: spacing.lg }} variant="caption">
-                  Sin movimientos el {formatShortDate(selectedDay)}.
+                  Sin movimientos el {formatShortDate(day)}.
                 </T>
               ) : (
                 (txs.data ?? [])
-                  .filter((t) => t.date === selectedDay && t.status !== 'descartado')
+                  .filter((t) => t.date === day && t.status !== 'descartado')
                   .map((t, i) => {
                     const cat = categoryOf(t, categories.data);
                     return (
@@ -383,7 +382,7 @@ export default function Historial() {
                         {i > 0 ? <Divider /> : null}
                         <ListItem
                           title={txLabel(t, templates.data, categories.data)}
-                          subtitle={t.status === 'pendiente' ? 'Pendiente' : cat?.name}
+                          subtitle={t.status === 'pendiente' ? 'Pendiente' : undefined}
                           left={
                             cat ? (
                               <CategoryIcon icon={cat.icon} color={cat.color} size={30} />
@@ -399,59 +398,71 @@ export default function Historial() {
                   })
               )}
             </Card>
-          ) : (
-            <T variant="caption" align="center">
-              Los puntos son días con gastos. Toca uno para ver cuánto.
-            </T>
-          )}
+          ) : null}
         </>
       ) : null}
 
       {data && view === 'movimientos' ? (
-        <Card style={{ paddingVertical: 0 }}>
-          {(txs.data ?? []).length === 0 ? (
+        byDay.length === 0 ? (
+          <Card>
             <EmptyState
               icon="list"
               title="Sin movimientos"
               body="Lo que registres con + aparecerá aquí."
             />
-          ) : (
-            (txs.data ?? []).map((t, i) => {
-              const cat = categoryOf(t, categories.data);
-              const st = displayStatus({ status: t.status, date: t.date }, data.today);
-              return (
-                <View key={t.id}>
-                  {i > 0 ? <Divider /> : null}
-                  <ListItem
-                    title={txLabel(t, templates.data, categories.data)}
-                    subtitle={`${formatShortDate(t.date)}${
-                      t.type === 'ajuste' ? ' · Ajuste de saldo' : ''
-                    }${st === 'pendiente' ? ' · Pendiente' : ''}${st === 'vencido' ? ' · Vencido' : ''}${
-                      st === 'descartado' ? ' · Descartado' : ''
-                    }`}
-                    left={
-                      t.type === 'ingreso' ? (
-                        <CategoryIcon icon="arrow-down" color={colors.positive} size={32} />
-                      ) : t.type === 'ajuste' ? (
-                        <CategoryIcon icon="swap-vertical" color={colors.primary} size={32} />
-                      ) : cat ? (
-                        <CategoryIcon icon={cat.icon} color={cat.color} size={32} />
-                      ) : undefined
-                    }
-                    right={
-                      <Money
-                        cents={t.type === 'gasto' ? -t.amount : t.amount}
-                        signed
-                        tone={st === 'descartado' ? 'muted' : 'default'}
+          </Card>
+        ) : (
+          byDay.map((g) => (
+            <View key={g.date} style={{ gap: spacing.xs }}>
+              <T variant="label">{formatShortDate(g.date)}</T>
+              <Card style={{ paddingVertical: 0 }}>
+                {g.items.map((t, i) => {
+                  const cat = categoryOf(t, categories.data);
+                  const st = displayStatus({ status: t.status, date: t.date }, data.today);
+                  // Solo las excepciones; lo normal (pagado) no lleva subtítulo
+                  const note =
+                    t.type === 'ajuste'
+                      ? 'Ajuste de saldo'
+                      : st === 'pendiente'
+                        ? 'Pendiente'
+                        : st === 'vencido'
+                          ? 'Vencido'
+                          : st === 'descartado'
+                            ? 'Descartado'
+                            : undefined;
+                  return (
+                    <View key={t.id}>
+                      {i > 0 ? <Divider /> : null}
+                      <ListItem
+                        title={txLabel(t, templates.data, categories.data)}
+                        subtitle={note}
+                        left={
+                          t.type === 'ingreso' ? (
+                            <CategoryIcon icon="arrow-down" color={colors.positive} size={32} />
+                          ) : t.type === 'ajuste' ? (
+                            <CategoryIcon icon="swap-vertical" color={colors.primary} size={32} />
+                          ) : cat ? (
+                            <CategoryIcon icon={cat.icon} color={cat.color} size={32} />
+                          ) : undefined
+                        }
+                        right={
+                          <Money
+                            cents={t.type === 'gasto' ? -t.amount : t.amount}
+                            signed
+                            tone={st === 'descartado' ? 'muted' : 'default'}
+                          />
+                        }
+                        onPress={() =>
+                          router.push({ pathname: '/pago/[id]', params: { id: t.id } })
+                        }
                       />
-                    }
-                    onPress={() => router.push({ pathname: '/pago/[id]', params: { id: t.id } })}
-                  />
-                </View>
-              );
-            })
-          )}
-        </Card>
+                    </View>
+                  );
+                })}
+              </Card>
+            </View>
+          ))
+        )
       ) : null}
     </Screen>
   );
