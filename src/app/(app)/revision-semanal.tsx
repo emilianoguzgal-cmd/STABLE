@@ -123,7 +123,7 @@ export default function RevisionSemanal() {
             <Divider />
             <Row style={{ justifyContent: 'space-between', paddingVertical: spacing.md }}>
               <T style={{ fontWeight: '700' }}>Total</T>
-              <Money cents={review.nextWeekTotal} weight="800" />
+              <Money cents={review.nextWeekTotal} />
             </Row>
           </>
         )}

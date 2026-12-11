@@ -12,7 +12,7 @@ import { fontSize as fs, useTheme } from '@/theme';
 export function Money({
   cents,
   size = fs.md,
-  weight = '600',
+  weight = '700',
   tone = 'default',
   signed,
   showIcon,

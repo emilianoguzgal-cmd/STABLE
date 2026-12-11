@@ -106,7 +106,7 @@ export default function AjusteSaldo() {
       {amount !== null && amount !== 0 ? (
         <Row style={{ gap: spacing.sm }}>
           <T>Se registrará un ajuste de</T>
-          <Money cents={amount} signed weight="800" />
+          <Money cents={amount} signed />
         </Row>
       ) : null}
       {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}

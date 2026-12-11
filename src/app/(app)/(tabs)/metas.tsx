@@ -79,7 +79,7 @@ export default function Metas() {
                     {g.name}
                   </T>
                   <Row gap={6} style={{ flexWrap: 'wrap', alignItems: 'baseline' }}>
-                    <Money cents={balance} size={fontSize.xl} weight="800" />
+                    <Money cents={balance} size={fontSize.xl} weight="700" />
                     <T variant="caption">de {money(g.target_amount)}</T>
                   </Row>
                 </View>

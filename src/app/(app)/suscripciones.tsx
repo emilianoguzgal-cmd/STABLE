@@ -55,11 +55,11 @@ export default function SuscripcionesScreen() {
       <Row style={{ gap: spacing.md }}>
         <Card style={{ flex: 1 }}>
           <T variant="label">Al mes</T>
-          <Money cents={data.totalMonthly} size={22} weight="800" />
+          <Money cents={data.totalMonthly} size={22} weight="700" />
         </Card>
         <Card style={{ flex: 1 }}>
           <T variant="label">Al año</T>
-          <Money cents={data.totalAnnual} size={22} weight="800" />
+          <Money cents={data.totalAnnual} size={22} weight="700" />
         </Card>
       </Row>
       {data.items
