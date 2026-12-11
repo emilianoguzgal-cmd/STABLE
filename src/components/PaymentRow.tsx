@@ -21,6 +21,7 @@ export function PaymentRow({
   onPress,
   onSwipePaid,
   extra,
+  approx,
 }: {
   title: string;
   subtitle?: string;
@@ -32,6 +33,8 @@ export function PaymentRow({
   /** Si no se pasa, la fila no se puede deslizar (ej. grupos) */
   onSwipePaid?: () => void;
   extra?: ReactNode;
+  /** Monto estimado (recibo variable) */
+  approx?: boolean;
 }) {
   const { colors } = useTheme();
   const chip = dueChip(date, today);
@@ -57,18 +60,19 @@ export function PaymentRow({
           {title}
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <Chip
-            label={chip.label}
-            tone={chip.tone}
-            icon={
-              chip.tone === 'danger' ? 'alert-circle' : chip.tone === 'warning' ? 'time' : undefined
-            }
-          />
+          {/* El aviso solo cuando importa (Hoy, Mañana, Vencido); si no, basta la fecha */}
+          {chip.tone !== 'neutral' ? (
+            <Chip
+              label={chip.label}
+              tone={chip.tone}
+              icon={chip.tone === 'danger' ? 'alert-circle' : 'time'}
+            />
+          ) : null}
           <T variant="caption">{subtitle ?? formatShortDate(date)}</T>
         </View>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <Money cents={amount} />
+        <Money cents={amount} approx={approx} />
         {extra}
       </View>
     </Pressable>

@@ -249,12 +249,12 @@ export default function Inicio() {
       }
     >
       <SaldoCard summary={summary} periodEnd={period.end_date}>
-        <View style={{ gap: 6 }}>
-          <ProgressBar percent={(elapsed * 100) / total} />
-          <T variant="caption">
-            Día {elapsed} de {total} ·{' '}
-            {summary.daysLeft === 1 ? 'último día' : `faltan ${summary.daysLeft} días`}
-          </T>
+        <View
+          accessible
+          accessibilityLabel={`Día ${elapsed} de ${total} del periodo`}
+          accessibilityRole="progressbar"
+        >
+          <ProgressBar percent={(elapsed * 100) / total} height={6} />
         </View>
         <Divider />
         <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
@@ -277,9 +277,6 @@ export default function Inicio() {
             <Money cents={summary.comprometido} size={fontSize.lg} weight="700" fit />
           </View>
         </Row>
-        {summary.carryover > 0 ? (
-          <T variant="caption">Incluye {money(summary.carryover)} que te sobraron antes</T>
-        ) : null}
       </SaldoCard>
 
       {payError ? (
@@ -328,7 +325,7 @@ export default function Inicio() {
                       date={tx.date}
                       today={today}
                       left={cat ? <CategoryIcon icon={cat.icon} color={cat.color} /> : undefined}
-                      extra={isBill(tx) ? <T variant="caption">estimado</T> : undefined}
+                      approx={isBill(tx)}
                       onPress={() => router.push({ pathname: '/pago/[id]', params: { id: tx.id } })}
                       onSwipePaid={() => pay(tx.id, 'swipe')}
                     />
@@ -337,7 +334,7 @@ export default function Inicio() {
               ) : (
                 <PaymentRow
                   title={row.name}
-                  subtitle={`${row.pendingCount} ${row.pendingCount === 1 ? 'pago falta' : 'pagos faltan'} · ${formatShortDate(row.date)}`}
+                  subtitle={`${row.pendingCount} ${row.pendingCount === 1 ? 'pago' : 'pagos'} · ${formatShortDate(row.date)}`}
                   amount={row.total}
                   date={row.date}
                   today={today}
@@ -361,18 +358,17 @@ export default function Inicio() {
               return (
                 <View key={v.templateId} style={{ gap: 6 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <T style={{ fontWeight: '600' }}>{v.name}</T>
+                    <T style={{ fontWeight: '600', flexShrink: 1 }}>{v.name}</T>
                     <Row gap={4}>
                       {over ? <Icon name="alert-circle" size={18} color={colors.warning} /> : null}
-                      <Money cents={v.spent} size={fontSize.sm} />
-                      <T variant="caption">de</T>
-                      <Money cents={v.budget} size={fontSize.sm} tone="muted" />
+                      <T variant="caption" color={over ? colors.warning : colors.textMuted}>
+                        {over
+                          ? `Te pasaste por ${money(v.overBy)}`
+                          : `Quedan ${money(v.remaining)}`}
+                      </T>
                     </Row>
                   </Row>
                   <ProgressBar percent={v.percent} color={tone} />
-                  <T variant="caption">
-                    {over ? `Te pasaste por ${money(v.overBy)}` : `Quedan ${money(v.remaining)}`}
-                  </T>
                 </View>
               );
             })}
@@ -396,7 +392,7 @@ export default function Inicio() {
                 />
               }
             >
-              Pagados ({derived.paidFixed.length})
+              Pagados
             </SectionTitle>
           </Pressable>
           {showPaid ? (

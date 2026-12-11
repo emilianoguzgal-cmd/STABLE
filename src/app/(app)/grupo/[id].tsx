@@ -99,7 +99,7 @@ export default function GrupoDetalle() {
                 amount={t.amount}
                 date={t.date}
                 today={cs.today}
-                extra={isBill(t) ? <T variant="caption">estimado</T> : undefined}
+                approx={isBill(t)}
                 onPress={() => router.push({ pathname: '/pago/[id]', params: { id: t.id } })}
                 onSwipePaid={() => payOne(t.id)}
               />

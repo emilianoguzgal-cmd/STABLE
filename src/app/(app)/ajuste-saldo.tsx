@@ -8,6 +8,7 @@ import { MoneyInput } from '@/components/MoneyInput';
 import { Banner, Button, Card, Field, Row, Screen, Segmented, T } from '@/components/ui';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { addAdjustment } from '@/features/data/txMutations';
+import { useMoneyText } from '@/features/privacy';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { adjustmentAmount } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
@@ -22,6 +23,7 @@ export default function AjusteSaldo() {
   const qc = useQueryClient();
   const userId = useUserId();
   const cs = useCurrentSummary();
+  const money = useMoneyText();
   const [mode, setMode] = useState<'real' | 'diferencia'>('real');
   const [real, setReal] = useState<Cents | null>(null);
   const [diff, setDiff] = useState<Cents | null>(null);
@@ -67,6 +69,9 @@ export default function AjusteSaldo() {
       <Card style={{ gap: 4 }}>
         <T variant="label">Hoy STABL calcula que tienes</T>
         <Money cents={tengo} size={28} weight="800" showIcon />
+        {cs.summary.carryover > 0 ? (
+          <T variant="caption">Incluye {money(cs.summary.carryover)} que te sobraron antes</T>
+        ) : null}
       </Card>
       <Segmented
         options={[
