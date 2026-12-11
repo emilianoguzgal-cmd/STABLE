@@ -11,6 +11,7 @@ import {
   Divider,
   EmptyState,
   Icon,
+  IconButton,
   ListItem,
   Row,
   Screen,
@@ -29,7 +30,6 @@ import {
   useProfile,
   useTemplates,
 } from '@/features/data/queries';
-import { usePrivacy } from '@/features/privacy';
 import {
   buildInsights,
   dailyTotals,
@@ -45,7 +45,6 @@ import {
   totalOf,
   type Insight,
 } from '@/lib/finance';
-import { formatCompact } from '@/lib/money';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 type View_ = 'calendario' | 'resumen' | 'movimientos';
@@ -60,7 +59,6 @@ const INSIGHT_ICON: Record<Insight['kind'], 'trending-up' | 'alert-circle' | 'ti
 export default function Historial() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { hidden } = usePrivacy();
   const profile = useProfile();
   const periods = usePeriods();
   const categories = useCategories();
@@ -126,7 +124,11 @@ export default function Historial() {
     return (
       <Screen>
         <T variant="title">Historial</T>
-        <EmptyState icon="calendar" title="Aún no hay periodos" />
+        <EmptyState
+          icon="calendar"
+          title="Aún no hay historial"
+          body="Aquí verás cómo te fue en cada periodo."
+        />
       </Screen>
     );
   }
@@ -138,37 +140,35 @@ export default function Historial() {
     <Screen>
       <T variant="title">Historial</T>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Pressable
-          onPress={() => setIndex((i) => Math.min(list.length - 1, i + 1))}
+        <IconButton
+          icon="chevron-back"
+          label="Periodo anterior"
+          onPress={() => {
+            setIndex((i) => Math.min(list.length - 1, i + 1));
+            setSelectedDay(null);
+          }}
           disabled={index >= list.length - 1}
-          accessibilityRole="button"
-          accessibilityLabel="Periodo anterior"
-          hitSlop={12}
-          style={{ opacity: index >= list.length - 1 ? 0.3 : 1 }}
-        >
-          <Icon name="chevron-back" size={24} />
-        </Pressable>
+        />
         <View style={{ alignItems: 'center' }}>
           <T style={{ fontWeight: '700' }}>{formatRange(period.start_date, period.end_date)}</T>
           <T variant="caption">
             {index === 0 ? 'Periodo actual' : period.status === 'cerrado' ? 'Cerrado' : 'Anterior'}
           </T>
         </View>
-        <Pressable
-          onPress={() => setIndex((i) => Math.max(0, i - 1))}
+        <IconButton
+          icon="chevron-forward"
+          label="Periodo siguiente"
+          onPress={() => {
+            setIndex((i) => Math.max(0, i - 1));
+            setSelectedDay(null);
+          }}
           disabled={index === 0}
-          accessibilityRole="button"
-          accessibilityLabel="Periodo siguiente"
-          hitSlop={12}
-          style={{ opacity: index === 0 ? 0.3 : 1 }}
-        >
-          <Icon name="chevron-forward" size={24} />
-        </Pressable>
+        />
       </Row>
       <Segmented
         options={[
-          { value: 'calendario', label: 'Calendario' },
           { value: 'resumen', label: 'Resumen' },
+          { value: 'calendario', label: 'Calendario' },
           { value: 'movimientos', label: 'Movimientos' },
         ]}
         value={view}
@@ -179,29 +179,37 @@ export default function Historial() {
 
       {data && view === 'resumen' ? (
         <>
-          <Row style={{ gap: spacing.sm }}>
-            <Card style={{ flex: 1, padding: spacing.md }}>
-              <T variant="label">Ingresos</T>
-              <Money cents={data.report.income} weight="800" />
-            </Card>
-            <Card style={{ flex: 1, padding: spacing.md }}>
-              <T variant="label">Gastos</T>
-              <Money cents={data.report.expenses} weight="800" />
-            </Card>
-            <Card style={{ flex: 1, padding: spacing.md }}>
-              <T variant="label">Sobrante</T>
-              <Money cents={data.report.leftover} weight="800" tone="auto" showIcon />
-            </Card>
-          </Row>
-          {data.report.expensesChangePct !== null ? (
-            <Row>
+          <Card style={{ gap: spacing.md }}>
+            <View>
+              <T variant="label">{data.report.leftover < 0 ? 'Te faltó' : 'Te sobra'}</T>
+              <Money
+                cents={data.report.leftover}
+                size={fontSize.hero}
+                weight="800"
+                tone={data.report.leftover < 0 ? 'auto' : 'default'}
+                showIcon
+                fit
+              />
+            </View>
+            <Divider />
+            <Row gap={spacing.lg}>
+              <View style={{ flex: 1 }}>
+                <T variant="label">Ingresos</T>
+                <Money cents={data.report.income} size={fontSize.lg} weight="700" fit />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T variant="label">Gastos</T>
+                <Money cents={data.report.expenses} size={fontSize.lg} weight="700" fit />
+              </View>
+            </Row>
+            {data.report.expensesChangePct !== null ? (
               <Chip
                 label={`Gastos ${data.report.expensesChangePct > 0 ? '+' : ''}${data.report.expensesChangePct}% vs periodo anterior`}
                 tone={data.report.expensesChangePct > 0 ? 'warning' : 'positive'}
                 icon={data.report.expensesChangePct > 0 ? 'arrow-up' : 'arrow-down'}
               />
-            </Row>
-          ) : null}
+            ) : null}
+          </Card>
 
           {data.insights.length > 0 ? (
             <>
@@ -209,7 +217,7 @@ export default function Historial() {
               {data.insights.map((ins) => (
                 <Card key={ins.kind} style={{ gap: 4 }}>
                   <Row>
-                    <Icon name={INSIGHT_ICON[ins.kind]} color={colors.primary} />
+                    <Icon name={INSIGHT_ICON[ins.kind]} color={colors.link} />
                     <T style={{ fontWeight: '700', flex: 1 }}>{ins.title}</T>
                   </Row>
                   <T variant="caption" color={colors.text}>
@@ -223,16 +231,18 @@ export default function Historial() {
           <SectionTitle>Por categoría</SectionTitle>
           <Card style={{ gap: spacing.md }}>
             {data.report.byCategory.length === 0 ? (
-              <T variant="caption">Sin gastos en este periodo.</T>
+              <EmptyState icon="leaf" title="Sin gastos en este periodo" />
             ) : (
               data.report.byCategory.map((c) => {
                 const cat = categories.data.find((x) => x.id === c.categoryId);
                 return (
                   <View key={c.categoryId} style={{ gap: 4 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <Row gap={6}>
-                        {cat ? <CategoryIcon icon={cat.icon} color={cat.color} size={24} /> : null}
-                        <T>{c.name}</T>
+                      <Row gap={spacing.sm} style={{ flex: 1 }}>
+                        {cat ? <CategoryIcon icon={cat.icon} color={cat.color} size={32} /> : null}
+                        <T style={{ flexShrink: 1 }} numberOfLines={2}>
+                          {c.name}
+                        </T>
                       </Row>
                       <Row gap={6}>
                         {c.changePct !== null && c.changePct !== 0 ? (
@@ -242,7 +252,7 @@ export default function Historial() {
                             icon={c.changePct > 0 ? 'arrow-up' : 'arrow-down'}
                           />
                         ) : null}
-                        <Money cents={c.amount} size={fontSize.sm} />
+                        <Money cents={c.amount} />
                       </Row>
                     </Row>
                     <View style={{ height: 8, backgroundColor: colors.cardAlt, borderRadius: 4 }}>
@@ -294,38 +304,34 @@ export default function Historial() {
                     key={d.date}
                     onPress={() => setSelectedDay(selected ? null : d.date)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Día ${parseISODate(d.date).day}`}
+                    accessibilityLabel={`Día ${parseISODate(d.date).day}${isToday ? ', hoy' : ''}${d.total > 0 ? ', con gastos' : ''}`}
+                    accessibilityState={{ selected }}
                     style={{ width: `${100 / 7}%`, padding: 2 }}
                   >
                     <View
                       style={{
                         borderRadius: radius.sm,
-                        paddingVertical: 6,
                         alignItems: 'center',
-                        gap: 2,
+                        justifyContent: 'center',
+                        gap: 4,
                         backgroundColor: selected ? colors.primarySoft : 'transparent',
-                        borderWidth: isToday ? 1 : 0,
-                        borderColor: colors.primary,
-                        minHeight: 56,
+                        borderWidth: isToday || selected ? 2 : 0,
+                        borderColor: isToday ? colors.link : colors.primary,
+                        minHeight: 52,
                       }}
                     >
                       <Text
-                        style={{ color: colors.text, fontWeight: '700', fontSize: fontSize.sm }}
+                        style={{ color: colors.text, fontWeight: '600', fontSize: fontSize.md }}
                       >
                         {parseISODate(d.date).day}
                       </Text>
-                      {d.total > 0 ? (
-                        <Text style={{ color: colors.textMuted, fontSize: 10 }}>
-                          {hidden ? '•••' : formatCompact(d.total)}
-                        </Text>
-                      ) : null}
-                      <View style={{ flexDirection: 'row', gap: 2 }}>
+                      <View style={{ flexDirection: 'row', gap: 3, height: 6 }}>
                         {d.categoryIds.slice(0, 3).map((cid) => (
                           <View
                             key={cid}
                             style={{
-                              width: 5,
-                              height: 5,
+                              width: 6,
+                              height: 6,
                               borderRadius: 3,
                               backgroundColor:
                                 categories.data.find((c) => c.id === cid)?.color ??
@@ -342,6 +348,16 @@ export default function Historial() {
           </Card>
           {selectedDay ? (
             <Card style={{ paddingVertical: 0 }}>
+              <Row style={{ justifyContent: 'space-between', paddingTop: spacing.lg }}>
+                <T variant="subtitle">{formatShortDate(selectedDay)}</T>
+                <Row gap={4}>
+                  <T variant="caption">Gastaste</T>
+                  <Money
+                    cents={data.days.find((d) => d.date === selectedDay)?.total ?? 0}
+                    weight="700"
+                  />
+                </Row>
+              </Row>
               {(txs.data ?? []).filter((t) => t.date === selectedDay && t.status !== 'descartado')
                 .length === 0 ? (
                 <T style={{ paddingVertical: spacing.lg }} variant="caption">
@@ -374,7 +390,9 @@ export default function Historial() {
               )}
             </Card>
           ) : (
-            <T variant="caption">Toca un día para ver sus movimientos.</T>
+            <T variant="caption" align="center">
+              Los puntos son días con gastos. Toca uno para ver cuánto.
+            </T>
           )}
         </>
       ) : null}
@@ -382,7 +400,11 @@ export default function Historial() {
       {data && view === 'movimientos' ? (
         <Card style={{ paddingVertical: 0 }}>
           {(txs.data ?? []).length === 0 ? (
-            <EmptyState icon="list" title="Sin movimientos" />
+            <EmptyState
+              icon="list"
+              title="Sin movimientos"
+              body="Lo que registres con + aparecerá aquí."
+            />
           ) : (
             (txs.data ?? []).map((t, i) => {
               const cat = categoryOf(t, categories.data);
