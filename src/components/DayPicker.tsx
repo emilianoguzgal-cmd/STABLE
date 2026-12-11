@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, Text } from 'react-native';
 
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, spacing, touch, useTheme } from '@/theme';
 
 import { T } from './ui';
 
@@ -36,14 +36,14 @@ export function DayPicker({
               accessibilityLabel={`Día ${d}`}
               accessibilityState={{ selected }}
               style={{
-                width: 40,
-                height: 40,
+                width: touch,
+                height: touch,
                 borderRadius: radius.pill,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: selected ? colors.primary : colors.card,
                 borderWidth: 1,
-                borderColor: selected ? colors.primary : colors.border,
+                borderColor: selected ? colors.primary : colors.inputBorder,
                 marginVertical: spacing.xs,
               }}
             >

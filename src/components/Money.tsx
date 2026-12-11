@@ -16,6 +16,7 @@ export function Money({
   tone = 'default',
   signed,
   showIcon,
+  fit,
   style,
 }: {
   cents: Cents;
@@ -24,6 +25,8 @@ export function Money({
   tone?: 'default' | 'auto' | 'muted' | 'inverse';
   signed?: boolean;
   showIcon?: boolean;
+  /** Se encoge para caber en una línea (pantallas chicas o montos largos) */
+  fit?: boolean;
   style?: StyleProp<TextStyle>;
 }) {
   const { colors } = useTheme();
@@ -35,14 +38,23 @@ export function Money({
     color = cents < 0 ? colors.danger : cents > 0 ? colors.positive : colors.text;
   const text = hidden ? '$ •••' : formatMoney(cents, { signed });
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
       {showIcon && !hidden && cents < 0 ? (
         <Ionicons name="alert-circle" size={size * 0.8} color={color} />
       ) : null}
       <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit={fit}
+        minimumFontScale={0.6}
         accessibilityLabel={hidden ? 'Monto oculto' : text}
         style={[
-          { fontSize: size, fontWeight: weight, color, fontVariant: ['tabular-nums'] },
+          {
+            flexShrink: 1,
+            fontSize: size,
+            fontWeight: weight,
+            color,
+            fontVariant: ['tabular-nums'],
+          },
           style,
         ]}
       >

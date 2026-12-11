@@ -46,7 +46,7 @@ export default function SeguridadScreen() {
   const [current, setCurrent] = useState('');
   const [pin1, setPin1] = useState('');
   const [pin2, setPin2] = useState('');
-  const [msg, setMsg] = useState<{ tone: 'danger' | 'positive'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ tone: 'warning' | 'positive'; text: string } | null>(null);
 
   const digits = (t: string) => t.replace(/\D/g, '').slice(0, 6);
 
@@ -55,15 +55,15 @@ export default function SeguridadScreen() {
       setStep('nuevo');
       setMsg(null);
     } else {
-      setMsg({ tone: 'danger', text: 'Ese no es tu PIN actual.' });
+      setMsg({ tone: 'warning', text: 'Ese no es tu PIN actual.' });
     }
     setCurrent('');
   };
 
   const saveNew = async () => {
     if (!isValidPin(pin1))
-      return setMsg({ tone: 'danger', text: 'El PIN debe tener de 4 a 6 números.' });
-    if (pin1 !== pin2) return setMsg({ tone: 'danger', text: 'Los PIN no coinciden.' });
+      return setMsg({ tone: 'warning', text: 'El PIN debe tener de 4 a 6 números.' });
+    if (pin1 !== pin2) return setMsg({ tone: 'warning', text: 'Los PIN no coinciden.' });
     await setPin(pin1);
     setPin1('');
     setPin2('');
@@ -74,7 +74,7 @@ export default function SeguridadScreen() {
 
   const quitPin = async () => {
     if (!(await verifyPin(current))) {
-      setMsg({ tone: 'danger', text: 'Escribe tu PIN actual para quitarlo.' });
+      setMsg({ tone: 'warning', text: 'Escribe tu PIN actual para quitarlo.' });
       return;
     }
     await removePin();
@@ -88,7 +88,7 @@ export default function SeguridadScreen() {
       {msg ? (
         <Banner
           tone={msg.tone}
-          icon={msg.tone === 'danger' ? 'alert-circle' : 'checkmark-circle'}
+          icon={msg.tone === 'warning' ? 'alert-circle' : 'checkmark-circle'}
           title={msg.text}
         />
       ) : null}

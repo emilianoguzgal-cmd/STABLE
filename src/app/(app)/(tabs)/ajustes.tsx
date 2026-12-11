@@ -95,7 +95,7 @@ export default function Ajustes() {
     <Screen>
       <T variant="title">Ajustes</T>
       {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
-      {msg ? <Banner tone="danger" icon="alert-circle" title={msg} /> : null}
+      {msg ? <Banner tone="warning" icon="alert-circle" title={msg} /> : null}
 
       <SectionTitle>Tu dinero</SectionTitle>
       <LinkList
@@ -159,7 +159,7 @@ export default function Ajustes() {
           onPress={() => setConfirmDelete(true)}
         />
       ) : (
-        <Card style={{ gap: spacing.md, borderColor: colors.danger }}>
+        <Card style={{ gap: spacing.md, borderColor: colors.warning, borderWidth: 1 }}>
           <T style={{ fontWeight: '700' }}>¿Seguro? Esto borra tu cuenta y todos tus datos.</T>
           <T variant="caption">No se puede deshacer. Si quieres, exporta tus movimientos antes.</T>
           <Field

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { fontSize, radius, spacing, useTheme } from '@/theme';
+import { mix } from '@/theme/colors';
+import { fontSize, radius, spacing, touch, useTheme } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -88,11 +89,9 @@ export function T({
     body: { fontSize: fontSize.md },
     caption: { fontSize: fontSize.sm, color: colors.textMuted },
     label: {
-      fontSize: fontSize.xs,
-      fontWeight: '700',
+      fontSize: fontSize.sm,
+      fontWeight: '600',
       color: colors.textMuted,
-      textTransform: 'uppercase',
-      letterSpacing: 0.6,
     },
   };
   return (
@@ -122,13 +121,14 @@ export function Card({
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const base: ViewStyle = {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
     borderColor: colors.border,
+    boxShadow: colors.shadow,
   };
   if (onPress) {
     return (
@@ -171,25 +171,29 @@ export function Button({
     primary: colors.primary,
     secondary: colors.primarySoft,
     ghost: 'transparent',
-    danger: colors.dangerSoft,
+    // Borrar no es rojo: el rojo se reserva para vencido y sobregiro
+    danger: colors.cardAlt,
   };
   const fg: Record<ButtonVariant, string> = {
     primary: colors.primaryText,
     secondary: colors.text,
-    ghost: colors.primary,
-    danger: colors.danger,
+    ghost: colors.link,
+    danger: colors.text,
   };
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      hitSlop={small ? 4 : 0}
       accessibilityRole="button"
       accessibilityLabel={title}
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       style={({ pressed }) => [
         {
           backgroundColor: bg[variant],
           borderRadius: radius.md,
-          paddingVertical: small ? spacing.sm : spacing.md + 2,
+          minHeight: small ? 44 : 52,
+          paddingVertical: spacing.sm,
           paddingHorizontal: spacing.lg,
           flexDirection: 'row',
           alignItems: 'center',
@@ -210,6 +214,8 @@ export function Button({
               color: fg[variant],
               fontWeight: '700',
               fontSize: small ? fontSize.sm : fontSize.md,
+              textAlign: 'center',
+              flexShrink: 1,
             }}
           >
             {title}
@@ -224,33 +230,55 @@ export function Field({
   label,
   error,
   hint,
+  secureTextEntry,
+  style,
   ...props
 }: TextInputProps & { label?: string; error?: string; hint?: string }) {
   const { colors } = useTheme();
+  const [visible, setVisible] = useState(false);
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={{ gap: 6 }}>
       {label ? <T variant="label">{label}</T> : null}
-      <TextInput
-        placeholderTextColor={colors.textMuted}
-        {...props}
-        style={[
-          {
-            backgroundColor: colors.card,
-            color: colors.text,
-            borderRadius: radius.md,
-            borderWidth: 1,
-            borderColor: error ? colors.danger : colors.border,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.md,
-            fontSize: fontSize.md,
-          },
-          props.style,
-        ]}
-      />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: colors.card,
+          borderRadius: radius.md,
+          borderWidth: error ? 2 : 1,
+          borderColor: error ? colors.warning : colors.inputBorder,
+        }}
+      >
+        <TextInput
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel={label}
+          {...props}
+          secureTextEntry={secureTextEntry && !visible}
+          style={[
+            {
+              flex: 1,
+              minWidth: 0,
+              minHeight: 52,
+              color: colors.text,
+              paddingHorizontal: spacing.lg,
+              fontSize: fontSize.md,
+            },
+            style,
+          ]}
+        />
+        {secureTextEntry ? (
+          <IconButton
+            icon={visible ? 'eye-off-outline' : 'eye-outline'}
+            label={visible ? 'Ocultar lo que escribes' : 'Mostrar lo que escribes'}
+            color={colors.textMuted}
+            onPress={() => setVisible((v) => !v)}
+          />
+        ) : null}
+      </View>
       {error ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Ionicons name="alert-circle" size={14} color={colors.danger} />
-          <T variant="caption" color={colors.danger}>
+          <Ionicons name="alert-circle" size={16} color={colors.warning} />
+          <T variant="caption" color={colors.warning} style={{ flex: 1 }}>
             {error}
           </T>
         </View>
@@ -258,6 +286,48 @@ export function Field({
         <T variant="caption">{hint}</T>
       ) : null}
     </View>
+  );
+}
+
+/** Botón de solo ícono, siempre de 48 px. */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  color,
+  size = 24,
+  disabled,
+  style,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  color?: string;
+  size?: number;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        {
+          width: touch,
+          height: touch,
+          borderRadius: touch / 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: disabled ? 0.3 : pressed ? 0.6 : 1,
+        },
+        style,
+      ]}
+    >
+      <Ionicons name={icon} size={size} color={color ?? colors.text} />
+    </Pressable>
   );
 }
 
@@ -296,7 +366,7 @@ export function Chip({
     positive: { bg: colors.positiveSoft, fg: colors.positive },
     warning: { bg: colors.warningSoft, fg: colors.warning },
     danger: { bg: colors.dangerSoft, fg: colors.danger },
-    primary: { bg: colors.primarySoft, fg: colors.primary },
+    primary: { bg: colors.primarySoft, fg: colors.link },
   };
   const c = map[tone];
   return (
@@ -304,14 +374,15 @@ export function Chip({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 3,
+        gap: 4,
+        alignSelf: 'flex-start',
         backgroundColor: c.bg,
         borderRadius: radius.pill,
         paddingHorizontal: spacing.sm,
         paddingVertical: 3,
       }}
     >
-      {icon ? <Ionicons name={icon} size={12} color={c.fg} /> : null}
+      {icon ? <Ionicons name={icon} size={14} color={c.fg} /> : null}
       <Text style={{ color: c.fg, fontSize: fontSize.xs, fontWeight: '700' }}>{label}</Text>
     </View>
   );
@@ -375,7 +446,9 @@ export function Segmented<V extends string>({
             accessibilityState={{ selected }}
             style={{
               flex: 1,
-              paddingVertical: spacing.sm,
+              minHeight: 44,
+              justifyContent: 'center',
+              paddingHorizontal: 2,
               borderRadius: radius.sm + 2,
               alignItems: 'center',
               backgroundColor: selected ? colors.card : 'transparent',
@@ -417,19 +490,31 @@ export function OptionPill({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: spacing.md,
+        gap: 6,
+        minHeight: touch,
+        paddingHorizontal: spacing.lg,
         paddingVertical: spacing.sm,
         borderRadius: radius.pill,
-        borderWidth: 1,
-        borderColor: selected ? colors.primary : colors.border,
+        borderWidth: selected ? 2 : 1,
+        borderColor: selected ? colors.link : colors.inputBorder,
         backgroundColor: selected ? colors.primarySoft : colors.card,
       }}
     >
-      {icon ? (
-        <Ionicons name={icon} size={14} color={selected ? colors.primary : colors.textMuted} />
+      {icon || selected ? (
+        <Ionicons
+          name={selected ? 'checkmark' : (icon ?? 'checkmark')}
+          size={16}
+          color={selected ? colors.link : colors.textMuted}
+        />
       ) : null}
-      <Text style={{ color: selected ? colors.text : colors.textMuted, fontWeight: '600' }}>
+      <Text
+        style={{
+          color: colors.text,
+          fontWeight: selected ? '700' : '500',
+          fontSize: fontSize.sm,
+          flexShrink: 1,
+        }}
+      >
         {label}
       </Text>
     </Pressable>
@@ -445,6 +530,9 @@ export function CategoryIcon({
   color: string;
   size?: number;
 }) {
+  const { colors, isDark } = useTheme();
+  // Colores claros (amarillo, celeste) se oscurecen un poco para que el ícono se distinga
+  const tint = isDark ? mix(color, colors.text, 0.25) : mix(color, colors.text, 0.4);
   return (
     <View
       style={{
@@ -456,7 +544,7 @@ export function CategoryIcon({
         justifyContent: 'center',
       }}
     >
-      <Ionicons name={icon as IconName} size={size * 0.5} color={color} />
+      <Ionicons name={icon as IconName} size={size * 0.5} color={tint} />
     </View>
   );
 }
@@ -498,6 +586,7 @@ export function ListItem({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    minHeight: 60,
     paddingVertical: spacing.md,
   };
   if (!onPress) return <View style={style}>{content}</View>;
@@ -520,10 +609,10 @@ export function Divider() {
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <Row
-      style={{ justifyContent: 'space-between', marginTop: spacing.lg, marginBottom: spacing.sm }}
-    >
-      <T variant="label">{children}</T>
+    <Row style={{ justifyContent: 'space-between', marginTop: spacing.md }}>
+      <T variant="subtitle" style={{ flex: 1 }}>
+        {children}
+      </T>
       {right}
     </Row>
   );
@@ -548,7 +637,7 @@ export function Banner({
     positive: { bg: colors.positiveSoft, fg: colors.positive },
     warning: { bg: colors.warningSoft, fg: colors.warning },
     danger: { bg: colors.dangerSoft, fg: colors.danger },
-    primary: { bg: colors.primarySoft, fg: colors.primary },
+    primary: { bg: colors.primarySoft, fg: colors.link },
   };
   const c = map[tone];
   return (
@@ -604,8 +693,19 @@ export function EmptyState({
   const { colors } = useTheme();
   return (
     <View style={{ alignItems: 'center', padding: spacing.xl, gap: spacing.sm }}>
-      <Ionicons name={icon} size={36} color={colors.textMuted} />
-      <T style={{ fontWeight: '700' }} align="center">
+      <View
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          backgroundColor: colors.primarySoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Ionicons name={icon} size={30} color={colors.link} />
+      </View>
+      <T variant="subtitle" align="center">
         {title}
       </T>
       {body ? (

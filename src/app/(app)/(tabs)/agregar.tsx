@@ -26,6 +26,7 @@ import type { Category, TemplateRow, TransactionRow } from '@/features/data/mapp
 import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
 import { addExpense, addIncome, deleteManualTx } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
+import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   addDays,
@@ -35,7 +36,7 @@ import {
   type ExpenseImpact,
   type IncomeTag,
 } from '@/lib/finance';
-import { formatMoney, type Cents } from '@/lib/money';
+import type { Cents } from '@/lib/money';
 import { spacing, useTheme } from '@/theme';
 
 const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
@@ -68,6 +69,7 @@ export default function Agregar() {
   const qc = useQueryClient();
   const { colors } = useTheme();
   const cs = useCurrentSummary();
+  const money = useMoneyText();
   const categories = useCategories();
   const templates = useTemplates();
   const recent = useRecentTransactions();
@@ -254,7 +256,7 @@ export default function Agregar() {
             }
           />
         ) : null}
-        {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+        {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 
         <MoneyInput
           big
@@ -273,12 +275,12 @@ export default function Agregar() {
             <Row>
               <Icon name="warning" color={colors.warning} />
               <T style={{ fontWeight: '700', flex: 1 }}>
-                Con este gasto te faltarían {formatMoney(warning.impact.shortfall)}
+                Con este gasto te faltarían {money(warning.impact.shortfall)}
               </T>
             </Row>
             <T variant="caption">
-              Tu Saldo libre quedaría en {formatMoney(warning.impact.after)} para cubrir lo que ya
-              está comprometido. Tú decides.
+              Tu Saldo libre quedaría en {money(warning.impact.after)} para cubrir lo que ya está
+              comprometido. Tú decides.
             </T>
             <Row>
               <Button
@@ -314,7 +316,7 @@ export default function Agregar() {
                         onPress={() => onShortcut(s)}
                         disabled={busy}
                         accessibilityRole="button"
-                        accessibilityLabel={`Atajo ${c.name} ${formatMoney(s.amount)}`}
+                        accessibilityLabel={`Atajo ${c.name} ${money(s.amount)}`}
                         style={({ pressed }) => ({
                           width: '48%',
                           flexDirection: 'row',

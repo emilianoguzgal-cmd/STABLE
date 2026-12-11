@@ -59,7 +59,7 @@ function Form({ profile }: { profile: Profile }) {
 
   return (
     <Screen edges={[]}>
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Card style={{ gap: spacing.md }}>
         <T variant="label">Tipo de ingreso</T>
         <Row style={{ flexWrap: 'wrap' }}>

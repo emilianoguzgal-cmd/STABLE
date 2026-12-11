@@ -29,9 +29,9 @@ import {
   updateTx,
 } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
+import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { displayStatus, dueChip, expenseImpact, formatShortDate } from '@/lib/finance';
-import { formatMoney } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 import { spacing } from '@/theme';
@@ -53,6 +53,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
   const templates = useTemplates();
   const categories = useCategories();
   const cs = useCurrentSummary();
+  const money = useMoneyText();
   const [amount, setAmount] = useState<number | null>(tx.amount);
   const [note, setNote] = useState(tx.note ?? '');
   const [confirmOver, setConfirmOver] = useState(false);
@@ -151,7 +152,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
         {cat ? <T variant="caption">{cat.name}</T> : null}
       </Card>
 
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 
       {tx.status !== 'descartado' ? (
         <>
@@ -172,7 +173,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
         <Banner
           tone="warning"
           icon="warning"
-          title={`Con este pago te faltarían ${formatMoney(impact.shortfall)}`}
+          title={`Con este pago te faltarían ${money(impact.shortfall)}`}
           body="Puedes registrarlo de todos modos; tu Saldo libre quedará en negativo."
         />
       ) : null}

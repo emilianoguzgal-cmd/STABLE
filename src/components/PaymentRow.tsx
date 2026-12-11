@@ -91,8 +91,8 @@ export function PaymentRow({
             gap: 6,
           }}
         >
-          <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Pagado</Text>
+          <Ionicons name="checkmark-circle" size={22} color={colors.card} />
+          <Text style={{ color: colors.card, fontWeight: '800' }}>Pagado</Text>
         </View>
       )}
     >

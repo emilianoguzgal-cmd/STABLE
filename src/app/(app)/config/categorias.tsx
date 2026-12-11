@@ -94,7 +94,7 @@ export default function CategoriasScreen() {
 
   return (
     <Screen edges={[]}>
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Card style={{ gap: spacing.md }}>
         <T variant="subtitle">Nueva categoría</T>
         <Field placeholder="Mascotas, regalos…" value={newName} onChangeText={setNewName} />

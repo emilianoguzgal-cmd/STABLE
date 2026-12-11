@@ -2,12 +2,19 @@ export interface Palette {
   primary: string;
   primaryText: string;
   primarySoft: string;
+  /** Azul para enlaces, íconos y texto de acción (el celeste no contrasta sobre blanco) */
+  link: string;
+  /** Encabezado de Inicio */
+  header: string;
+  headerText: string;
   background: string;
   card: string;
   cardAlt: string;
   text: string;
   textMuted: string;
   border: string;
+  /** Borde de campos de texto (contraste 3:1) */
+  inputBorder: string;
   /** Verde: a favor */
   positive: string;
   positiveSoft: string;
@@ -19,44 +26,58 @@ export interface Palette {
   dangerSoft: string;
   tabBar: string;
   overlay: string;
+  /** Sombra de tarjetas (CSS boxShadow) */
+  shadow: string;
+  shadowRaised: string;
 }
 
 export const brand = {
-  celeste: '#4FB3E8',
+  /** Celeste del diseño original (docs/design) */
+  celeste: '#38C8FD',
   ink: '#14232E',
   mist: '#F5F8FA',
 } as const;
 
 export const lightPalette: Palette = {
   primary: brand.celeste,
-  primaryText: '#FFFFFF',
-  primarySoft: '#E3F3FC',
+  primaryText: brand.ink,
+  primarySoft: '#E1F5FE',
+  link: '#0F6A99',
+  header: brand.celeste,
+  headerText: brand.ink,
   background: brand.mist,
   card: '#FFFFFF',
   cardAlt: '#EDF2F6',
   text: brand.ink,
-  textMuted: '#5B6B78',
+  textMuted: '#52626F',
   border: '#DDE5EB',
-  positive: '#1F9D63',
+  inputBorder: '#8093A0',
+  positive: '#14724A',
   positiveSoft: '#E2F5EC',
-  warning: '#C98A0B',
+  warning: '#8A5A00',
   warningSoft: '#FDF3DC',
-  danger: '#D64545',
+  danger: '#B93131',
   dangerSoft: '#FBE6E6',
   tabBar: '#FFFFFF',
   overlay: 'rgba(20,35,46,0.45)',
+  shadow: '0px 1px 2px rgba(20,35,46,0.05), 0px 4px 14px rgba(20,35,46,0.05)',
+  shadowRaised: '0px 6px 20px rgba(15,80,115,0.16)',
 };
 
 export const darkPalette: Palette = {
   primary: brand.celeste,
-  primaryText: '#0B1620',
-  primarySoft: '#173446',
+  primaryText: brand.ink,
+  primarySoft: '#15394A',
+  link: '#6BD5FD',
+  header: '#12394B',
+  headerText: '#FFFFFF',
   background: '#0E1820',
   card: '#16232E',
   cardAlt: '#1D2D3A',
   text: '#E8F0F5',
   textMuted: '#93A4B1',
   border: '#26394A',
+  inputBorder: '#637889',
   positive: '#4CC98D',
   positiveSoft: '#143327',
   warning: '#F0B43C',
@@ -65,6 +86,8 @@ export const darkPalette: Palette = {
   dangerSoft: '#3D1C1E',
   tabBar: '#121E28',
   overlay: 'rgba(0,0,0,0.6)',
+  shadow: 'none',
+  shadowRaised: 'none',
 };
 
 /** Colores sugeridos para íconos de categorías. */
@@ -82,3 +105,16 @@ export const categoryColors = [
   '#BB6BD9',
   '#828282',
 ] as const;
+
+/** Mezcla dos colores hex (#RRGGBB). `amount` = cuánto del segundo (0–1). Solo para mostrar. */
+export function mix(a: string, b: string, amount: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a;
+  const part = (i: number) => {
+    const x = Number.parseInt(a.slice(i, i + 2), 16);
+    const y = Number.parseInt(b.slice(i, i + 2), 16);
+    return Math.round(x + (y - x) * amount)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${part(1)}${part(3)}${part(5)}`;
+}

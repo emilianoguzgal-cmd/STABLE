@@ -39,7 +39,7 @@ export default function LoginScreen() {
           <T variant="title">STABL</T>
           <T variant="caption">Tranquilidad financiera</T>
         </View>
-        {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+        {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
         <Controller
           control={control}
           name="email"

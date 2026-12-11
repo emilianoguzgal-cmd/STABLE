@@ -95,15 +95,15 @@ export function LockScreen() {
                 width: 14,
                 height: 14,
                 borderRadius: 7,
-                backgroundColor: i < pin.length ? colors.primary : colors.border,
+                backgroundColor: i < pin.length ? colors.link : colors.border,
               }}
             />
           ))}
         </View>
         {error ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Ionicons name="alert-circle" size={16} color={colors.danger} />
-            <T color={colors.danger}>{error}</T>
+            <Ionicons name="alert-circle" size={16} color={colors.warning} />
+            <T color={colors.warning}>{error}</T>
           </View>
         ) : (
           <T variant="caption">{pinSet ? `${pinLength} números` : 'Usa tu huella o rostro'}</T>
@@ -137,7 +137,7 @@ export function LockScreen() {
                 })}
               >
                 {k === 'bio' ? (
-                  <Ionicons name="finger-print" size={30} color={colors.primary} />
+                  <Ionicons name="finger-print" size={30} color={colors.link} />
                 ) : k === 'del' ? (
                   <Ionicons name="backspace-outline" size={28} color={colors.text} />
                 ) : (

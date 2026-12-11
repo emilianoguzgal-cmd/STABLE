@@ -158,7 +158,7 @@ export default function CierreScreen() {
             : `${s.oldPeriods.length} periodos: ${formatRange(first.start_date, last.end_date)}`}
         </T>
       ) : null}
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 
       {s.pending.length > 0 ? (
         <>

@@ -183,7 +183,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: existing ? existing.name : 'Nuevo gasto' }} />
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       {!existing ? (
         <Controller
           control={control}

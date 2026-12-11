@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { periodConfigOf, toGoalMovement } from '@/features/data/mappers';
 import { useGoalMovements, useGoals, useProfile } from '@/features/data/queries';
+import { useMoneyText } from '@/features/privacy';
 import {
   formatShortDate,
   goalBalance,
@@ -24,11 +25,11 @@ import {
   perPeriodContribution,
   todayIn,
 } from '@/lib/finance';
-import { formatMoney } from '@/lib/money';
 import { spacing, useTheme } from '@/theme';
 
 export default function Metas() {
   const router = useRouter();
+  const money = useMoneyText();
   const { colors } = useTheme();
   const goals = useGoals();
   const movements = useGoalMovements();
@@ -88,7 +89,7 @@ export default function Metas() {
               <ProgressBar percent={pct} color={pct >= 100 ? colors.positive : colors.primary} />
               {plan !== null && pct < 100 && g.target_date ? (
                 <T variant="caption">
-                  Aparta {formatMoney(plan)} por {periodNoun(config)} para llegar el{' '}
+                  Aparta {money(plan)} por {periodNoun(config)} para llegar el{' '}
                   {formatShortDate(g.target_date)}
                 </T>
               ) : null}

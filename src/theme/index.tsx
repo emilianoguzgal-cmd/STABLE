@@ -7,9 +7,11 @@ import { darkPalette, lightPalette, type Palette } from './colors';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+/** Alto mínimo de cualquier cosa que se toca. */
+export const touch = 48;
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 14, lg: 20, xl: 28, pill: 999 } as const;
-export const fontSize = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, xxl: 28, hero: 40 } as const;
+export const fontSize = { xs: 13, sm: 15, md: 17, lg: 19, xl: 23, xxl: 28, hero: 44 } as const;
 
 interface ThemeValue {
   colors: Palette;

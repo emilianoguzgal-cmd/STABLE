@@ -43,7 +43,7 @@ export default function NuevaMeta() {
 
   return (
     <Screen edges={[]}>
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Field
         label="Nombre"
         placeholder="Fondo de emergencia"

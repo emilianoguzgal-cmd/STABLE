@@ -30,6 +30,7 @@ import { useGoalMovements, useGoals } from '@/features/data/queries';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { recordMilestones } from '@/features/goals/milestones';
 import { addGoalMovement, deleteGoal, updateGoal } from '@/features/goals/mutations';
+import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   celebrationsForGoal,
@@ -45,7 +46,7 @@ import {
   todayIn,
   type Celebration as C,
 } from '@/lib/finance';
-import { formatMoney, type Cents } from '@/lib/money';
+import type { Cents } from '@/lib/money';
 import { spacing, useTheme } from '@/theme';
 
 export default function MetaDetalle() {
@@ -70,6 +71,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
   const { colors } = useTheme();
   const movements = useGoalMovements();
   const cs = useCurrentSummary();
+  const money = useMoneyText();
   const [mode, setMode] = useState<'apartar' | 'retirar'>(
     suggestedWithdraw ? 'retirar' : 'apartar',
   );
@@ -103,7 +105,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
     setError(null);
     if (!preview) return setError('Escribe un monto.');
     if (!preview.valid) {
-      return setError(`Solo puedes retirar hasta ${formatMoney(balance)}.`);
+      return setError(`Solo puedes retirar hasta ${money(balance)}.`);
     }
     if (preview.leavesNegative && !confirmOver) {
       setConfirmOver(true);
@@ -152,7 +154,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
 
   const remove = () => {
     if (balance > 0) {
-      Alert.alert('Primero retira el dinero', `Esta meta tiene ${formatMoney(balance)} apartados.`);
+      Alert.alert('Primero retira el dinero', `Esta meta tiene ${money(balance)} apartados.`);
       return;
     }
     Alert.alert(`¿Borrar "${goal.name}"?`, 'No se puede deshacer.', [
@@ -198,11 +200,11 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
         <Banner
           tone="primary"
           icon="calendar"
-          title={`Plan: aparta ${formatMoney(plan)} por ${periodNoun(config)}`}
+          title={`Plan: aparta ${money(plan)} por ${periodNoun(config)}`}
           body="Así llegas a tiempo. Si un periodo no se puede, no pasa nada: el plan se recalcula."
           action={
             <Button
-              title={`Apartar ${formatMoney(plan)}`}
+              title={`Apartar ${money(plan)}`}
               small
               variant="secondary"
               onPress={() => {
@@ -228,9 +230,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
       />
       <MoneyInput
         label={
-          mode === 'apartar'
-            ? '¿Cuánto apartas?'
-            : `¿Cuánto retiras? (máximo ${formatMoney(balance)})`
+          mode === 'apartar' ? '¿Cuánto apartas?' : `¿Cuánto retiras? (máximo ${money(balance)})`
         }
         value={amount}
         onChange={(v) => {
@@ -249,7 +249,7 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
           body="Puedes apartarlo de todos modos o elegir un monto menor."
         />
       ) : null}
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Button
         title={confirmOver ? 'Apartar de todos modos' : mode === 'apartar' ? 'Apartar' : 'Retirar'}
         icon={mode === 'apartar' ? 'arrow-down-circle' : 'arrow-up-circle'}

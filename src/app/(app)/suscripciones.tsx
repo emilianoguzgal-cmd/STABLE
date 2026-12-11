@@ -23,12 +23,13 @@ import {
   useRecentTransactions,
   useTemplates,
 } from '@/features/data/queries';
+import { useMoneyText } from '@/features/privacy';
 import { formatShortDate, subscriptionsSummary, todayIn } from '@/lib/finance';
-import { formatMoney } from '@/lib/money';
 import { spacing } from '@/theme';
 
 export default function SuscripcionesScreen() {
   const router = useRouter();
+  const money = useMoneyText();
   const templates = useTemplates();
   const categories = useCategories();
   const txs = useRecentTransactions();
@@ -69,7 +70,7 @@ export default function SuscripcionesScreen() {
             tone="warning"
             icon="trending-up"
             title={`${i.name} cambió de precio`}
-            body={`Antes ${formatMoney(i.priceChange?.previous ?? 0)}, ahora ${formatMoney(
+            body={`Antes ${money(i.priceChange?.previous ?? 0)}, ahora ${money(
               i.priceChange?.current ?? 0,
             )}. Revisa si te conviene seguir.`}
           />

@@ -49,7 +49,7 @@ export function MoneyInput({
   };
 
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={{ gap: 6 }}>
       {label ? <T variant="label">{label}</T> : null}
       <View
         style={{
@@ -57,8 +57,9 @@ export function MoneyInput({
           alignItems: 'center',
           backgroundColor: colors.card,
           borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: error ? colors.danger : colors.border,
+          borderWidth: error ? 2 : 1,
+          borderColor: error ? colors.warning : colors.inputBorder,
+          minHeight: 52,
           paddingHorizontal: spacing.md,
         }}
       >
@@ -89,7 +90,7 @@ export function MoneyInput({
         />
       </View>
       {error ? (
-        <T variant="caption" color={colors.danger}>
+        <T variant="caption" color={colors.warning}>
           {error}
         </T>
       ) : null}

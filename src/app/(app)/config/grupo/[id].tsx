@@ -100,7 +100,7 @@ function Editor({
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: group ? group.name : 'Nuevo grupo' }} />
-      {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+      {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Field
         label="Nombre del grupo"
         placeholder="Servicios hogar"

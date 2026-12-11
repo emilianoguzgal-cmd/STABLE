@@ -36,7 +36,7 @@ import {
 } from '@/features/data/queries';
 import { markPaid } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
-import { usePrivacy } from '@/features/privacy';
+import { useMoneyText, usePrivacy } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   buildUpcoming,
@@ -50,7 +50,6 @@ import {
   suggestWithdrawal,
   todayIn,
 } from '@/lib/finance';
-import { formatMoney } from '@/lib/money';
 import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function Inicio() {
@@ -58,6 +57,7 @@ export default function Inicio() {
   const qc = useQueryClient();
   const { colors } = useTheme();
   const cs = useCurrentSummary();
+  const money = useMoneyText();
   const templates = useTemplates();
   const categories = useCategories();
   const groups = useGroups();
@@ -189,7 +189,7 @@ export default function Inicio() {
         <Banner
           tone="warning"
           icon="swap-horizontal"
-          title={`Puedes tomar ${formatMoney(withdrawal.amount)} de "${withdrawal.name}"`}
+          title={`Puedes tomar ${money(withdrawal.amount)} de "${withdrawal.name}"`}
           body="Para cubrir lo que falta sin estrés. Siempre puedes volver a apartarlo."
           action={
             <Button
@@ -305,9 +305,7 @@ export default function Inicio() {
                   </Row>
                   <ProgressBar percent={v.percent} color={tone} />
                   <T variant="caption">
-                    {over
-                      ? `Te pasaste por ${formatMoney(v.overBy)}`
-                      : `Quedan ${formatMoney(v.remaining)}`}
+                    {over ? `Te pasaste por ${money(v.overBy)}` : `Quedan ${money(v.remaining)}`}
                   </T>
                 </View>
               );
@@ -360,7 +358,7 @@ export default function Inicio() {
             label={
               hidden
                 ? 'Incluye sobrante del periodo anterior'
-                : `Incluye sobrante de ${formatMoney(summary.carryover)}`
+                : `Incluye sobrante de ${money(summary.carryover)}`
             }
             tone="positive"
             icon="add"

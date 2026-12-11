@@ -216,7 +216,7 @@ export default function Onboarding() {
         </Row>
         <ProgressBar percent={step * 20} />
 
-        {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+        {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 
         {step === 1 ? (
           <>

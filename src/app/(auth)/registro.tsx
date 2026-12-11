@@ -64,7 +64,7 @@ export default function SignupScreen() {
             En 2 minutos sabrás cuánto puedes gastar hasta tu siguiente pago.
           </T>
         </View>
-        {error ? <Banner tone="danger" icon="alert-circle" title={error} /> : null}
+        {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
         {info ? <Banner tone="primary" icon="mail" title={info} /> : null}
         {fields.map((f) => (
           <Controller

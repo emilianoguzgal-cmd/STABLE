@@ -17,7 +17,7 @@
     "android": {
       "package": "mx.stabl.app",
       "adaptiveIcon": {
-        "backgroundColor": "#4FB3E8",
+        "backgroundColor": "#38C8FD",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -38,9 +38,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#4FB3E8",
+          "backgroundColor": "#38C8FD",
           "dark": {
-            "image": "./assets/splash-icon.png",
+            "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#0E1820"
           }
         }
@@ -55,7 +55,7 @@
       [
         "expo-notifications",
         {
-          "color": "#4FB3E8"
+          "color": "#38C8FD"
         }
       ],
       "expo-font"
