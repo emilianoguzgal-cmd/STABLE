@@ -276,7 +276,9 @@ export default function Onboarding() {
                   />
                 </>
               )}
-              <T variant="caption">Si el día no existe en un mes (ej. 31), usamos el último día.</T>
+              {day1 >= 29 || (periodType === 'quincenal' && day2 >= 29) ? (
+                <T variant="caption">Si el día no existe en un mes, usamos el último día.</T>
+              ) : null}
             </Card>
             <Card style={{ gap: spacing.md }}>
               <MoneyInput
