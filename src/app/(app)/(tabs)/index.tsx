@@ -54,6 +54,7 @@ import {
   formatShortDate,
   goalBalance,
   needsNudge,
+  paidLabel,
   periodLength,
   suggestWithdrawal,
   todayIn,
@@ -395,7 +396,15 @@ export default function Inicio() {
                   {i > 0 ? <Divider /> : null}
                   <ListItem
                     title={txLabel(t, templates.data, categories.data)}
-                    subtitle={formatShortDate(t.date)}
+                    subtitle={
+                      paidLabel(
+                        {
+                          date: t.date,
+                          paidOn: t.paid_at ? todayIn(profile.timezone, new Date(t.paid_at)) : null,
+                        },
+                        { start: period.start_date, end: period.end_date },
+                      ).label
+                    }
                     left={<Icon name="checkmark-circle" color={colors.positive} />}
                     right={<Money cents={t.amount} tone="muted" />}
                     onPress={() => router.push({ pathname: '/pago/[id]', params: { id: t.id } })}

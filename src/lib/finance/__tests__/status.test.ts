@@ -1,4 +1,4 @@
-import { displayStatus, dueChip, isOverdue } from '../status';
+import { displayStatus, dueChip, isOverdue, paidLabel } from '../status';
 import type { FinanceTransaction } from '../types';
 
 const t = (p: Partial<FinanceTransaction>): FinanceTransaction => ({
@@ -32,5 +32,28 @@ describe('chips de fecha', () => {
     expect(dueChip('2026-11-29', '2026-11-28')).toEqual({ label: 'Mañana', tone: 'warning' });
     expect(dueChip('2026-12-03', '2026-11-28')).toEqual({ label: 'En 5 días', tone: 'neutral' });
     expect(dueChip('2026-11-25', '2026-11-28')).toEqual({ label: 'Vencido', tone: 'danger' });
+  });
+});
+
+describe('etiqueta de pagados (pagos atrasados de otro periodo)', () => {
+  const period = { start: '2026-12-01', end: '2026-12-15' };
+  it('un pago que venció en otro periodo y se pagó en este dice ambas fechas', () => {
+    // Caso real: "Celular" venció el 18 nov, se pasó al siguiente periodo y se pagó el 11 dic
+    expect(paidLabel({ date: '2026-11-18', paidOn: '2026-12-11' }, period)).toEqual({
+      late: true,
+      label: 'Venció 18 nov · pagado 11 dic',
+    });
+  });
+  it('un pago del periodo muestra solo su fecha', () => {
+    expect(paidLabel({ date: '2026-12-05', paidOn: '2026-12-04' }, period)).toEqual({
+      late: false,
+      label: '5 dic',
+    });
+  });
+  it('vencido de otro periodo sin fecha de pago conocida igual se marca como atrasado', () => {
+    expect(paidLabel({ date: '2026-11-18', paidOn: null }, period)).toEqual({
+      late: true,
+      label: 'Venció 18 nov',
+    });
   });
 });
