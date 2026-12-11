@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
 import { CategoryGrid } from '@/components/CategoryGrid';
@@ -17,7 +17,6 @@ import {
   OptionPill,
   Row,
   Screen,
-  SectionTitle,
   Segmented,
   T,
 } from '@/components/ui';
@@ -37,7 +36,7 @@ import {
   type IncomeTag,
 } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
-import { spacing, useTheme } from '@/theme';
+import { fontSize, radius, spacing, touch, useTheme } from '@/theme';
 
 const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
   { tag: 'bono', label: 'Bono' },
@@ -82,6 +81,7 @@ export default function Agregar() {
   const [budgetChoice, setBudgetChoice] = useState<'auto' | 'ninguno' | string>('auto');
   const [warning, setWarning] = useState<{ draft: Draft; impact: ExpenseImpact } | null>(null);
   const [saved, setSaved] = useState<{ tx: TransactionRow; label: string } | null>(null);
+  const [savedIncome, setSavedIncome] = useState<Cents | null>(null);
   const [incomeTag, setIncomeTag] = useState<IncomeTag | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,6 +105,7 @@ export default function Agregar() {
     return <LoadState />;
   const period = cs.period;
   const input = cs.input;
+  const hasAmount = amount !== null && amount > 0;
   const isVariableIncome = cs.profile.income_type === 'variable';
   const variables = templates.data.filter((t) => t.kind === 'variable' && t.is_active);
 
@@ -150,6 +151,7 @@ export default function Agregar() {
         with_note: note.trim() !== '',
       });
       setSaved({ tx, label: draft.category.name });
+      setSavedIncome(null);
       reset();
       await qc.invalidateQueries({ queryKey: ['transactions'] });
     } catch {
@@ -212,6 +214,7 @@ export default function Agregar() {
       await addIncome({ userId, periodId: period.id, amount, tag, note: note || null });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       setSaved(null);
+      setSavedIncome(amount);
       reset();
       setIncomeTag(null);
       await qc.invalidateQueries({ queryKey: ['transactions'] });
@@ -254,6 +257,13 @@ export default function Agregar() {
                 <Button title="Deshacer" small variant="ghost" onPress={undo} />
               </Row>
             }
+          />
+        ) : null}
+        {savedIncome !== null ? (
+          <Banner
+            tone="positive"
+            icon="checkmark-circle"
+            title={`Ingreso de ${money(savedIncome)} guardado`}
           />
         ) : null}
         {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
@@ -304,49 +314,56 @@ export default function Agregar() {
         {tab === 'gasto' ? (
           <>
             {shortcuts.length > 0 && !warning ? (
-              <>
-                <SectionTitle>Atajos</SectionTitle>
-                <Row style={{ flexWrap: 'wrap' }}>
-                  {shortcuts.map((s) => {
-                    const c = categories.data.find((x) => x.id === s.categoryId);
-                    if (!c) return null;
-                    return (
-                      <Pressable
-                        key={`${s.categoryId}-${s.amount}`}
-                        onPress={() => onShortcut(s)}
-                        disabled={busy}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Atajo ${c.name} ${money(s.amount)}`}
-                        style={({ pressed }) => ({
-                          width: '48%',
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: spacing.sm,
-                          padding: spacing.sm,
-                          borderRadius: 12,
-                          backgroundColor: pressed ? colors.cardAlt : colors.card,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                        })}
-                      >
-                        <CategoryIcon icon={c.icon} color={c.color} size={30} />
-                        <View style={{ flex: 1 }}>
-                          <T numberOfLines={1} variant="caption" color={colors.text}>
-                            {c.name}
-                          </T>
-                          <Money cents={s.amount} size={14} weight="700" />
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                </Row>
-              </>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                style={{ marginHorizontal: -spacing.lg, flexGrow: 0 }}
+                contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}
+              >
+                {shortcuts.map((s) => {
+                  const c = categories.data.find((x) => x.id === s.categoryId);
+                  if (!c) return null;
+                  return (
+                    <Pressable
+                      key={`${s.categoryId}-${s.amount}`}
+                      onPress={() => onShortcut(s)}
+                      disabled={busy}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Atajo: guardar ${money(s.amount)} en ${c.name}`}
+                      style={({ pressed }) => ({
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: spacing.sm,
+                        minHeight: touch,
+                        paddingLeft: spacing.sm,
+                        paddingRight: spacing.lg,
+                        borderRadius: radius.pill,
+                        backgroundColor: pressed ? colors.cardAlt : colors.card,
+                        boxShadow: colors.shadow,
+                      })}
+                    >
+                      <CategoryIcon icon={c.icon} color={c.color} size={32} />
+                      <T variant="caption" color={colors.text}>
+                        {c.name}
+                      </T>
+                      <Money cents={s.amount} size={fontSize.sm} weight="700" />
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
             ) : null}
 
             {!warning ? (
               <>
-                <SectionTitle>Toca la categoría para guardar</SectionTitle>
-                <CategoryGrid categories={categories.data} onSelect={onCategory} />
+                <T style={{ fontWeight: '600' }} color={hasAmount ? colors.text : colors.textMuted}>
+                  {hasAmount ? 'Toca la categoría para guardar' : 'Escribe cuánto gastaste'}
+                </T>
+                <CategoryGrid
+                  categories={categories.data}
+                  onSelect={onCategory}
+                  disabled={!hasAmount || busy}
+                />
               </>
             ) : null}
 
@@ -355,7 +372,7 @@ export default function Agregar() {
               accessibilityRole="button"
               accessibilityState={{ expanded: showMore }}
             >
-              <Row style={{ justifyContent: 'center', paddingVertical: spacing.sm }}>
+              <Row style={{ justifyContent: 'center', minHeight: touch }}>
                 <T variant="caption">Más opciones (nota, fecha, presupuesto)</T>
                 <Icon
                   name={showMore ? 'chevron-up' : 'chevron-down'}

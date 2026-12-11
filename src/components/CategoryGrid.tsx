@@ -11,25 +11,36 @@ export function CategoryGrid({
   selectedId,
   onSelect,
   includeSystem = true,
+  disabled,
 }: {
   categories: readonly Category[];
   selectedId?: string | null;
   onSelect: (c: Category) => void;
   includeSystem?: boolean;
+  /** Se ve apagada (ej. mientras falta el monto) */
+  disabled?: boolean;
 }) {
   const { colors } = useTheme();
   const visible = categories.filter((c) => !c.is_hidden && (includeSystem || !c.is_system));
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: spacing.sm,
+        opacity: disabled ? 0.4 : 1,
+      }}
+    >
       {visible.map((c) => {
         const selected = c.id === selectedId;
         return (
           <Pressable
             key={c.id}
             onPress={() => onSelect(c)}
+            disabled={disabled}
             accessibilityRole="button"
             accessibilityLabel={c.name}
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled: !!disabled }}
             style={({ pressed }) => ({
               width: '23%',
               alignItems: 'center',
@@ -42,12 +53,14 @@ export function CategoryGrid({
                   ? colors.cardAlt
                   : 'transparent',
               borderWidth: selected ? 1 : 0,
-              borderColor: colors.primary,
+              borderColor: colors.link,
             })}
           >
             <CategoryIcon icon={c.icon} color={c.color} size={44} />
             <Text
               numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
               style={{ color: colors.text, fontSize: fontSize.xs, textAlign: 'center' }}
             >
               {c.name}
