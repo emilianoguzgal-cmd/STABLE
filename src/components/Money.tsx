@@ -17,6 +17,7 @@ export function Money({
   signed,
   showIcon,
   fit,
+  approx,
   style,
 }: {
   cents: Cents;
@@ -27,6 +28,8 @@ export function Money({
   showIcon?: boolean;
   /** Se encoge para caber en una línea (pantallas chicas o montos largos) */
   fit?: boolean;
+  /** Monto estimado (recibos variables): se muestra con ≈ y se lee "estimado" */
+  approx?: boolean;
   style?: StyleProp<TextStyle>;
 }) {
   const { colors } = useTheme();
@@ -36,7 +39,8 @@ export function Money({
   if (tone === 'inverse') color = '#FFFFFF';
   if (tone === 'auto' && !hidden)
     color = cents < 0 ? colors.danger : cents > 0 ? colors.positive : colors.text;
-  const text = hidden ? '$ •••' : formatMoney(cents, { signed });
+  const value = hidden ? '$ •••' : formatMoney(cents, { signed });
+  const text = approx && !hidden ? `≈ ${value}` : value;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
       {showIcon && !hidden && cents < 0 ? (
@@ -46,7 +50,7 @@ export function Money({
         numberOfLines={1}
         adjustsFontSizeToFit={fit}
         minimumFontScale={0.6}
-        accessibilityLabel={hidden ? 'Monto oculto' : text}
+        accessibilityLabel={hidden ? 'Monto oculto' : approx ? `${value} estimado` : value}
         style={[
           {
             flexShrink: 1,

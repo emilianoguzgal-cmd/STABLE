@@ -12,7 +12,6 @@ import {
   Divider,
   EmptyState,
   ListItem,
-  Row,
   Screen,
   SectionTitle,
   Segmented,
@@ -60,22 +59,21 @@ export default function Gastos() {
     t.kind === 'variable'
       ? t.amount * (p.period_type === 'quincenal' ? 2 : 1)
       : Math.round(annualAmount(toFinanceTemplate(t)) / 12);
-  const totalMonthly = active.reduce((acc, t) => acc + monthly(t), 0);
   const kindMonthly = items.reduce((acc, t) => acc + monthly(t), 0);
 
   const cat = (id: string | null) => categories.data.find((c) => c.id === id);
 
+  // Solo lo que cambia de fila a fila: próximo vencimiento y las excepciones
   const subtitleOf = (t: TemplateRow) => {
-    if (t.kind === 'variable') return `Presupuesto por ${noun}`;
+    if (t.kind === 'variable') return undefined;
     const f = toFinanceTemplate(t);
     const next = f.schedule ? nextDueDate(f.schedule, today) : null;
-    const freq = t.frequency ? FREQUENCY_LABELS[t.frequency] : '';
     const parts = [
       next ? `Vence ${formatShortDate(next)}` : null,
-      freq,
+      t.frequency && t.frequency !== 'mensual' ? FREQUENCY_LABELS[t.frequency] : null,
       t.is_autopay ? 'domiciliado' : null,
     ].filter(Boolean);
-    return parts.join(' · ');
+    return parts.join(' · ') || undefined;
   };
 
   const row = (t: TemplateRow, i: number) => {
@@ -87,12 +85,7 @@ export default function Gastos() {
           title={t.name}
           subtitle={subtitleOf(t)}
           left={c ? <CategoryIcon icon={c.icon} color={c.color} /> : undefined}
-          right={
-            <View style={{ alignItems: 'flex-end', gap: 2 }}>
-              <Money cents={t.amount} />
-              {t.kind === 'recibo' ? <T variant="caption">último recibo</T> : null}
-            </View>
-          }
+          right={<Money cents={t.amount} approx={t.kind === 'recibo'} />}
           onPress={() => router.push({ pathname: '/config/gasto/[id]', params: { id: t.id } })}
           chevron
         />
@@ -105,13 +98,6 @@ export default function Gastos() {
     kind === 'variable'
       ? [{ key: 'all', title: null as string | null, items }]
       : [
-          ...groups.data
-            .map((g) => ({
-              key: g.id,
-              title: g.name as string | null,
-              items: items.filter((t) => t.group_id === g.id),
-            }))
-            .filter((s) => s.items.length > 0),
           {
             key: 'sin-grupo',
             title: null as string | null,
@@ -119,25 +105,27 @@ export default function Gastos() {
               (t) => !t.group_id || !groups.data.some((g) => g.id === t.group_id),
             ),
           },
+          ...groups.data
+            .map((g) => ({
+              key: g.id,
+              title: g.name as string | null,
+              items: items.filter((t) => t.group_id === g.id),
+            }))
+            .filter((s) => s.items.length > 0),
         ].filter((s) => s.items.length > 0);
-  const hasGroups = sections.some((s) => s.title !== null);
 
   return (
     <Screen>
       <T variant="title">Gastos</T>
-      <T variant="caption">
-        Se te van ≈ {money(totalMonthly)} al mes entre fijos, recibos y presupuestos.
-      </T>
 
       <Segmented<TemplateKind>
         options={KIND_OPTIONS.map((o) => ({
           value: o.value,
-          label: `${o.label} ${ofKind(o.value).length}`,
+          label: o.label,
         }))}
         value={kind}
         onChange={setKind}
       />
-      <T variant="caption">{KIND_HELP[kind]}</T>
 
       <Button
         title={`Nuevo ${KIND_SINGULAR[kind].toLowerCase()}`}
@@ -152,28 +140,17 @@ export default function Gastos() {
           <EmptyState
             icon={kind === 'variable' ? 'cart' : kind === 'recibo' ? 'flash' : 'calendar'}
             title={EMPTY_TEXT[kind].title}
-            body={EMPTY_TEXT[kind].body}
+            body={KIND_HELP[kind]}
           />
         </Card>
       ) : (
         <>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T variant="label">
-              {items.length} {items.length === 1 ? 'gasto' : 'gastos'}
-            </T>
-            <T variant="caption">≈ {money(kindMonthly)} al mes</T>
-          </Row>
+          <T variant="caption">
+            ≈ {money(kindMonthly)} al mes{kind === 'variable' ? ` · presupuesto por ${noun}` : ''}
+          </T>
           {sections.map((s) => (
             <View key={s.key} style={{ gap: spacing.sm }}>
-              {hasGroups ? (
-                <Row style={{ justifyContent: 'space-between' }}>
-                  {s.title ? (
-                    <Chip label={s.title} tone="primary" icon="albums" />
-                  ) : (
-                    <T variant="label">Sin grupo</T>
-                  )}
-                </Row>
-              ) : null}
+              {s.title ? <Chip label={s.title} tone="primary" icon="albums" /> : null}
               <Card style={{ paddingVertical: 0 }}>{s.items.map(row)}</Card>
             </View>
           ))}
@@ -184,7 +161,6 @@ export default function Gastos() {
       <Card style={{ paddingVertical: 0 }}>
         <ListItem
           title="Grupos de gastos"
-          subtitle="Junta pagos que haces el mismo día (ej. servicios de la casa)"
           left={<CategoryIcon icon="albums" color={colors.primary} />}
           onPress={() => router.push('/config/grupos')}
           chevron
@@ -192,7 +168,6 @@ export default function Gastos() {
         <Divider />
         <ListItem
           title="Suscripciones"
-          subtitle="Cuánto pagas al mes y al año"
           left={<CategoryIcon icon="sync" color={colors.primary} />}
           onPress={() => router.push('/suscripciones')}
           chevron

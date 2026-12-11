@@ -493,6 +493,9 @@ export function Segmented<V extends string>({
             }}
           >
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={{
                 color: selected ? colors.text : colors.textMuted,
                 fontWeight: '700',
