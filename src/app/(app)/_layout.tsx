@@ -26,10 +26,7 @@ export default function AppLayout() {
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
     >
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen
-        name="config/gastos"
-        options={{ ...header, title: 'Gastos fijos y variables' }}
-      />
+      <Stack.Screen name="ajustes" options={{ ...header, title: 'Ajustes' }} />
       <Stack.Screen name="config/gasto/[id]" options={{ ...header, title: 'Gasto' }} />
       <Stack.Screen name="config/grupos" options={{ ...header, title: 'Grupos de gastos' }} />
       <Stack.Screen name="config/grupo/[id]" options={{ ...header, title: 'Grupo' }} />

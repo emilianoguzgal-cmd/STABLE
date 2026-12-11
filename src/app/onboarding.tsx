@@ -302,7 +302,8 @@ export default function Onboarding() {
           <>
             <T variant="title">Tus gastos de siempre</T>
             <T variant="caption">
-              Marca los que pagas y ajusta el monto. Puedes cambiarlos o agregar más en Ajustes.
+              Marca los que pagas y ajusta el monto. Puedes cambiarlos o agregar más en la pestaña
+              Gastos.
             </T>
             <Card style={{ paddingVertical: 0 }}>
               {expenses.map((e, i) => (

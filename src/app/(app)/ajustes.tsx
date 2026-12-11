@@ -66,6 +66,7 @@ function LinkList({ items }: { items: LinkItem[] }) {
   );
 }
 
+/** Solo configuración. Administrar gastos vive en la pestaña Gastos. */
 export default function Ajustes() {
   const { signOut, session } = useAuth();
   const { mode, setMode, colors } = useTheme();
@@ -109,8 +110,7 @@ export default function Ajustes() {
   };
 
   return (
-    <Screen>
-      <T variant="title">Ajustes</T>
+    <Screen edges={[]}>
       {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
       {msg ? <Banner tone="warning" icon="alert-circle" title={msg} /> : null}
 
@@ -123,14 +123,11 @@ export default function Ajustes() {
             icon: 'wallet-outline',
             href: '/config/ingreso',
           },
-          { title: 'Gastos fijos y variables', icon: 'calendar-outline', href: '/config/gastos' },
-          { title: 'Grupos de gastos', icon: 'albums-outline', href: '/config/grupos' },
           {
             title: 'Categorías y colores',
             icon: 'color-palette-outline',
             href: '/config/categorias',
           },
-          { title: 'Suscripciones', icon: 'sync', href: '/suscripciones' },
         ]}
       />
 

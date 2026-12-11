@@ -72,10 +72,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="ajustes"
+        name="gastos"
         options={{
-          title: 'Ajustes',
-          tabBarIcon: tabIcon('settings'),
+          title: 'Gastos',
+          tabBarIcon: tabIcon('receipt'),
         }}
       />
     </Tabs>

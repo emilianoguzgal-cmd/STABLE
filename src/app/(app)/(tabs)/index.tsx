@@ -239,10 +239,11 @@ export default function Inicio() {
             </T>
           </View>
           <IconButton
-            icon="sync"
-            label="Suscripciones"
+            icon="person-circle-outline"
+            size={30}
+            label="Ajustes y perfil"
             color={colors.headerText}
-            onPress={() => router.push('/suscripciones')}
+            onPress={() => router.push('/ajustes')}
           />
         </Row>
       }

@@ -31,6 +31,7 @@ import {
   useTemplates,
 } from '@/features/data/queries';
 import { askNotificationPermissionOnce } from '@/features/notifications/permissions';
+import { KIND_HELP, KIND_OPTIONS, KIND_SINGULAR, NAME_HINT } from '@/features/templates/kinds';
 import { FREQUENCIES, templateSchema, type TemplateFormValues } from '@/features/templates/schema';
 import {
   formatShortDate,
@@ -44,25 +45,6 @@ import {
   type TemplateKind,
 } from '@/lib/finance';
 import { spacing, useTheme } from '@/theme';
-
-const KIND_OPTIONS: { value: TemplateKind; label: string }[] = [
-  { value: 'fijo', label: 'Fijo' },
-  { value: 'recibo', label: 'Recibo' },
-  { value: 'variable', label: 'Presupuesto' },
-];
-
-const KIND_HELP: Record<TemplateKind, string> = {
-  fijo: 'Mismo monto y misma fecha: renta, Netflix, gimnasio.',
-  recibo:
-    'Fecha fija, monto que cambia: luz, agua, gas. Estimamos el monto con tus recibos anteriores.',
-  variable: 'Un tope que gastas en muchas compras: súper, gasolina.',
-};
-
-const NAME_HINT: Record<TemplateKind, string> = {
-  fijo: 'Renta, Netflix, gimnasio…',
-  recibo: 'Luz, agua, gas…',
-  variable: 'Súper, gasolina…',
-};
 
 export default function TemplateForm() {
   const { id, kind: kindParam } = useLocalSearchParams<{ id: string; kind?: string }>();
@@ -213,9 +195,9 @@ function Form({ existing, defaultKind, data }: FormProps) {
           render={({ field }) => (
             <>
               <Segmented<TemplateKind>
-                options={
-                  existing ? KIND_OPTIONS.filter((o) => o.value !== 'variable') : KIND_OPTIONS
-                }
+                options={KIND_OPTIONS.filter((o) => !existing || o.value !== 'variable').map(
+                  (o) => ({ value: o.value, label: KIND_SINGULAR[o.value] }),
+                )}
                 value={field.value}
                 onChange={(k) => {
                   field.onChange(k);
