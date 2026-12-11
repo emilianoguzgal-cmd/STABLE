@@ -28,6 +28,7 @@ import { useUserId } from '@/features/auth/AuthProvider';
 import { periodConfigOf, toGoalMovement, type GoalRow } from '@/features/data/mappers';
 import { useGoalMovements, useGoals } from '@/features/data/queries';
 import { useCurrentSummary } from '@/features/data/useSummary';
+import { goalMissing } from '@/features/goals/display';
 import { recordMilestones } from '@/features/goals/milestones';
 import { addGoalMovement, deleteGoal, updateGoal } from '@/features/goals/mutations';
 import { useMoneyText } from '@/features/privacy';
@@ -47,7 +48,7 @@ import {
   type Celebration as C,
 } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
-import { spacing, useTheme } from '@/theme';
+import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function MetaDetalle() {
   const { id, retirar } = useLocalSearchParams<{ id: string; retirar?: string }>();
@@ -179,15 +180,20 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
       <Card style={{ gap: spacing.sm }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="label">Llevas</T>
-          <T style={{ fontWeight: '800' }}>{pct}%</T>
+          <T variant="caption">{pct}%</T>
         </Row>
-        <Money cents={balance} size={34} weight="800" />
+        <Money cents={balance} size={fontSize.hero} weight="800" fit />
         <ProgressBar
           percent={pct}
           color={pct >= 100 ? colors.positive : colors.primary}
           height={12}
         />
-        <Row gap={4}>
+        {pct < 100 ? (
+          <T style={{ fontWeight: '600' }}>
+            Te faltan {money(goalMissing(balance, goal.target_amount))}
+          </T>
+        ) : null}
+        <Row gap={4} style={{ flexWrap: 'wrap' }}>
           <T variant="caption">Meta:</T>
           <Money cents={goal.target_amount} size={14} tone="muted" />
           {goal.target_date ? (

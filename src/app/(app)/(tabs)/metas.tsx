@@ -9,6 +9,7 @@ import {
   CategoryIcon,
   Chip,
   EmptyState,
+  Icon,
   ProgressBar,
   Row,
   Screen,
@@ -17,6 +18,7 @@ import {
 import { periodConfigOf, toGoalMovement } from '@/features/data/mappers';
 import { useGoalMovements, useGoals, useProfile } from '@/features/data/queries';
 import { useMoneyText } from '@/features/privacy';
+import { goalMissing } from '@/features/goals/display';
 import {
   formatShortDate,
   goalBalance,
@@ -25,7 +27,7 @@ import {
   perPeriodContribution,
   todayIn,
 } from '@/lib/finance';
-import { spacing, useTheme } from '@/theme';
+import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function Metas() {
   const router = useRouter();
@@ -70,23 +72,36 @@ export default function Metas() {
               onPress={() => router.push({ pathname: '/meta/[id]', params: { id: g.id } })}
               accessibilityLabel={`Meta ${g.name}, ${pct}%`}
             >
-              <Row>
-                <CategoryIcon icon={g.icon} color={g.color} />
+              <Row gap={spacing.md}>
+                <CategoryIcon icon={g.icon} color={g.color} size={44} />
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontWeight: '700' }}>{g.name}</T>
-                  <Row gap={4}>
-                    <Money cents={balance} size={14} />
-                    <T variant="caption">de</T>
-                    <Money cents={g.target_amount} size={14} tone="muted" />
+                  <T style={{ fontWeight: '600' }} numberOfLines={2}>
+                    {g.name}
+                  </T>
+                  <Row gap={6} style={{ flexWrap: 'wrap', alignItems: 'baseline' }}>
+                    <Money cents={balance} size={fontSize.xl} weight="800" />
+                    <T variant="caption">de {money(g.target_amount)}</T>
                   </Row>
                 </View>
                 {pct >= 100 ? (
                   <Chip label="¡Lista!" tone="positive" icon="trophy" />
                 ) : (
-                  <T style={{ fontWeight: '800' }}>{pct}%</T>
+                  <Icon name="chevron-forward" size={20} color={colors.textMuted} />
                 )}
               </Row>
-              <ProgressBar percent={pct} color={pct >= 100 ? colors.positive : colors.primary} />
+              <ProgressBar
+                percent={pct}
+                color={pct >= 100 ? colors.positive : colors.primary}
+                height={12}
+              />
+              {pct < 100 ? (
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T style={{ fontWeight: '600', flexShrink: 1 }}>
+                    Te faltan {money(goalMissing(balance, g.target_amount))}
+                  </T>
+                  <T variant="caption">{pct}%</T>
+                </Row>
+              ) : null}
               {plan !== null && pct < 100 && g.target_date ? (
                 <T variant="caption">
                   Aparta {money(plan)} por {periodNoun(config)} para llegar el{' '}
