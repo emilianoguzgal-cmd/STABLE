@@ -137,3 +137,12 @@ Cada decisión que el documento original no definía, con la razón.
 
 90. **Prueba de humo en navegador** (Expo web + Chromium sin interfaz): login con el usuario de prueba, las 5 pestañas, registro → onboarding completo → gasto → apartar a meta → gastos, suscripciones y revisión semanal. Sin errores en consola. En web las notificaciones se desactivan (no existen en navegador).
 91. **Insight de "subida"** ignora pagos de plantillas fijas (renta, luz bimestral…): solo compara gasto variable y suelto, que es el que el usuario puede ajustar.
+
+## Rediseño visual (diciembre 2026)
+
+- Celeste de marca `#38C8FD` (tomado del PDF de diseño) con texto oscuro encima; azul `#0F6A99` para enlaces e íconos, porque el celeste no contrasta sobre blanco.
+- Rojo solo para vencido y sobregiro. Errores, presupuestos excedidos y borrados usan ámbar o neutro con ícono.
+- Inicio muestra un solo aviso a la vez: retiro de meta, luego revisión semanal, luego "¿Retomamos?".
+- Del PDF no se copió: "Pendiente" en rojo, menú lateral, cuadrícula de 12 meses, dona de gastos ni encabezado alto fuera de Inicio.
+- Si no se puede leer el perfil (sin conexión) se muestra un error con "Reintentar" en vez del onboarding.
+- Con montos ocultos también se tapan los montos dentro de textos y el color rojo.

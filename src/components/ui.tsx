@@ -611,7 +611,7 @@ export function ListItem({
           {title}
         </T>
         {subtitle ? (
-          <T variant="caption" numberOfLines={1}>
+          <T variant="caption" numberOfLines={2}>
             {subtitle}
           </T>
         ) : null}
