@@ -288,10 +288,6 @@ export default function Agregar() {
                 Con este gasto te faltarían {money(warning.impact.shortfall)}
               </T>
             </Row>
-            <T variant="caption">
-              Tu Saldo libre quedaría en {money(warning.impact.after)} para cubrir lo que ya está
-              comprometido. Tú decides.
-            </T>
             <Row>
               <Button
                 title="Cancelar"
@@ -373,7 +369,7 @@ export default function Agregar() {
               accessibilityState={{ expanded: showMore }}
             >
               <Row style={{ justifyContent: 'center', minHeight: touch }}>
-                <T variant="caption">Más opciones (nota, fecha, presupuesto)</T>
+                <T variant="caption">Más opciones</T>
                 <Icon
                   name={showMore ? 'chevron-up' : 'chevron-down'}
                   size={16}
@@ -451,11 +447,11 @@ export default function Agregar() {
                 />
               ))}
             </Row>
-            <T variant="caption">
-              {isVariableIncome
-                ? 'Lo que te pagan por tu trabajo reemplaza a tu mínimo estimado cuando lo supera. Los extras se suman aparte.'
-                : 'Se suma a este periodo y no cambia tu ingreso fijo.'}
-            </T>
+            {isVariableIncome ? (
+              <T variant="caption">
+                Si supera tu mínimo, usamos lo real. Los extras se suman aparte.
+              </T>
+            ) : null}
             <Field label="Nota (opcional)" value={note} onChangeText={setNote} maxLength={200} />
             <Button title="Guardar ingreso" icon="add-circle" onPress={saveIncome} loading={busy} />
           </>
