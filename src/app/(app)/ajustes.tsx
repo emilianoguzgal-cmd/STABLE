@@ -43,20 +43,7 @@ function LinkList({ items }: { items: LinkItem[] }) {
           <ListItem
             title={l.title}
             subtitle={l.subtitle}
-            left={
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: colors.primarySoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon name={l.icon} size={20} color={colors.link} />
-              </View>
-            }
+            left={<Icon name={l.icon} size={22} color={colors.link} />}
             onPress={() => router.push(l.href)}
             chevron
           />
@@ -111,7 +98,6 @@ export default function Ajustes() {
 
   return (
     <Screen edges={[]}>
-      {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
       {msg ? <Banner tone="warning" icon="alert-circle" title={msg} /> : null}
 
       <SectionTitle>Tu dinero</SectionTitle>
@@ -148,7 +134,6 @@ export default function Ajustes() {
         items={[
           {
             title: 'PIN y biometría',
-            subtitle: 'Bloqueo automático',
             icon: 'lock-closed-outline',
             href: '/config/seguridad',
           },
@@ -159,12 +144,8 @@ export default function Ajustes() {
           },
         ]}
       />
-      <Card style={{ gap: 2 }}>
-        <T variant="label">Moneda</T>
-        <T>MXN · Peso mexicano</T>
-      </Card>
-
-      <SectionTitle>Tus datos</SectionTitle>
+      <SectionTitle>Tu cuenta</SectionTitle>
+      {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
       <Button
         title="Exportar movimientos (CSV)"
         icon="download-outline"
@@ -173,7 +154,6 @@ export default function Ajustes() {
         loading={exporting}
       />
 
-      <SectionTitle>Tu cuenta</SectionTitle>
       {!confirmOut ? (
         <Button
           title="Cerrar sesión"
@@ -226,7 +206,7 @@ export default function Ajustes() {
         </Card>
       )}
       <T variant="caption" align="center">
-        STABL {Constants.expoConfig?.version ?? ''} · Tranquilidad financiera
+        STABL {Constants.expoConfig?.version ?? ''}
       </T>
     </Screen>
   );
