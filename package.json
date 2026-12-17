@@ -27,6 +27,7 @@
     "expo-sharing": "~58.0.24",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.24",
     "posthog-react-native": "^4.87.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -70,7 +71,8 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:integration": "STABL_INTEGRATION=1 jest --config jest.integration.config.js",
-    "check": "npm run typecheck && npm run lint && npm test -- --silent"
+    "check": "npm run typecheck && npm run lint && npm test -- --silent",
+    "publicar": "STABL_PUBLICAR=1 npx eas-cli@latest update --branch preview --environment preview --platform all --non-interactive"
   },
   "private": true,
   "jest": {

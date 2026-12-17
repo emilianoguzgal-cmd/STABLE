@@ -85,10 +85,10 @@ begin
     values (uid, 'fijo', 'Renta', 700000, c_vivienda, 'mensual', 1, (date_trunc('month', prev_start) - interval '1 month')::date, false)
     returning id into t_renta;
   insert into public.expense_templates (user_id, kind, name, amount, category_id, group_id, frequency, due_day, anchor_date, is_autopay)
-    values (uid, 'fijo', 'Luz CFE', 65000, c_serv, g_serv, 'bimestral', 20, (date_trunc('month', prev_start) + interval '19 days')::date, false)
+    values (uid, 'recibo', 'Luz CFE', 65000, c_serv, g_serv, 'bimestral', 20, (date_trunc('month', prev_start) + interval '19 days')::date, false)
     returning id into t_luz;
   insert into public.expense_templates (user_id, kind, name, amount, category_id, group_id, frequency, due_day, anchor_date, is_autopay)
-    values (uid, 'fijo', 'Agua', 28000, c_serv, g_serv, 'mensual', 10, (date_trunc('month', prev_start) - interval '1 month' + interval '9 days')::date, false)
+    values (uid, 'recibo', 'Agua', 28000, c_serv, g_serv, 'mensual', 10, (date_trunc('month', prev_start) - interval '1 month' + interval '9 days')::date, false)
     returning id into t_agua;
   insert into public.expense_templates (user_id, kind, name, amount, category_id, group_id, frequency, due_day, anchor_date, is_autopay)
     values (uid, 'fijo', 'Internet', 49900, c_inet, g_serv, 'mensual', 5, (date_trunc('month', prev_start) - interval '1 month' + interval '4 days')::date, true)
@@ -123,7 +123,7 @@ begin
     (uid, per_cur, 'ingreso', 1400000, 'pagado', cur_start, cur_start, 'fijo', 'income:' || per_cur);
 
   -- Vencimientos de plantillas fijas en ambos periodos (mensual y bimestral)
-  for r in select * from public.expense_templates where user_id = uid and kind = 'fijo' loop
+  for r in select * from public.expense_templates where user_id = uid and kind in ('fijo', 'recibo') loop
     d := prev_start;
     while d <= cur_end loop
       last_day := extract(day from (date_trunc('month', d) + interval '1 month - 1 day'))::int;

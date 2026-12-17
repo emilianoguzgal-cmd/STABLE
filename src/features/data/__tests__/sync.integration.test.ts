@@ -43,8 +43,7 @@ jest.mock('@/lib/supabase/client', () => {
   try {
     const text: string = fs.readFileSync(path.join(__dirname, '../../../../.env'), 'utf8');
     for (const line of text.split('\n')) {
-      if (line.startsWith('EXPO_PUBLIC_SUPABASE_ANON_KEY='))
-        key = line.split('=')[1]?.trim() ?? key;
+      if (line.startsWith('SUPABASE_LOCAL_ANON_KEY=')) key = line.split('=')[1]?.trim() ?? key;
     }
   } catch {
     // sin .env
@@ -62,7 +61,7 @@ d('sincronización idempotente (Supabase local)', () => {
 
   beforeAll(async () => {
     const env = readEnv();
-    expect(env.EXPO_PUBLIC_SUPABASE_ANON_KEY).toBeTruthy();
+    expect(env.SUPABASE_LOCAL_ANON_KEY).toBeTruthy();
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     client = require('@/lib/supabase/client').supabase;
     const email = `int-${Date.now()}@stabl.test`;

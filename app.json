@@ -2,6 +2,7 @@
   "expo": {
     "name": "STABL",
     "slug": "stabl",
+    "owner": "stabl",
     "scheme": "stabl",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -62,6 +63,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5ddd9a23-09ca-4a8e-ac5e-f6268db24650"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5ddd9a23-09ca-4a8e-ac5e-f6268db24650"
+      }
     }
   }
 }
