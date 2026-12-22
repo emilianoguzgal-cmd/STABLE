@@ -42,6 +42,10 @@ export default function AppLayout() {
       />
       <Stack.Screen name="grupo/[id]" options={{ ...header, title: 'Grupo' }} />
       <Stack.Screen
+        name="por-pagar"
+        options={{ ...header, title: 'Tu Saldo libre', presentation: 'modal' }}
+      />
+      <Stack.Screen
         name="ajuste-saldo"
         options={{ ...header, title: 'Ajustar saldo', presentation: 'modal' }}
       />

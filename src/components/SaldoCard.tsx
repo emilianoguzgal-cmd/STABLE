@@ -14,11 +14,14 @@ export function SaldoCard({
   summary,
   periodEnd,
   onPress,
+  breakdown,
   children,
 }: {
   summary: PeriodSummary;
   periodEnd: string;
   onPress?: () => void;
+  /** Línea justo debajo del monto que explica de dónde sale */
+  breakdown?: ReactNode;
   children?: ReactNode;
 }) {
   const { colors, isDark } = useTheme();
@@ -68,6 +71,7 @@ export function SaldoCard({
           fit
           style={{ letterSpacing: -1, color: negative && !hidden ? colors.danger : colors.text }}
         />
+        {breakdown}
         {hidden ? (
           <T color={colors.textMuted}>Toca para ver tus montos</T>
         ) : negative ? (
@@ -77,7 +81,8 @@ export function SaldoCard({
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
             <T color={colors.textMuted}>≈</T>
-            <Money cents={summary.perDay} size={fontSize.md} weight="700" />
+            {/* Solo pesos enteros, hacia abajo: nunca prometer de más */}
+            <Money cents={Math.floor(summary.perDay / 100) * 100} size={fontSize.md} weight="700" />
             <T color={colors.textMuted}>por día hasta el {formatWeekdayDay(periodEnd)}</T>
           </View>
         )}

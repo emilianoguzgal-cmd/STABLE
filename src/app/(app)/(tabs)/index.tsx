@@ -59,7 +59,7 @@ import {
   suggestWithdrawal,
   todayIn,
 } from '@/lib/finance';
-import { fontSize, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 export default function Inicio() {
   const router = useRouter();
@@ -248,7 +248,32 @@ export default function Inicio() {
         </Row>
       }
     >
-      <SaldoCard summary={summary} periodEnd={period.end_date}>
+      <SaldoCard
+        summary={summary}
+        periodEnd={period.end_date}
+        breakdown={
+          <Pressable
+            onPress={() => router.push('/por-pagar')}
+            accessibilityRole="button"
+            accessibilityLabel={`${money(summary.tengo)} en tu cuenta menos ${money(summary.comprometido)} por pagar`}
+            accessibilityHint="Muestra qué falta pagar"
+            hitSlop={8}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              justifyContent: 'center',
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Row gap={5} style={{ flexWrap: 'wrap' }}>
+              <Money cents={summary.tengo} weight="700" showIcon />
+              <T color={colors.textMuted}>en tu cuenta −</T>
+              <Money cents={summary.comprometido} weight="700" />
+              <T color={colors.textMuted}>por pagar</T>
+              <Icon name="chevron-forward" size={16} color={colors.textMuted} />
+            </Row>
+          </Pressable>
+        }
+      >
         <View
           accessible
           accessibilityLabel={`Día ${elapsed} de ${total} del periodo`}
@@ -256,27 +281,6 @@ export default function Inicio() {
         >
           <ProgressBar percent={(elapsed * 100) / total} height={6} />
         </View>
-        <Divider />
-        <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
-          <Pressable
-            onPress={() => router.push('/ajuste-saldo')}
-            accessibilityRole="button"
-            accessibilityLabel="Tengo. Toca para ajustar tu saldo"
-            hitSlop={8}
-            style={({ pressed }) => ({ flex: 1, minHeight: 48, opacity: pressed ? 0.6 : 1 })}
-          >
-            <Row gap={6}>
-              <T variant="label">Tengo</T>
-              <Icon name="pencil" size={15} color={colors.link} />
-            </Row>
-            <Money cents={summary.tengo} size={fontSize.lg} weight="700" showIcon fit />
-            {summary.usesIncomeEstimate ? <T variant="caption">Con tu ingreso mínimo</T> : null}
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <T variant="label">Comprometido</T>
-            <Money cents={summary.comprometido} size={fontSize.lg} weight="700" fit />
-          </View>
-        </Row>
       </SaldoCard>
 
       {payError ? (
