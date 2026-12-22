@@ -23,6 +23,8 @@ export interface Palette {
   /** Ámbar: atención */
   warning: string;
   warningSoft: string;
+  /** Coral suave: montos por pagar (no es alerta; siempre con signo −) */
+  owed: string;
   /** Rojo: SOLO vencido y sobregiro (siempre con signo o ícono) */
   danger: string;
   dangerSoft: string;
@@ -59,6 +61,7 @@ export const lightPalette: Palette = {
   positiveSoft: '#E2F5EC',
   warning: '#8A5A00',
   warningSoft: '#FDF3DC',
+  owed: '#C4503A',
   danger: '#B93131',
   dangerSoft: '#FBE6E6',
   tabBar: '#FFFFFF',
@@ -86,6 +89,7 @@ export const darkPalette: Palette = {
   positiveSoft: '#143327',
   warning: '#F0B43C',
   warningSoft: '#3A2E12',
+  owed: '#F2937C',
   danger: '#F07272',
   dangerSoft: '#3D1C1E',
   tabBar: '#121E28',

@@ -59,7 +59,7 @@ import {
   suggestWithdrawal,
   todayIn,
 } from '@/lib/finance';
-import { spacing, useTheme } from '@/theme';
+import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function Inicio() {
   const router = useRouter();
@@ -217,6 +217,7 @@ export default function Inicio() {
 
   return (
     <Screen
+      contentStyle={{ gap: spacing.lg }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -248,25 +249,36 @@ export default function Inicio() {
       <SaldoCard
         summary={summary}
         periodEnd={period.end_date}
-        breakdown={
+        footer={
           <Pressable
             onPress={() => router.push('/por-pagar')}
             accessibilityRole="button"
-            accessibilityLabel={`${money(summary.tengo)} en tu cuenta menos ${money(summary.comprometido)} por pagar`}
+            accessibilityLabel={`En tu cuenta ${money(summary.tengo)}. Por pagar ${money(summary.comprometido)}`}
             accessibilityHint="Muestra qué falta pagar"
-            hitSlop={8}
-            style={({ pressed }) => ({
-              minHeight: 44,
-              justifyContent: 'center',
-              opacity: pressed ? 0.6 : 1,
-            })}
+            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
           >
-            <Row gap={5} style={{ flexWrap: 'wrap' }}>
-              <Money cents={summary.tengo} weight="700" showIcon />
-              <T color={colors.textMuted}>en tu cuenta −</T>
-              <Money cents={summary.comprometido} weight="700" />
-              <T color={colors.textMuted}>por pagar</T>
-              <Icon name="chevron-forward" size={16} color={colors.textMuted} />
+            <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T variant="label" numberOfLines={1}>
+                  En tu cuenta
+                </T>
+                <Money cents={summary.tengo} size={fontSize.lg} weight="700" showIcon fit />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T variant="label" numberOfLines={1}>
+                  Por pagar
+                </T>
+                <Row gap={4}>
+                  <Money
+                    cents={-summary.comprometido}
+                    size={fontSize.lg}
+                    weight="700"
+                    fit
+                    style={summary.comprometido > 0 ? { color: colors.owed } : undefined}
+                  />
+                  <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+                </Row>
+              </View>
             </Row>
           </Pressable>
         }

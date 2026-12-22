@@ -42,15 +42,18 @@ export default function PorPagar() {
     !!templateId && templates.data.find((x) => x.id === templateId)?.kind === 'recibo';
 
   return (
-    <Screen>
-      <Card style={{ gap: spacing.md }}>
+    <Screen contentStyle={{ gap: spacing.lg }}>
+      <Card style={{ gap: spacing.lg }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T>En tu cuenta</T>
           <Money cents={summary.tengo} showIcon />
         </Row>
         <Row style={{ justifyContent: 'space-between' }}>
           <T>Por pagar</T>
-          <Money cents={-summary.comprometido} />
+          <Money
+            cents={-summary.comprometido}
+            style={summary.comprometido > 0 ? { color: colors.owed } : undefined}
+          />
         </Row>
         <Divider />
         <Row style={{ justifyContent: 'space-between' }}>
@@ -102,7 +105,15 @@ export default function PorPagar() {
             {budgets.map((v, i) => (
               <View key={v.templateId}>
                 {i > 0 ? <Divider /> : null}
-                <ListItem title={v.name} right={<Money cents={v.remaining} />} />
+                <ListItem
+                  title={v.name}
+                  right={
+                    <Row gap={4}>
+                      <T color={colors.textMuted}>Quedan</T>
+                      <Money cents={v.remaining} />
+                    </Row>
+                  }
+                />
               </View>
             ))}
           </Card>

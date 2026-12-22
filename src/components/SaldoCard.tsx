@@ -14,14 +14,14 @@ export function SaldoCard({
   summary,
   periodEnd,
   onPress,
-  breakdown,
+  footer,
   children,
 }: {
   summary: PeriodSummary;
   periodEnd: string;
   onPress?: () => void;
-  /** Línea justo debajo del monto que explica de dónde sale */
-  breakdown?: ReactNode;
+  /** Pie de la tarjeta (En tu cuenta / Por pagar), debajo de la barra */
+  footer?: ReactNode;
   children?: ReactNode;
 }) {
   const { colors, isDark } = useTheme();
@@ -34,7 +34,7 @@ export function SaldoCard({
         backgroundColor: colors.card,
         borderRadius: radius.xl,
         padding: 20,
-        gap: spacing.md,
+        gap: spacing.lg,
         borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
         borderColor: colors.border,
         boxShadow: colors.shadowRaised,
@@ -46,7 +46,7 @@ export function SaldoCard({
         accessibilityHint={
           onPress ? undefined : hidden ? 'Muestra los montos' : 'Oculta los montos'
         }
-        style={({ pressed }) => ({ gap: spacing.xs, opacity: pressed && !onPress ? 0.7 : 1 })}
+        style={({ pressed }) => ({ gap: spacing.sm, opacity: pressed && !onPress ? 0.7 : 1 })}
       >
         <View
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 28 }}
@@ -69,7 +69,6 @@ export function SaldoCard({
           fit
           style={{ letterSpacing: -1, color: negative && !hidden ? colors.danger : colors.text }}
         />
-        {breakdown}
         {hidden ? (
           <T color={colors.textMuted}>Toca para ver tus montos</T>
         ) : negative ? (
@@ -77,15 +76,23 @@ export function SaldoCard({
             Te faltan {money(-summary.saldoLibre)} para tus pagos
           </T>
         ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <T color={colors.textMuted}>≈</T>
             {/* Solo pesos enteros, hacia abajo: nunca prometer de más */}
             <Money cents={Math.floor(summary.perDay / 100) * 100} size={fontSize.md} weight="700" />
-            <T color={colors.textMuted}>por día hasta el {formatWeekdayDay(periodEnd)}</T>
+            <T color={colors.textMuted} numberOfLines={1} style={{ flexShrink: 1 }}>
+              por día hasta el {formatWeekdayDay(periodEnd)}
+            </T>
           </View>
         )}
       </Pressable>
       {children}
+      {footer ? (
+        <>
+          <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }} />
+          {footer}
+        </>
+      ) : null}
     </View>
   );
 }
