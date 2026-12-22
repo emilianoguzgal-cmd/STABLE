@@ -174,3 +174,6 @@ expo-env.d.ts
 # @end expo-cli
 # Generado por Expo
 expo-env.d.ts
+
+# Material de diseño local (no se publica)
+docs/design/*.pdf
