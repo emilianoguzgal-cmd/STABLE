@@ -8,6 +8,7 @@ import {
   getNextPeriod,
   getPeriodForDate,
   minutesNowIn,
+  periodNoun,
   planNotifications,
   projectDues,
   todayIn,
@@ -89,6 +90,7 @@ export async function rescheduleNotifications(profile: Profile): Promise<number>
     nextPeriodStart: getNextPeriod(config, current).start,
     goalMilestones: await getMilestones(),
     weeklyReview: await isWeeklyReviewEnabled(),
+    periodNoun: periodNoun(config),
   });
 
   for (const n of plan) {

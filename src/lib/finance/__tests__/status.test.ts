@@ -41,7 +41,7 @@ describe('etiqueta de pagados (pagos atrasados de otro periodo)', () => {
     // Caso real: "Celular" venció el 18 nov, se pasó al siguiente periodo y se pagó el 11 dic
     expect(paidLabel({ date: '2026-11-18', paidOn: '2026-12-11' }, period)).toEqual({
       late: true,
-      label: 'Venció 18 nov · pagado 11 dic',
+      label: 'Vencía el 18 nov · pagado 11 dic',
     });
   });
   it('un pago del periodo muestra solo su fecha', () => {
@@ -53,7 +53,7 @@ describe('etiqueta de pagados (pagos atrasados de otro periodo)', () => {
   it('vencido de otro periodo sin fecha de pago conocida igual se marca como atrasado', () => {
     expect(paidLabel({ date: '2026-11-18', paidOn: null }, period)).toEqual({
       late: true,
-      label: 'Venció 18 nov',
+      label: 'Vencía el 18 nov',
     });
   });
 });

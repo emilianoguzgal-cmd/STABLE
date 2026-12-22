@@ -52,8 +52,8 @@ describe('notificaciones (máximo 1 al día)', () => {
         date: '2026-11-27',
         hour: 9,
         minute: 0,
-        title: 'Cierre de periodo',
-        body: 'Faltan 3 días para cerrar el periodo y tienes 2 pagos pendientes.',
+        title: 'Fin de periodo',
+        body: 'Faltan 3 días y tienes 2 pagos pendientes.',
       },
     ]);
   });
@@ -62,6 +62,8 @@ describe('notificaciones (máximo 1 al día)', () => {
     const plan = planNotifications(base({ from: '2026-11-28', days: 5 }));
     expect(plan.map((p) => p.date)).toEqual(['2026-12-01']);
     expect(plan[0]?.title).toBe('Nuevo periodo');
+    const q = planNotifications(base({ from: '2026-11-28', days: 5, periodNoun: 'quincena' }));
+    expect(q[0]?.title).toBe('Nueva quincena');
   });
 
   it('revisión semanal el domingo 7:00 pm', () => {
@@ -72,7 +74,7 @@ describe('notificaciones (máximo 1 al día)', () => {
         hour: 19,
         minute: 0,
         title: 'Revisión semanal',
-        body: 'Tu revisión semanal está lista: toma 1 minuto.',
+        body: 'Tu revisión semanal está lista.',
       },
     ]);
   });
@@ -92,7 +94,7 @@ describe('notificaciones (máximo 1 al día)', () => {
       hour: 9,
       minute: 0,
       title: 'Pagos de hoy',
-      body: 'Hoy vence Renta. Llegaste al 50% de Viaje. Tu revisión semanal está lista: toma 1 minuto.',
+      body: 'Hoy vence Renta. Llegaste al 50% de Viaje. Tu revisión semanal está lista.',
     });
   });
 

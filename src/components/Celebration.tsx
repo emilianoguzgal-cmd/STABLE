@@ -3,43 +3,47 @@ import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
 import { Modal, View } from 'react-native';
 
+import { useMoneyText } from '@/features/privacy';
 import type { Celebration as CelebrationKind } from '@/lib/finance';
+import type { Cents } from '@/lib/money';
 import { radius, spacing, useTheme } from '@/theme';
 
 import { Button, T, type IconName } from './ui';
 
-const COPY: Record<CelebrationKind, { icon: IconName; title: string; body: string }> = {
+const COPY: Record<CelebrationKind, { icon: IconName; title: string; body?: string }> = {
   primer_periodo: {
     icon: 'ribbon',
-    title: '¡Tu primer periodo completo!',
-    body: 'Ya llevas un periodo entero con STABL. Así se construye la tranquilidad.',
+    title: '¡Primer periodo completo!',
   },
   saldo_a_favor: {
     icon: 'sunny',
-    title: 'Cerraste con saldo a favor',
-    body: 'Te sobró dinero este periodo. Bien hecho.',
+    title: 'Te sobraron {monto}',
   },
   meta_50: {
     icon: 'flag',
     title: '¡Vas a la mitad!',
-    body: 'Llegaste al 50% de tu meta. Sigue así, a tu ritmo.',
   },
   meta_100: {
     icon: 'trophy',
     title: '¡Meta cumplida!',
-    body: 'Juntaste todo lo que te propusiste. Date un aplauso.',
   },
 };
 
 /** Celebración pequeña: un mensaje y listo. Sin rachas ni presión. */
 export function Celebration({
   kinds,
+  amount,
   onClose,
 }: {
   kinds: readonly CelebrationKind[];
+  /** Lo que sobró, para "Te sobraron $X" */
+  amount?: Cents;
   onClose: () => void;
 }) {
   const { colors } = useTheme();
+  const money = useMoneyText();
+  const titleOf = (k: CelebrationKind) =>
+    COPY[k].title.replace('{monto}', amount ? money(amount) : 'dinero');
   const first = kinds[0];
   useEffect(() => {
     if (first)
@@ -81,7 +85,7 @@ export function Celebration({
             <Ionicons name={c.icon} size={36} color={colors.positive} />
           </View>
           <T variant="title" align="center">
-            {c.title}
+            {titleOf(first)}
           </T>
           <T align="center" color={colors.textMuted}>
             {c.body}
@@ -90,7 +94,7 @@ export function Celebration({
             <T variant="caption" align="center">
               {kinds
                 .slice(1)
-                .map((k) => COPY[k].title)
+                .map((k) => titleOf(k))
                 .join(' · ')}
             </T>
           ) : null}

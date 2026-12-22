@@ -47,14 +47,17 @@ export default function AppLayout() {
       />
       <Stack.Screen
         name="ajuste-saldo"
-        options={{ ...header, title: 'Ajustar saldo', presentation: 'modal' }}
+        options={{ ...header, title: 'Editar saldo', presentation: 'modal' }}
       />
       <Stack.Screen
         name="meta/nueva"
         options={{ ...header, title: 'Nueva meta', presentation: 'modal' }}
       />
       <Stack.Screen name="meta/[id]" options={{ ...header, title: 'Meta' }} />
-      <Stack.Screen name="config/ingreso" options={{ ...header, title: 'Ingreso y periodo' }} />
+      <Stack.Screen
+        name="config/ingreso"
+        options={{ ...header, title: 'Ingreso y fechas de pago' }}
+      />
       <Stack.Screen name="config/seguridad" options={{ ...header, title: 'PIN y biometría' }} />
       <Stack.Screen name="config/notificaciones" options={{ ...header, title: 'Notificaciones' }} />
       <Stack.Screen

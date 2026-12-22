@@ -133,8 +133,8 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
     } catch {
       setError(
         mode === 'retirar'
-          ? 'No pudimos retirar. Revisa que no sea más de lo acumulado.'
-          : 'No pudimos apartar. Intenta de nuevo.',
+          ? 'No puedes retirar más de lo que llevas.'
+          : 'No se pudo apartar. Intenta de nuevo.',
       );
     } finally {
       setBusy(false);
@@ -207,7 +207,6 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
           tone="primary"
           icon="calendar"
           title={`Plan: aparta ${money(plan)} por ${periodNoun(config)}`}
-          body="Así llegas a tiempo. Si un periodo no se puede, no pasa nada: el plan se recalcula."
           action={
             <Button
               title={`Apartar ${money(plan)}`}
@@ -244,16 +243,8 @@ function Detail({ goal, suggestedWithdraw }: { goal: GoalRow; suggestedWithdraw:
           setConfirmOver(false);
         }}
       />
-      {mode === 'apartar' ? (
-        <T variant="caption">Apartar resta de tu Saldo libre. Retirar lo regresa.</T>
-      ) : null}
       {confirmOver ? (
-        <Banner
-          tone="warning"
-          icon="warning"
-          title="Esto deja tu Saldo libre en negativo"
-          body="Puedes apartarlo de todos modos o elegir un monto menor."
-        />
+        <Banner tone="warning" icon="warning" title="Tu Saldo libre queda en negativo" />
       ) : null}
       {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
       <Button

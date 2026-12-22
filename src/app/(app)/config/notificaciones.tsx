@@ -17,11 +17,11 @@ import {
 import { spacing, useTheme } from '@/theme';
 
 const LIST = [
-  'Pagos que vencen hoy (9:00 am)',
-  'Suscripción que se cobra en 3 días',
-  'Faltan 3 días para cerrar el periodo y tienes pagos pendientes',
-  'Empieza tu periodo nuevo',
-  'Avance de metas (25%, 50%, 75% y 100%)',
+  'Pagos de hoy (9:00 am)',
+  'Suscripciones (3 días antes)',
+  'Fin de quincena o mes',
+  'Inicio de quincena o mes',
+  'Avance de metas',
   'Revisión semanal (domingo 7:00 pm)',
 ];
 
@@ -75,7 +75,7 @@ export default function NotificacionesScreen() {
           tone="neutral"
           icon="notifications-off"
           title="Los recordatorios están apagados"
-          body="Si los negaste antes, puedes activarlos desde los ajustes del teléfono."
+          body="Actívalos en los ajustes del teléfono."
           action={
             <Button
               title="Abrir ajustes del teléfono"

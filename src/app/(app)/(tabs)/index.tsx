@@ -174,7 +174,6 @@ export default function Inicio() {
         tone="warning"
         icon="swap-horizontal"
         title={`Puedes tomar ${money(withdrawal.amount)} de "${withdrawal.name}"`}
-        body="Para cubrir lo que falta sin estrés. Siempre puedes volver a apartarlo."
         action={
           <Button
             title="Ver meta"
@@ -200,7 +199,6 @@ export default function Inicio() {
           <Icon name="calendar-outline" color={colors.link} size={24} />
           <View style={{ flex: 1 }}>
             <T style={{ fontWeight: '700' }}>Tu revisión semanal</T>
-            <T variant="caption">1 minuto para ver cómo te fue y qué viene.</T>
           </View>
           <Icon name="chevron-forward" color={colors.textMuted} />
         </Row>
@@ -211,9 +209,8 @@ export default function Inicio() {
       <Banner
         tone="primary"
         icon="cafe"
-        title="¿Retomamos?"
-        body="Captura solo lo grande. Con eso ya sabemos cómo vas."
-        action={<Button title="Registrar un gasto" small onPress={() => router.push('/agregar')} />}
+        title="¿Registramos tus gastos?"
+        action={<Button title="Registrar gasto" small onPress={() => router.push('/agregar')} />}
       />
     );
   }
@@ -287,7 +284,7 @@ export default function Inicio() {
         <Banner
           tone="warning"
           icon="alert-circle"
-          title="No pudimos guardar el cambio. Revisa tu conexión e intenta de nuevo."
+          title="No se pudo guardar. Revisa tu conexión."
         />
       ) : null}
       {lastPaid ? (
@@ -308,11 +305,7 @@ export default function Inicio() {
       <SectionTitle>Próximos pagos</SectionTitle>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {derived.upcoming.length === 0 ? (
-          <EmptyState
-            icon="checkmark-done"
-            title="Todo pagado"
-            body="No tienes pagos pendientes en este periodo."
-          />
+          <EmptyState icon="checkmark-done" title="Todo pagado" />
         ) : (
           derived.upcoming.map((row, i) => (
             <View key={row.kind === 'group' ? `g-${row.groupId}` : row.item.id}>

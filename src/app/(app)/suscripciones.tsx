@@ -80,7 +80,7 @@ export default function SuscripcionesScreen() {
           <EmptyState
             icon="play-circle"
             title="Sin suscripciones"
-            body='Agrega gastos fijos en la categoría "Suscripciones" (streaming, apps, gimnasio…).'
+            body="Agrega gastos fijos en la categoría Suscripciones."
           />
         ) : (
           data.items.map((i, idx) => (

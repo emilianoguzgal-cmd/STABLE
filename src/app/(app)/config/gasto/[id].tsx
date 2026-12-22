@@ -164,22 +164,18 @@ function Form({ existing, defaultKind, data }: FormProps) {
 
   const onDelete = () => {
     if (!existing) return;
-    Alert.alert(
-      `¿Quitar ${existing.name}?`,
-      'Dejará de generar pagos. Lo que ya pagaste se queda en tu historial.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Quitar',
-          style: 'destructive',
-          onPress: async () => {
-            await deactivateTemplate(existing, data.period);
-            await qc.invalidateQueries();
-            router.back();
-          },
+    Alert.alert(`¿Quitar ${existing.name}?`, 'Lo que ya pagaste se queda en tu historial.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Quitar',
+        style: 'destructive',
+        onPress: async () => {
+          await deactivateTemplate(existing, data.period);
+          await qc.invalidateQueries();
+          router.back();
         },
-      ],
-    );
+      },
+    ]);
   };
 
   const noun = data.profile.period_type === 'quincenal' ? 'quincena' : 'mes';
@@ -305,7 +301,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
               name="dueDay"
               render={({ field }) => (
                 <DayPicker
-                  label={frequency === 'quincenal' ? 'Primer día de pago' : 'Día de vencimiento'}
+                  label={frequency === 'quincenal' ? 'Primer día de pago' : 'Día límite de pago'}
                   value={field.value ?? 1}
                   onChange={field.onChange}
                 />
@@ -321,7 +317,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
               render={({ field, fieldState }) => (
                 <>
                   <DayPicker
-                    label="Segundo día de pago (opcional: 15 días después)"
+                    label="Segundo día de pago (opcional)"
                     value={field.value ?? 0}
                     onChange={field.onChange}
                   />
@@ -355,9 +351,7 @@ function Form({ existing, defaultKind, data }: FormProps) {
               )}
             />
           ) : null}
-          <T variant="caption">
-            Si el día no existe en el mes (ej. 31 en abril), vence el último día.
-          </T>
+          <T variant="caption">En meses cortos vence el último día.</T>
           <Controller
             control={control}
             name="isAutopay"
@@ -367,8 +361,8 @@ function Form({ existing, defaultKind, data }: FormProps) {
                   <T style={{ fontWeight: '600' }}>Domiciliado</T>
                   <T variant="caption">
                     {kind === 'recibo'
-                      ? 'Se marca pagado solo en su fecha con el estimado. Si llega distinto, corrige el monto.'
-                      : 'Se marca pagado solo en su fecha.'}
+                      ? 'Se paga solo con el monto estimado.'
+                      : 'Se marca pagado en su fecha.'}
                   </T>
                 </View>
                 <Switch

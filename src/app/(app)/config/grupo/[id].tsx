@@ -71,7 +71,7 @@ function Editor({
 
   const undo = () => {
     if (!group) return;
-    Alert.alert('¿Deshacer el grupo?', 'Los gastos se quedan, solo vuelven a verse por separado.', [
+    Alert.alert('¿Deshacer el grupo?', 'Los gastos no se borran.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Deshacer',

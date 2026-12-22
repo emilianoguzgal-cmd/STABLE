@@ -86,8 +86,8 @@ function Form({ profile }: { profile: Profile }) {
         />
         <T variant="caption">
           {incomeType === 'fijo'
-            ? 'Se suma solo al inicio de cada periodo. Los bonos y extras se registran aparte.'
-            : 'Usamos este mínimo para calcular. Lo que registres como pago real lo reemplaza cuando es mayor.'}
+            ? 'Se suma al inicio de cada periodo.'
+            : 'Si recibes más, usamos lo real.'}
         </T>
       </Card>
       <Card style={{ gap: spacing.md }}>

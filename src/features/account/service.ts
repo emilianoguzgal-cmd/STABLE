@@ -47,7 +47,7 @@ export async function exportCsv(): Promise<void> {
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(file.uri, {
       mimeType: 'text/csv',
-      dialogTitle: 'Exportar movimientos',
+      dialogTitle: 'Descargar movimientos',
       UTI: 'public.comma-separated-values-text',
     });
   }

@@ -91,7 +91,7 @@ export async function updateTx(
 }
 
 /**
- * Ajuste de saldo: se guarda como transacción "ajuste" (+ o −) con nota.
+ * Saldo editado: se guarda como transacción "ajuste" (+ o −) con nota.
  * Nunca se sobrescribe un número.
  */
 export async function addAdjustment(args: {
@@ -110,7 +110,7 @@ export async function addAdjustment(args: {
       status: 'pagado',
       date: todayIn(),
       paid_at: new Date().toISOString(),
-      note: args.note.trim().slice(0, 200) || 'Ajuste de saldo',
+      note: args.note.trim().slice(0, 200) || 'Saldo editado',
     }),
   );
 }

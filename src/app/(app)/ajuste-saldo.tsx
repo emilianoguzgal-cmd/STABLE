@@ -41,7 +41,7 @@ export default function AjusteSaldo() {
 
   const save = async () => {
     if (amount === null || amount === 0) {
-      setError('No hay diferencia que ajustar.');
+      setError('No hay diferencia.');
       return;
     }
     setBusy(true);
@@ -50,39 +50,40 @@ export default function AjusteSaldo() {
         userId,
         periodId: cs.period?.id ?? '',
         amount,
-        note: note || 'Ajuste de saldo',
+        note: note || 'Saldo editado',
       });
       await qc.invalidateQueries();
       router.back();
     } catch {
-      setError('No pudimos guardar el ajuste.');
+      setError('No se pudo guardar.');
       setBusy(false);
     }
   };
 
   return (
     <Screen edges={[]}>
-      <T variant="caption">
-        ¿Tu saldo real no coincide? Pasa. Corrígelo aquí: guardamos un ajuste con nota para que
-        siempre sepas qué cambió.
-      </T>
       <Card style={{ gap: 4 }}>
-        <T variant="label">Hoy STABL calcula que tienes</T>
+        <T variant="label">Saldo actual</T>
         <Money cents={tengo} size={28} weight="800" showIcon />
         {cs.summary.carryover > 0 ? (
-          <T variant="caption">Incluye {money(cs.summary.carryover)} que te sobraron antes</T>
+          <T variant="caption">Incluye {money(cs.summary.carryover)} que te sobró</T>
         ) : null}
       </Card>
       <Segmented
         options={[
-          { value: 'real', label: 'Cuánto tengo' },
+          { value: 'real', label: 'Saldo real' },
           { value: 'diferencia', label: 'Sumar o restar' },
         ]}
         value={mode}
         onChange={setMode}
       />
       {mode === 'real' ? (
-        <MoneyInput label="¿Cuánto tienes realmente?" value={real} onChange={setReal} autoFocus />
+        <MoneyInput
+          label="¿Cuánto tienes en tu cuenta?"
+          value={real}
+          onChange={setReal}
+          autoFocus
+        />
       ) : (
         <>
           <Segmented
@@ -98,19 +99,19 @@ export default function AjusteSaldo() {
       )}
       <Field
         label="Nota"
-        placeholder="Efectivo que no anoté, comisión del banco…"
+        placeholder="Efectivo, comisión…"
         value={note}
         onChangeText={setNote}
         maxLength={200}
       />
       {amount !== null && amount !== 0 ? (
         <Row style={{ gap: spacing.sm }}>
-          <T>Se registrará un ajuste de</T>
+          <T>Diferencia</T>
           <Money cents={amount} signed />
         </Row>
       ) : null}
       {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
-      <Button title="Guardar ajuste" onPress={save} loading={busy} />
+      <Button title="Guardar" onPress={save} loading={busy} />
     </Screen>
   );
 }

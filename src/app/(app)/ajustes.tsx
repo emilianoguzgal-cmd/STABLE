@@ -104,7 +104,7 @@ export default function Ajustes() {
       <LinkList
         items={[
           {
-            title: 'Ingreso y periodo',
+            title: 'Ingreso y fechas de pago',
             subtitle: incomeSubtitle,
             icon: 'wallet-outline',
             href: '/config/ingreso',
@@ -147,7 +147,7 @@ export default function Ajustes() {
       <SectionTitle>Tu cuenta</SectionTitle>
       {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
       <Button
-        title="Exportar movimientos (CSV)"
+        title="Descargar movimientos (Excel)"
         icon="download-outline"
         variant="secondary"
         onPress={doExport}

@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatWeekdayDay, type PeriodSummary } from '@/lib/finance';
-import { usePrivacy } from '@/features/privacy';
+import { useMoneyText, usePrivacy } from '@/features/privacy';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 import { Money } from './Money';
-import { Chip, T } from './ui';
+import { T } from './ui';
 
 /** Tarjeta principal: Saldo libre y "≈ $X por día hasta el DÍA". Tocarla oculta los montos. */
 export function SaldoCard({
@@ -26,6 +26,7 @@ export function SaldoCard({
 }) {
   const { colors, isDark } = useTheme();
   const { hidden, toggle } = usePrivacy();
+  const money = useMoneyText();
   const negative = summary.saldoLibre < 0;
   return (
     <View
@@ -53,9 +54,6 @@ export function SaldoCard({
           <T style={{ fontWeight: '600', flex: 1 }} color={colors.textMuted}>
             Saldo libre
           </T>
-          {negative && !hidden ? (
-            <Chip label="Sobregiro" tone="danger" icon="alert-circle" />
-          ) : null}
           {onPress ? null : (
             <Ionicons
               name={hidden ? 'eye-off-outline' : 'eye-outline'}
@@ -75,8 +73,8 @@ export function SaldoCard({
         {hidden ? (
           <T color={colors.textMuted}>Toca para ver tus montos</T>
         ) : negative ? (
-          <T color={colors.textMuted}>
-            Te faltan para cubrir lo comprometido. Revisa qué puede esperar.
+          <T color={colors.danger} style={{ fontWeight: '600' }}>
+            Te faltan {money(-summary.saldoLibre)} para tus pagos
           </T>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>

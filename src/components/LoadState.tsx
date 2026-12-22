@@ -23,7 +23,7 @@ export function ErrorState({ onRetry, slow }: { onRetry: () => void; slow?: bool
       <EmptyState
         icon="cloud-offline"
         title={slow ? 'Está tardando más de lo normal' : 'No pudimos cargar tus datos'}
-        body="Tu información está a salvo. Revisa tu conexión e intenta de nuevo."
+        body="Revisa tu conexión."
       />
       <Button title="Reintentar" icon="refresh" onPress={onRetry} />
     </View>

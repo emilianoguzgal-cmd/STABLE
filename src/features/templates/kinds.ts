@@ -15,9 +15,8 @@ export const KIND_SINGULAR: Record<TemplateKind, string> = {
 
 export const KIND_HELP: Record<TemplateKind, string> = {
   fijo: 'Mismo monto y misma fecha: renta, Netflix, gimnasio.',
-  recibo:
-    'Fecha fija, monto que cambia: luz, agua, gas. Estimamos el monto con tus recibos anteriores.',
-  variable: 'Un tope que gastas en muchas compras: súper, gasolina.',
+  recibo: 'Monto que cambia: luz, agua, gas.',
+  variable: 'Un tope para súper, gasolina…',
 };
 
 export const NAME_HINT: Record<TemplateKind, string> = {
@@ -29,11 +28,11 @@ export const NAME_HINT: Record<TemplateKind, string> = {
 export const EMPTY_TEXT: Record<TemplateKind, { title: string; body: string }> = {
   fijo: {
     title: 'Sin gastos fijos',
-    body: 'Renta, internet, Netflix… lo que pagas igual cada vez.',
+    body: 'Renta, internet, Netflix…',
   },
   recibo: {
     title: 'Sin recibos',
-    body: 'Luz, agua, gas… llegan en fecha fija pero cambian de monto.',
+    body: 'Luz, agua, gas…',
   },
   variable: { title: 'Sin presupuestos', body: 'Súper, gasolina, comida fuera…' },
 };

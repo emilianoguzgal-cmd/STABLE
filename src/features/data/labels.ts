@@ -17,7 +17,7 @@ export function txLabel(
   templates: readonly TemplateRow[],
   categories: readonly Category[],
 ): string {
-  if (tx.type === 'ajuste') return tx.note ?? 'Ajuste de saldo';
+  if (tx.type === 'ajuste') return tx.note ?? 'Saldo editado';
   if (tx.type === 'ingreso') {
     const base = INCOME_LABELS[tx.income_tag ?? 'otro'] ?? 'Ingreso';
     return tx.note ? `${base} · ${tx.note}` : base;

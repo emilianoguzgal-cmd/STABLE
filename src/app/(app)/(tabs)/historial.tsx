@@ -128,15 +128,15 @@ export default function Historial() {
     return (
       <Screen>
         <T variant="title">Historial</T>
-        <EmptyState
-          icon="calendar"
-          title="Aún no hay historial"
-          body="Aquí verás cómo te fue en cada periodo."
-        />
+        <EmptyState icon="calendar" title="Aún no hay historial" />
       </Screen>
     );
   }
 
+  const pastPeriod =
+    periodNoun(periodConfigOf(profile.data)) === 'quincena'
+      ? 'la quincena pasada'
+      : 'el mes pasado';
   const maxCat = Math.max(1, ...(data?.report.byCategory.map((c) => c.amount) ?? [1]));
   const firstDow = (dayOfWeek(period.start_date) + 6) % 7; // lunes = 0
   // El calendario abre con un día elegido (hoy, o el último del periodo) para no necesitar instrucciones
@@ -190,19 +190,12 @@ export default function Historial() {
         <>
           <Card style={{ gap: spacing.md }}>
             <View>
-              <T variant="label">
-                {index === 0
-                  ? 'Ingresos menos gastos, hasta hoy'
-                  : data.report.leftover < 0
-                    ? 'Te faltó'
-                    : 'Te sobró'}
-              </T>
+              <T variant="label">{data.report.leftover < 0 ? 'Te faltó' : 'Te sobró'}</T>
               <Money
-                cents={data.report.leftover}
+                cents={Math.abs(data.report.leftover)}
                 size={fontSize.hero}
                 weight="800"
-                tone={data.report.leftover < 0 ? 'auto' : 'default'}
-                showIcon
+                style={data.report.leftover < 0 ? { color: colors.danger } : undefined}
                 fit
               />
             </View>
@@ -219,7 +212,7 @@ export default function Historial() {
             </Row>
             {data.report.expensesChangePct !== null ? (
               <Chip
-                label={`Gastos ${data.report.expensesChangePct > 0 ? '+' : ''}${data.report.expensesChangePct}% vs periodo anterior`}
+                label={`Gastaste ${Math.abs(data.report.expensesChangePct)}% ${data.report.expensesChangePct > 0 ? 'más' : 'menos'} que ${pastPeriod}`}
                 tone={data.report.expensesChangePct > 0 ? 'warning' : 'positive'}
                 icon={data.report.expensesChangePct > 0 ? 'arrow-up' : 'arrow-down'}
               />
@@ -405,11 +398,7 @@ export default function Historial() {
       {data && view === 'movimientos' ? (
         byDay.length === 0 ? (
           <Card>
-            <EmptyState
-              icon="list"
-              title="Sin movimientos"
-              body="Lo que registres con + aparecerá aquí."
-            />
+            <EmptyState icon="list" title="Sin movimientos" />
           </Card>
         ) : (
           byDay.map((g) => (
@@ -422,7 +411,7 @@ export default function Historial() {
                   // Solo las excepciones; lo normal (pagado) no lleva subtítulo
                   const note =
                     t.type === 'ajuste'
-                      ? 'Ajuste de saldo'
+                      ? 'Saldo editado'
                       : st === 'pendiente'
                         ? 'Pendiente'
                         : st === 'vencido'

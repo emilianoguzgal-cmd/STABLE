@@ -30,7 +30,7 @@ export const templateSchema = z
     path: ['frequency'],
   })
   .refine((v) => v.kind === 'variable' || v.dueDay !== null, {
-    message: 'Elige el día de vencimiento',
+    message: 'Elige el día límite de pago',
     path: ['dueDay'],
   })
   .refine((v) => v.frequency !== 'cada_n_meses' || (v.everyNMonths ?? 0) >= 1, {

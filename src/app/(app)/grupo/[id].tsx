@@ -117,7 +117,7 @@ export default function GrupoDetalle() {
           />
           {hasBills ? (
             <T variant="caption" align="center">
-              Los recibos (luz, agua, gas) se confirman uno por uno con su monto real.
+              Los recibos se pagan uno por uno.
             </T>
           ) : null}
         </>

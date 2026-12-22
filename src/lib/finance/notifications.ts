@@ -29,6 +29,8 @@ export interface NotificationPlanInput {
   nextPeriodStart: ISODate;
   goalMilestones: readonly { date: ISODate; goalName: string; percent: number }[];
   weeklyReview: boolean;
+  /** "quincena" o "mes" para los títulos */
+  periodNoun?: string;
 }
 
 export interface PlannedNotification {
@@ -72,16 +74,19 @@ function candidatesFor(day: ISODate, input: NotificationPlanInput): Candidate[] 
     c.push({
       priority: 3,
       hour: 9,
-      title: 'Cierre de periodo',
-      text: `Faltan 3 días para cerrar el periodo y tienes ${n} ${n === 1 ? 'pago pendiente' : 'pagos pendientes'}.`,
+      title: `Fin de ${input.periodNoun ?? 'periodo'}`,
+      text: `Faltan 3 días y tienes ${n} ${n === 1 ? 'pago pendiente' : 'pagos pendientes'}.`,
     });
   }
   if (day === input.nextPeriodStart) {
     c.push({
       priority: 4,
       hour: 9,
-      title: 'Nuevo periodo',
-      text: 'Empieza tu nuevo periodo. Entra para ver cuánto puedes gastar.',
+      title:
+        input.periodNoun === 'quincena'
+          ? 'Nueva quincena'
+          : `Nuevo ${input.periodNoun ?? 'periodo'}`,
+      text: 'Mira cuánto puedes gastar.',
     });
   }
   const goals = input.goalMilestones.filter((g) => g.date === day);
@@ -98,7 +103,7 @@ function candidatesFor(day: ISODate, input: NotificationPlanInput): Candidate[] 
       priority: 6,
       hour: 19,
       title: 'Revisión semanal',
-      text: 'Tu revisión semanal está lista: toma 1 minuto.',
+      text: 'Tu revisión semanal está lista.',
     });
   }
   return c;

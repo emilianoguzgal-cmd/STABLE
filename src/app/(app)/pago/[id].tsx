@@ -116,9 +116,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
   const remove = () =>
     Alert.alert(
       fromTemplate ? '¿Descartar este pago?' : '¿Borrar este movimiento?',
-      fromTemplate
-        ? 'Dejará de contar como comprometido. Se queda en tu historial como descartado.'
-        : 'Se quitará de tu historial.',
+      fromTemplate ? undefined : 'Se quitará de tu historial.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -178,7 +176,6 @@ function Detail({ tx }: { tx: TransactionRow }) {
           tone="warning"
           icon="warning"
           title={`Con este pago te faltarían ${money(impact.shortfall)}`}
-          body="Puedes registrarlo de todos modos; tu Saldo libre quedará en negativo."
         />
       ) : null}
 
@@ -197,7 +194,7 @@ function Detail({ tx }: { tx: TransactionRow }) {
           <Button title="Guardar cambios" onPress={save} loading={busy} />
           {fromTemplate && tx.type === 'gasto' ? (
             <Button
-              title="Volver a pendiente"
+              title="Marcar como no pagado"
               variant="secondary"
               icon="arrow-undo"
               onPress={() => run(() => revertToPending(tx))}

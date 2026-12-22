@@ -46,6 +46,7 @@ export default function CierreScreen() {
   const [handled, setHandled] = useState<Record<string, 'pasado' | 'descartado'>>({});
   const [asking, setAsking] = useState<string | null>(null);
   const [surcharge, setSurcharge] = useState<Cents | null>(null);
+  const [hadSurcharge, setHadSurcharge] = useState(false);
   const [choice, setChoice] = useState<CarryoverChoice | null>(null);
   const [goalId, setGoalId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,7 +113,7 @@ export default function CierreScreen() {
   const finish = async () => {
     const c: CarryoverChoice = s.carryover > 0 ? (choice ?? 'nada') : 'nada';
     if (c === 'meta' && !goalId) {
-      setError('Elige a qué meta mandar el sobrante.');
+      setError('Elige una meta.');
       return;
     }
     setBusy(true);
@@ -145,6 +146,7 @@ export default function CierreScreen() {
       {celebrate ? (
         <Celebration
           kinds={celebrate}
+          amount={s.carryover}
           onClose={() => {
             setCelebrate(null);
             router.replace('/');
@@ -164,9 +166,6 @@ export default function CierreScreen() {
       {s.pending.length > 0 ? (
         <>
           <T variant="subtitle">Quedaron pagos pendientes</T>
-          <T variant="caption">
-            Pásalos al periodo nuevo si todavía los debes, o descártalos si ya no aplican.
-          </T>
           {s.pending.map((t) => {
             const h = handled[t.id];
             return (
@@ -186,30 +185,43 @@ export default function CierreScreen() {
                   />
                 ) : asking === t.id ? (
                   <View style={{ gap: spacing.sm }}>
-                    <T>¿Te cobraron recargo por pagarlo tarde?</T>
-                    <MoneyInput
-                      label="Recargo (opcional)"
-                      value={surcharge}
-                      onChange={setSurcharge}
-                    />
-                    <Row>
-                      <Button
-                        title="Sin recargo"
-                        variant="secondary"
-                        small
-                        style={{ flex: 1 }}
-                        onPress={() => doPass(t, false)}
-                        loading={busy}
-                      />
-                      <Button
-                        title="Guardar recargo"
-                        small
-                        style={{ flex: 1 }}
-                        disabled={!surcharge}
-                        onPress={() => doPass(t, true)}
-                        loading={busy}
-                      />
-                    </Row>
+                    {!hadSurcharge ? (
+                      <>
+                        <T>¿Te cobraron recargo?</T>
+                        <Row>
+                          <Button
+                            title="No"
+                            variant="secondary"
+                            small
+                            style={{ flex: 1 }}
+                            onPress={() => doPass(t, false)}
+                            loading={busy}
+                          />
+                          <Button
+                            title="Sí"
+                            small
+                            style={{ flex: 1 }}
+                            onPress={() => setHadSurcharge(true)}
+                          />
+                        </Row>
+                      </>
+                    ) : (
+                      <>
+                        <MoneyInput
+                          label="Recargo"
+                          value={surcharge}
+                          onChange={setSurcharge}
+                          autoFocus
+                        />
+                        <Button
+                          title="Guardar"
+                          small
+                          disabled={!surcharge}
+                          onPress={() => doPass(t, true)}
+                          loading={busy}
+                        />
+                      </>
+                    )}
                   </View>
                 ) : (
                   <Row>
@@ -243,7 +255,7 @@ export default function CierreScreen() {
         <>
           {s.carryover > 0 ? (
             <Card style={{ gap: spacing.md }}>
-              <T variant="subtitle">Te sobró dinero</T>
+              <T variant="subtitle">Lo que te sobró</T>
               <Money cents={s.carryover} size={32} weight="800" tone="auto" signed />
               <T variant="caption">¿Qué hacemos con él?</T>
               <Row style={{ flexWrap: 'wrap' }}>
@@ -286,12 +298,7 @@ export default function CierreScreen() {
               ) : null}
             </Card>
           ) : (
-            <Banner
-              tone="neutral"
-              icon="leaf"
-              title="Este periodo quedó justo"
-              body="No hubo sobrante, y está bien. Empezamos el nuevo con todo al día."
-            />
+            <Banner tone="neutral" icon="leaf" title="Este periodo quedó justo" />
           )}
           <Button
             title="Empezar el periodo nuevo"

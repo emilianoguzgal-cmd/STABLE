@@ -39,7 +39,7 @@ export function paidLabel(
   if (isWithin(tx.date, period.start, period.end)) {
     return { late: false, label: formatShortDate(tx.date) };
   }
-  const due = `Venció ${formatShortDate(tx.date)}`;
+  const due = `Vencía el ${formatShortDate(tx.date)}`;
   return {
     late: true,
     label: tx.paidOn ? `${due} · pagado ${formatShortDate(tx.paidOn)}` : due,

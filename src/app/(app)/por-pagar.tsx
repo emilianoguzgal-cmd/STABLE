@@ -57,13 +57,9 @@ export default function PorPagar() {
           <T style={{ fontWeight: '700' }}>Saldo libre</T>
           <Money cents={summary.saldoLibre} size={fontSize.lg} weight="800" />
         </Row>
-        {summary.usesIncomeEstimate ? (
-          <T variant="caption">
-            Cuenta tu ingreso mínimo porque aún no registras lo que te pagaron.
-          </T>
-        ) : null}
+        {summary.usesIncomeEstimate ? <T variant="caption">Incluye tu ingreso mínimo</T> : null}
         <Button
-          title="Corregir lo que hay en mi cuenta"
+          title="Editar saldo"
           icon="pencil"
           variant="secondary"
           onPress={() => router.push('/ajuste-saldo')}
@@ -101,7 +97,7 @@ export default function PorPagar() {
 
       {budgets.length > 0 ? (
         <>
-          <SectionTitle>Lo que queda de tus presupuestos</SectionTitle>
+          <SectionTitle>Presupuestos</SectionTitle>
           <Card style={{ paddingVertical: 0 }}>
             {budgets.map((v, i) => (
               <View key={v.templateId}>
@@ -115,7 +111,7 @@ export default function PorPagar() {
 
       {pending.length === 0 && budgets.length === 0 ? (
         <T variant="caption" align="center">
-          No tienes nada por pagar en este periodo.
+          Nada por pagar
         </T>
       ) : null}
     </Screen>

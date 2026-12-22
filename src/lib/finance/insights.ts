@@ -149,8 +149,8 @@ export function buildInsights(input: InsightsInput): Insight[] {
         title: `${name} subió ${best.pct}%`,
         recommendation:
           saving > 0
-            ? `Si pones un presupuesto de ${formatMoney(budget)}, ahorrarías ~${formatMoney(saving)} por ${input.periodNoun}.`
-            : `Ponerle un presupuesto de ${formatMoney(budget)} te ayuda a verlo venir.`,
+            ? `Con un presupuesto de ${formatMoney(budget)} ahorras ~${formatMoney(saving)}`
+            : `Prueba un presupuesto de ${formatMoney(budget)}`,
       });
     }
   }
@@ -167,8 +167,8 @@ export function buildInsights(input: InsightsInput): Insight[] {
   if (recargos > 0) {
     out.push({
       kind: 'recargos',
-      title: `Pagaste ${formatMoney(recargos)} en recargos e intereses`,
-      recommendation: 'Domicilia lo que se repite o activa el aviso de las 9:00 para evitarlos.',
+      title: `${formatMoney(recargos)} en recargos`,
+      recommendation: 'Domicilia tus pagos fijos',
     });
   }
 
@@ -182,8 +182,8 @@ export function buildInsights(input: InsightsInput): Insight[] {
   if (overdue > 0) {
     out.push({
       kind: 'vencidos',
-      title: `${overdue} ${plural(overdue, 'pago se venció', 'pagos se vencieron')}`,
-      recommendation: 'Márcalos como pagados si ya salieron, o domicilia los que se repiten.',
+      title: `${overdue} ${plural(overdue, 'pago vencido', 'pagos vencidos')}`,
+      recommendation: 'Márcalos si ya los pagaste',
     });
   }
 
@@ -193,7 +193,7 @@ export function buildInsights(input: InsightsInput): Insight[] {
     const g = [...input.goals]
       .filter((x) => x.contributed > 0 && x.balance < x.target)
       .sort((a, b) => b.contributed - a.contributed)[0];
-    let recommendation = 'Vas muy bien. Sigue apartando poquito cada periodo.';
+    let recommendation = 'Vas muy bien';
     if (g) {
       const n = Math.ceil((g.target - g.balance) / g.contributed);
       recommendation = `A este ritmo completas "${g.name}" en ${n} ${plural(n, input.periodNoun, nounPlural)}.`;

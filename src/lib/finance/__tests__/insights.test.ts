@@ -80,7 +80,7 @@ describe('Lo que vimos (insights por reglas)', () => {
     expect(ins[0]).toEqual({
       kind: 'subida',
       title: 'Comida fuera subió 32%',
-      recommendation: 'Si pones un presupuesto de $1,500, ahorrarías ~$480 por quincena.',
+      recommendation: 'Con un presupuesto de $1,500 ahorras ~$480',
     });
   });
 
@@ -130,8 +130,8 @@ describe('Lo que vimos (insights por reglas)', () => {
     });
     expect(ins).toHaveLength(3);
     expect(ins.map((i) => i.kind)).toEqual(['subida', 'recargos', 'vencidos']);
-    expect(ins[1]?.title).toBe('Pagaste $150 en recargos e intereses');
-    expect(ins[2]?.title).toBe('1 pago se venció');
+    expect(ins[1]?.title).toBe('$150 en recargos');
+    expect(ins[2]?.title).toBe('1 pago vencido');
   });
 
   it('avance de metas', () => {

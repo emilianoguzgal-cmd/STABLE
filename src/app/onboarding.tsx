@@ -285,17 +285,11 @@ export default function Onboarding() {
                 label={
                   incomeType === 'fijo'
                     ? `¿Cuánto recibes cada ${periodNoun}?`
-                    : `¿Cuánto es lo mínimo que sueles recibir por ${periodNoun}?`
+                    : `¿Cuánto recibes como mínimo por ${periodNoun}?`
                 }
                 value={income}
                 onChange={setIncome}
               />
-              {incomeType === 'variable' ? (
-                <T variant="caption">
-                  Usamos este mínimo para calcular. Cuando registres lo que realmente te pagan y sea
-                  más, usamos lo real.
-                </T>
-              ) : null}
             </Card>
           </>
         ) : null}
@@ -303,10 +297,7 @@ export default function Onboarding() {
         {step === 2 ? (
           <>
             <T variant="title">Tus gastos de siempre</T>
-            <T variant="caption">
-              Marca los que pagas y ajusta el monto. Puedes cambiarlos o agregar más en la pestaña
-              Gastos.
-            </T>
+            <T variant="caption">Marca los que pagas.</T>
             <Card style={{ paddingVertical: 0 }}>
               {expenses.map((e, i) => (
                 <View key={e.key}>
@@ -412,12 +403,9 @@ export default function Onboarding() {
         {step === 4 ? (
           <>
             <T variant="title">Protege tu información</T>
-            <T variant="caption">
-              Opcional. Crea un PIN de 4 a 6 números para abrir STABL. Se guarda solo en este
-              teléfono.
-            </T>
+            <T variant="caption">Opcional. Se guarda solo en este teléfono.</T>
             <Field
-              label="PIN"
+              label="PIN (4 a 6 números)"
               value={pin}
               onChangeText={(t) => setPinText(t.replace(/\D/g, '').slice(0, 6))}
               keyboardType="number-pad"
@@ -457,18 +445,14 @@ export default function Onboarding() {
                 />
                 <Card style={{ gap: spacing.sm }}>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <T>Tengo</T>
+                    <T>En tu cuenta</T>
                     <Money cents={result.summary.tengo} />
                   </Row>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <T>Comprometido</T>
+                    <T>Por pagar</T>
                     <Money cents={result.summary.comprometido} />
                   </Row>
                 </Card>
-                <T variant="caption">
-                  Saldo libre = lo que tienes menos lo que ya está comprometido (pagos pendientes y
-                  presupuestos). Es lo que puedes gastar con tranquilidad.
-                </T>
               </>
             ) : (
               <T>Tu periodo está listo.</T>

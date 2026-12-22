@@ -447,11 +447,6 @@ export default function Agregar() {
                 />
               ))}
             </Row>
-            {isVariableIncome ? (
-              <T variant="caption">
-                Si supera tu mínimo, usamos lo real. Los extras se suman aparte.
-              </T>
-            ) : null}
             <Field label="Nota (opcional)" value={note} onChangeText={setNote} maxLength={200} />
             <Button title="Guardar ingreso" icon="add-circle" onPress={saveIncome} loading={busy} />
           </>

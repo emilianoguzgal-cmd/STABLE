@@ -54,7 +54,7 @@ export default function Metas() {
           <EmptyState
             icon="flag"
             title="Aún no tienes metas"
-            body="Un fondo de emergencia, un viaje, el enganche… Aparta poquito cada periodo."
+            body="Fondo de emergencia, viaje, enganche…"
           />
           <Button title="Crear mi primera meta" onPress={() => router.push('/meta/nueva')} />
         </Card>
