@@ -221,13 +221,16 @@ export default function Inicio() {
     );
   } else if (nudge) {
     notice = (
-      <Card style={{ paddingVertical: spacing.sm, paddingRight: spacing.xs }}>
+      <Card
+        onPress={() => router.push('/agregar')}
+        accessibilityLabel="Registra tus gastos de hoy"
+        style={{ paddingVertical: spacing.sm, paddingRight: spacing.xs }}
+      >
         <Row gap={spacing.sm}>
           <Icon name="create-outline" color={colors.link} size={22} />
-          <T numberOfLines={1} style={{ flex: 1, fontWeight: '600' }}>
-            ¿Registramos tus gastos?
-          </T>
-          <Button title="Registrar" small onPress={() => router.push('/agregar')} />
+          {/* Sin numberOfLines: en pantallas chicas baja de renglón en vez de cortarse */}
+          <T style={{ flex: 1, fontWeight: '600' }}>Registra tus gastos de hoy</T>
+          <Icon name="chevron-forward" color={colors.textMuted} size={20} />
           <IconButton
             icon="close"
             size={20}
