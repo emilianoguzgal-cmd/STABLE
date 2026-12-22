@@ -1,7 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
@@ -61,6 +62,8 @@ import {
 } from '@/lib/finance';
 import { fontSize, spacing, useTheme } from '@/theme';
 
+const NUDGE_KEY = 'stabl.nudgeClosedOn';
+
 export default function Inicio() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -78,6 +81,13 @@ export default function Inicio() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastPaid, setLastPaid] = useState<TransactionRow | null>(null);
   const [payError, setPayError] = useState(false);
+  // Día en que se cerró "¿Registramos tus gastos?": no vuelve hasta pasados otros días sin registrar
+  const [nudgeClosedOn, setNudgeClosedOn] = useState<string | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(NUDGE_KEY)
+      .then(setNudgeClosedOn)
+      .catch(() => undefined);
+  }, []);
 
   const derived = useMemo(() => {
     if (!cs.summary || !cs.period || !templates.data || !groups.data) return null;
@@ -111,7 +121,12 @@ export default function Inicio() {
   // Mensaje amable si no ha registrado nada a mano en 5 días
   const manual = (recent.data ?? []).filter((t) => !t.dedupe_key);
   const lastActivity = manual[0] ? todayIn(profile.timezone, new Date(manual[0].created_at)) : null;
-  const nudge = needsNudge(lastActivity, today);
+  const nudge =
+    needsNudge(lastActivity, today) && (!nudgeClosedOn || needsNudge(nudgeClosedOn, today));
+  const closeNudge = () => {
+    setNudgeClosedOn(today);
+    AsyncStorage.setItem(NUDGE_KEY, today).catch(() => undefined);
+  };
 
   // Sugerir retiro de metas si el Saldo libre es negativo
   const goalBalances = (goals.data ?? [])
@@ -206,12 +221,22 @@ export default function Inicio() {
     );
   } else if (nudge) {
     notice = (
-      <Banner
-        tone="primary"
-        icon="cafe"
-        title="¿Registramos tus gastos?"
-        action={<Button title="Registrar gasto" small onPress={() => router.push('/agregar')} />}
-      />
+      <Card style={{ paddingVertical: spacing.sm, paddingRight: spacing.xs }}>
+        <Row gap={spacing.sm}>
+          <Icon name="create-outline" color={colors.link} size={22} />
+          <T numberOfLines={1} style={{ flex: 1, fontWeight: '600' }}>
+            ¿Registramos tus gastos?
+          </T>
+          <Button title="Registrar" small onPress={() => router.push('/agregar')} />
+          <IconButton
+            icon="close"
+            size={20}
+            label="Cerrar"
+            color={colors.textMuted}
+            onPress={closeNudge}
+          />
+        </Row>
+      </Card>
     );
   }
 
@@ -287,7 +312,11 @@ export default function Inicio() {
           accessible
           accessibilityLabel={`Día ${elapsed} de ${total} del periodo`}
           accessibilityRole="progressbar"
+          style={{ gap: 6 }}
         >
+          <T variant="caption">
+            Día {elapsed} de {total}
+          </T>
           <ProgressBar percent={(elapsed * 100) / total} height={6} />
         </View>
       </SaldoCard>
@@ -348,6 +377,7 @@ export default function Inicio() {
                   date={row.date}
                   today={today}
                   left={<CategoryIcon icon="albums" color={colors.primary} />}
+                  chevron
                   onPress={() =>
                     router.push({ pathname: '/grupo/[id]', params: { id: row.groupId } })
                   }

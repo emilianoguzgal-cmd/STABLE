@@ -22,6 +22,7 @@ export function PaymentRow({
   onSwipePaid,
   extra,
   approx,
+  chevron,
 }: {
   title: string;
   subtitle?: string;
@@ -35,6 +36,8 @@ export function PaymentRow({
   extra?: ReactNode;
   /** Monto estimado (recibo variable) */
   approx?: boolean;
+  /** Muestra ">" en el lugar del ✓: la fila abre otra pantalla (grupos) */
+  chevron?: boolean;
 }) {
   const { colors } = useTheme();
   const chip = dueChip(date, today);
@@ -50,7 +53,7 @@ export function PaymentRow({
         gap: spacing.md,
         paddingVertical: spacing.md,
         paddingLeft: spacing.lg,
-        paddingRight: onSwipePaid ? spacing.xs : spacing.lg,
+        paddingRight: onSwipePaid || chevron ? spacing.xs : spacing.lg,
         backgroundColor: pressed ? colors.cardAlt : colors.card,
       })}
     >
@@ -77,7 +80,28 @@ export function PaymentRow({
       </View>
     </Pressable>
   );
-  if (!onSwipePaid) return <View style={{ flexDirection: 'row' }}>{body}</View>;
+  if (!onSwipePaid)
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card }}>
+        {body}
+        {chevron ? (
+          <Pressable
+            onPress={onPress}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: spacing.sm,
+            }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={colors.link} />
+          </Pressable>
+        ) : null}
+      </View>
+    );
   const content = (
     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card }}>
       {body}
