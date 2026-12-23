@@ -14,3 +14,5 @@ export * from './weekly';
 export * from './helpers';
 export * from './bills';
 export * from './cards';
+export * from './affordability';
+export * from './projection';

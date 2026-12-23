@@ -177,3 +177,12 @@ Cada decisión que el documento original no definía, con la razón.
 109. **El disponible** = límite − todo lo que se debe (estados sin pagar, el abierto y las mensualidades MSI futuras).
 110. **Quitar una tarjeta = desactivarla**, y solo si no debe nada. Sus movimientos se quedan en el historial.
 111. **Con tarjeta se captura desde "Más opciones" en Agregar** ("¿Cómo pagaste?" y meses sin intereses). Después de guardar vuelve a "Efectivo o débito" para no cargar a la tarjeta sin querer.
+
+### ¿Me alcanza? y proyección
+
+112. **"¿Me alcanza?" se abre con el ícono de calculadora en el encabezado de Inicio**. Nada se guarda hasta tocar "Registrar este gasto" y elegir la categoría.
+113. **Con tarjeta o a meses no toca el Saldo libre de este periodo**, salvo que el estado donde cae la compra se pague dentro del periodo (en MSI, solo la primera mensualidad).
+114. **"Toca tus metas"** tiene dos niveles: si el Saldo libre quedaría negativo y hay ahorro, cuánto tendrías que tomar de tus metas; si no, si te deja menos de lo que toca apartar este periodo según los planes de las metas con fecha.
+115. **Ritmo de la proyección** = gastos sueltos en efectivo/débito + lo que se pasó de los presupuestos, dividido entre los días transcurridos. No cuentan fijos, recibos, compras con tarjeta ni pagos de tarjeta (son planeados o se pagan después).
+116. **"Suficientes datos"** = al menos 3 días del periodo y 3 gastos variables. Si el Saldo libre ya es ≤ 0 no se proyecta (ya hay otros avisos). El día se calcula sin floats: `ceil(saldo × días / gastado)`.
+117. **La proyección es el aviso de Inicio de mayor prioridad**, después de la sugerencia de retiro de metas (un solo aviso a la vez). Sin Pro no se muestra en Inicio: se explica en "¿Me alcanza?" y en Planes.

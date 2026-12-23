@@ -78,7 +78,8 @@ function CardFormFields({
     try {
       await saveCard(userId, id, { name, bank, cutDay, dueDay, creditLimit: limit });
       await qc.invalidateQueries({ queryKey: cardKeys.cards });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
     } catch {
       setError('No pudimos guardar la tarjeta.');
       setBusy(false);

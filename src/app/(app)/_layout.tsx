@@ -76,6 +76,10 @@ export default function AppLayout() {
         options={{ ...header, title: 'Pagar tarjeta', presentation: 'modal' }}
       />
       <Stack.Screen name="tarjetas/msi" options={{ ...header, title: 'Meses sin intereses' }} />
+      <Stack.Screen
+        name="me-alcanza"
+        options={{ ...header, title: '¿Me alcanza?', presentation: 'modal' }}
+      />
       <Stack.Screen name="pro" options={{ ...header, title: 'Planes', presentation: 'modal' }} />
     </Stack>
   );

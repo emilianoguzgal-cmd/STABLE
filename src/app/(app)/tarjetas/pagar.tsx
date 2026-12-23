@@ -72,7 +72,8 @@ function PayForm() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       track('card_statement_paid', { mode, partial: outcome?.interestWarning ?? false });
       await qc.invalidateQueries({ queryKey: ['transactions'] });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
     } catch {
       setError('No pudimos guardar el pago. Intenta de nuevo.');
       setBusy(false);

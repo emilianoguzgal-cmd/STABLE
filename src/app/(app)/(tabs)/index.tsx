@@ -46,6 +46,7 @@ import { markPaid, revertToPending } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
+import { useHasFeature } from '@/lib/plan';
 import {
   buildUpcoming,
   dayOfWeek,
@@ -56,6 +57,7 @@ import {
   needsNudge,
   paidLabel,
   periodLength,
+  projectRunOut,
   suggestWithdrawal,
   todayIn,
   type CardDue,
@@ -79,6 +81,7 @@ export default function Inicio() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastPaid, setLastPaid] = useState<TransactionRow | null>(null);
   const [payError, setPayError] = useState(false);
+  const canProject = useHasFeature('proyeccion');
 
   const derived = useMemo(() => {
     if (!cs.summary || !cs.period || !templates.data || !groups.data) return null;
@@ -174,9 +177,21 @@ export default function Inicio() {
     ...cs.cardDues.map((due) => ({ kind: 'card' as const, date: due.dueDate, due })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
+  // Proyección (Pro): ¿a este ritmo se acaba el dinero antes de cobrar?
+  const runOut = canProject && cs.input ? projectRunOut(cs.input) : null;
+
   // Un solo aviso a la vez, el más útil primero, para no empujar los pagos hacia abajo
   let notice: ReactNode = null;
-  if (withdrawal) {
+  if (runOut && !withdrawal) {
+    notice = (
+      <Banner
+        tone="warning"
+        icon="trending-down"
+        title={`A este ritmo te quedas sin dinero el día ${runOut.day}`}
+        body={`Gastas unos ${money(runOut.perDay)} al día fuera de tus pagos.`}
+      />
+    );
+  } else if (withdrawal) {
     notice = (
       <Banner
         tone="warning"
@@ -244,6 +259,13 @@ export default function Inicio() {
               {noun} {formatRange(period.start_date, period.end_date)}
             </T>
           </View>
+          <IconButton
+            icon="calculator-outline"
+            size={26}
+            label="¿Me alcanza?"
+            color={colors.headerText}
+            onPress={() => router.push('/me-alcanza')}
+          />
           <IconButton
             icon="person-circle-outline"
             size={30}
