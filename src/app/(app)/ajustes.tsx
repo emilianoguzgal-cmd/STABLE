@@ -19,6 +19,7 @@ import {
   T,
   type IconName,
 } from '@/components/ui';
+import { AccentPicker } from '@/components/AccentPicker';
 import { deleteAccount, exportCsv } from '@/features/account/service';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
@@ -158,6 +159,8 @@ export default function Ajustes() {
           value={mode}
           onChange={setMode}
         />
+        <T variant="label">Color</T>
+        <AccentPicker />
       </Card>
       <LinkList
         items={[
@@ -175,8 +178,18 @@ export default function Ajustes() {
       />
       <SectionTitle>Tu cuenta</SectionTitle>
       {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}
+      <LinkList
+        items={[
+          {
+            title: 'Exportar PDF y Excel',
+            subtitle: planControls.plan === 'pro' ? 'Resumen del mes y movimientos' : 'Pro',
+            icon: 'share-outline',
+            href: '/exportar',
+          },
+        ]}
+      />
       <Button
-        title="Descargar movimientos (Excel)"
+        title="Descargar movimientos (CSV)"
         icon="download-outline"
         variant="secondary"
         onPress={doExport}

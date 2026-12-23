@@ -126,3 +126,79 @@ export function mix(a: string, b: string, amount: number): string {
   };
   return `#${part(1)}${part(3)}${part(5)}`;
 }
+
+/**
+ * Temas de color (Pro). El celeste es la identidad y el default; sin Pro siempre es celeste.
+ * Solo cambia el color de acento: fondos, textos y colores de estado no cambian.
+ * Contraste revisado: texto oscuro sobre el acento ≥ 6.7:1, enlaces ≥ 5.9:1 sobre blanco
+ * y ≥ 7.9:1 sobre la tarjeta oscura.
+ */
+export type AccentId = 'celeste' | 'menta' | 'lavanda' | 'durazno';
+
+type AccentKeys = 'primary' | 'primarySoft' | 'link' | 'header';
+interface Accent {
+  name: string;
+  light: Pick<Palette, AccentKeys>;
+  dark: Pick<Palette, AccentKeys | 'logo'>;
+}
+
+export const ACCENTS: Record<AccentId, Accent> = {
+  celeste: {
+    name: 'Celeste',
+    light: {
+      primary: brand.celeste,
+      primarySoft: '#E1F5FE',
+      link: '#0F6A99',
+      header: brand.celeste,
+    },
+    dark: {
+      primary: brand.celeste,
+      primarySoft: '#15394A',
+      link: '#6BD5FD',
+      header: '#12394B',
+      logo: brand.celeste,
+    },
+  },
+  menta: {
+    name: 'Menta',
+    light: { primary: '#3DD6A3', primarySoft: '#DDF7EE', link: '#0B6B4D', header: '#3DD6A3' },
+    dark: {
+      primary: '#3DD6A3',
+      primarySoft: '#123A2F',
+      link: '#5FE0B4',
+      header: '#0F3A2F',
+      logo: '#3DD6A3',
+    },
+  },
+  lavanda: {
+    name: 'Lavanda',
+    light: { primary: '#A89BFF', primarySoft: '#EEEBFF', link: '#4F3DC4', header: '#A89BFF' },
+    dark: {
+      primary: '#A89BFF',
+      primarySoft: '#29244D',
+      link: '#B8ADFF',
+      header: '#28224D',
+      logo: '#A89BFF',
+    },
+  },
+  durazno: {
+    name: 'Durazno',
+    light: { primary: '#FFA87F', primarySoft: '#FFEDE4', link: '#A3401A', header: '#FFA87F' },
+    dark: {
+      primary: '#FFA87F',
+      primarySoft: '#45261B',
+      link: '#FFB596',
+      header: '#43241A',
+      logo: '#FFA87F',
+    },
+  },
+};
+
+export const ACCENT_IDS = Object.keys(ACCENTS) as AccentId[];
+
+export function paletteFor(isDark: boolean, accent: AccentId): Palette {
+  const base = isDark ? darkPalette : lightPalette;
+  if (accent === 'celeste') return base;
+  const a = ACCENTS[accent];
+  return { ...base, ...(isDark ? a.dark : a.light) };
+}

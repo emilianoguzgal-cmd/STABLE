@@ -220,3 +220,13 @@ Cada decisión que el documento original no definía, con la razón.
 140. **Sin tipo de cambio guardado se escribe a mano**: la función Pro funciona aunque aún no esté el token.
 141. **Los atajos se ocultan al capturar en otra moneda** (sus montos son en pesos).
 142. **La función se programa desde el panel (Integrations → Cron)** y no con una migración, para no poner llaves en SQL.
+
+### Exportar y personalización
+
+143. **PDF con expo-print** (incluido en Expo Go): HTML propio, una hoja de resumen (ingresos, gastos, a metas, diferencia, gastos por categoría) y la lista de movimientos. Se comparte con expo-sharing.
+144. **"Resumen del mes" = mes de calendario**, aunque el usuario cobre por quincena: es lo que se espera al compartir o archivar.
+145. **Excel real (.xlsx) sin librerías**: un zip sin compresión con SpreadsheetML (probado con CRC32 y leído con openpyxl). Montos como número en pesos con formato de moneda y fechas como fecha de Excel, para que se puedan sumar y filtrar. Columnas de moneda original y tipo de cambio.
+146. **Excel de un mes o de todo**. El CSV de Ajustes sigue gratis (tus datos siempre son tuyos); lo Pro es el PDF y el Excel con formato.
+147. **4 temas**: Celeste (identidad, default), Menta, Lavanda y Durazno. Solo cambia el acento (botones, encabezado, enlaces); fondos, textos y colores de estado no cambian. Contraste verificado (texto oscuro sobre acento ≥ 6.7:1, enlaces ≥ 5.9:1).
+148. **Sin Pro la app se ve celeste**, pero se recuerda el tema elegido por si vuelve a Pro.
+149. **Íconos**: gratis, 12 íconos al crear una categoría (como antes). Con Pro, 56 íconos y cambiar el de cualquier categoría (incluidas las del sistema).

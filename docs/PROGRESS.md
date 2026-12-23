@@ -32,7 +32,7 @@ _Ninguno por ahora._
 | 5. Gastos anuales y aguinaldo/PTU (16 pruebas + 3 de integración) | ✅ |
 | 6. Metas ilimitadas y análisis (10 pruebas) | ✅ |
 | 7. Multimoneda (9 pruebas + 3 de integración) | ✅ código listo · falta el token de Banxico y programar la función (tú) |
-| 8. Exportar y personalización | ⏳ |
+| 8. Exportar y personalización (15 pruebas) | ✅ |
 
 ## Lo que tienes que hacer tú
 

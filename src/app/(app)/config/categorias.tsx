@@ -23,21 +23,38 @@ import { createCategory, updateCategory } from '@/features/data/mutations';
 import { useCategories } from '@/features/data/queries';
 import { radius, spacing, useTheme } from '@/theme';
 import { categoryColors } from '@/theme/colors';
+import { ProLocked } from '@/components/ProLocked';
+import { FREE_CATEGORY_ICONS, PRO_CATEGORY_ICONS } from '@/features/data/categoryIcons';
+import { useHasFeature } from '@/lib/plan';
 
-const ICONS: IconName[] = [
-  'pricetag',
-  'paw',
-  'gift',
-  'fitness',
-  'cafe',
-  'beer',
-  'book',
-  'construct',
-  'heart',
-  'airplane',
-  'bus',
-  'basket',
-];
+function IconGrid({
+  value,
+  color,
+  onChange,
+}: {
+  value: string;
+  color: string;
+  onChange: (icon: IconName) => void;
+}) {
+  const isPro = useHasFeature('temas');
+  const icons = isPro ? PRO_CATEGORY_ICONS : FREE_CATEGORY_ICONS;
+  return (
+    <Row style={{ flexWrap: 'wrap' }}>
+      {icons.map((i) => (
+        <Pressable
+          key={i}
+          onPress={() => onChange(i)}
+          accessibilityRole="radio"
+          accessibilityLabel={`Ícono ${i}`}
+          accessibilityState={{ selected: i === value }}
+          style={{ opacity: i === value ? 1 : 0.45 }}
+        >
+          <CategoryIcon icon={i} color={color} />
+        </Pressable>
+      ))}
+    </Row>
+  );
+}
 
 function ColorRow({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   return (
@@ -98,20 +115,7 @@ export default function CategoriasScreen() {
       <Card style={{ gap: spacing.md }}>
         <T variant="subtitle">Nueva categoría</T>
         <Field placeholder="Mascotas, regalos…" value={newName} onChangeText={setNewName} />
-        <Row style={{ flexWrap: 'wrap' }}>
-          {ICONS.map((i) => (
-            <Pressable
-              key={i}
-              onPress={() => setNewIcon(i)}
-              accessibilityRole="radio"
-              accessibilityLabel={`Ícono ${i}`}
-              accessibilityState={{ selected: i === newIcon }}
-              style={{ opacity: i === newIcon ? 1 : 0.45 }}
-            >
-              <CategoryIcon icon={i} color={newColor} />
-            </Pressable>
-          ))}
-        </Row>
+        <IconGrid value={newIcon} color={newColor} onChange={setNewIcon} />
         <ColorRow value={newColor} onChange={setNewColor} />
         <Button title="Crear" icon="add" onPress={add} />
       </Card>
@@ -146,6 +150,7 @@ function CategoryRow({
   onChanged: () => Promise<unknown>;
 }) {
   const { colors } = useTheme();
+  const isPro = useHasFeature('temas');
   const [name, setName] = useState(category.name);
   const patch = async (p: Parameters<typeof updateCategory>[1]) => {
     await updateCategory(category.id, p);
@@ -183,6 +188,19 @@ function CategoryRow({
             </Row>
           ) : null}
           <ColorRow value={category.color} onChange={(color) => patch({ color })} />
+          {isPro ? (
+            <IconGrid
+              value={category.icon}
+              color={category.color}
+              onChange={(icon) => patch({ icon })}
+            />
+          ) : (
+            <ProLocked
+              feature="temas"
+              compact
+              body="Con Pro cambias el ícono de cualquier categoría."
+            />
+          )}
           {!category.is_system ? (
             <Row style={{ justifyContent: 'space-between' }}>
               <T>Ocultar al registrar gastos</T>
