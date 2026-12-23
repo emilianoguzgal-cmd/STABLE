@@ -118,6 +118,8 @@ export interface SummaryInput {
   cardDues?: Cents;
   /** Apartados de gastos anuales que faltan este periodo (Pro) */
   annualDue?: Cents;
+  /** Movimientos de apartados anuales del periodo (+ apartar, − usar al pagar) */
+  annualNet?: Cents;
 }
 
 export interface VariableUsage {
@@ -140,6 +142,8 @@ export interface PeriodSummary {
   adjustments: Cents;
   paidExpenses: Cents;
   goalsNet: Cents;
+  /** Apartados anuales netos del periodo */
+  annualNet: Cents;
   /** Tengo = ingresos + sobrante ± ajustes − gastos pagados − apartados netos */
   tengo: Cents;
   committedFixed: Cents;

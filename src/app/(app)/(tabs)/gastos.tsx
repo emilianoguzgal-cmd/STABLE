@@ -182,6 +182,14 @@ export default function Gastos() {
           onPress={() => router.push('/tarjetas')}
           chevron
         />
+        <Divider />
+        <ListItem
+          title="Gastos anuales"
+          left={<CategoryIcon icon="calendar-number" color={colors.primary} />}
+          right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
+          onPress={() => router.push('/anuales')}
+          chevron
+        />
       </Card>
     </Screen>
   );

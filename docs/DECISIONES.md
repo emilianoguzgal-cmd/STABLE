@@ -186,3 +186,14 @@ Cada decisión que el documento original no definía, con la razón.
 115. **Ritmo de la proyección** = gastos sueltos en efectivo/débito + lo que se pasó de los presupuestos, dividido entre los días transcurridos. No cuentan fijos, recibos, compras con tarjeta ni pagos de tarjeta (son planeados o se pagan después).
 116. **"Suficientes datos"** = al menos 3 días del periodo y 3 gastos variables. Si el Saldo libre ya es ≤ 0 no se proyecta (ya hay otros avisos). El día se calcula sin floats: `ceil(saldo × días / gastado)`.
 117. **La proyección es el aviso de Inicio de mayor prioridad**, después de la sugerencia de retiro de metas (un solo aviso a la vez). Sin Pro no se muestra en Inicio: se explica en "¿Me alcanza?" y en Planes.
+
+### Gastos anuales y aguinaldo/PTU
+
+118. **Gasto anual = tabla propia** (`annual_expenses`) con lo apartado en `annual_set_asides` (+ apartar, − usar), igual que metas. La base impide usar más de lo apartado.
+119. **Por periodo** = (monto − lo apartado ANTES de este periodo) ÷ periodos que faltan hasta la fecha (incluye el actual), hacia arriba. Así apartar a medias este periodo no cambia la meta del periodo.
+120. **Lo apartado sale de "en tu cuenta"** (como una meta) y **lo que falta apartar este periodo va en "Por pagar"**. Sin Pro, lo ya apartado sigue separado, pero ya no se pide apartar más.
+121. **Pagar con lo apartado**: se registra el gasto por lo que realmente se pagó (editable), lo apartado regresa y la fecha pasa al año siguiente (29 feb → 28 feb). Si sobró, regresa al Saldo libre.
+122. **El cierre de periodo descuenta lo apartado para gastos anuales**: no es sobrante.
+123. **Quitar un gasto anual** regresa lo apartado y lo desactiva (su historial se queda).
+124. **Reparto de aguinaldo/PTU**: se ofrece al guardar un ingreso con esa etiqueta. Cada parte se aparta en una meta: deudas → "Para tarjetas y deudas", colchón → "Colchón", metas → la meta elegida (o "Mis metas" si no hay). "Gusto" se queda libre. Las metas se reutilizan si ya existen.
+125. **Porcentajes en pasos de 5%**; nunca suman más de 100%. Lo no asignado y los centavos de redondeo se quedan libres.

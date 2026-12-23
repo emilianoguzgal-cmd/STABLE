@@ -23,7 +23,53 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "categories": {
+            "annual_expenses": {
+                  Row: {
+                    "amount": number,"category_id": string | null,"created_at": string,"due_date": string,"id": string,"is_active": boolean,"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id"?: string | null,"created_at"?: string,"due_date": string,"id"?: string,"is_active"?: boolean,"name": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string | null,"created_at"?: string,"due_date"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "annual_expenses_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"annual_set_asides": {
+                  Row: {
+                    "amount": number,"annual_expense_id": string,"created_at": string,"id": string,"period_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"annual_expense_id": string,"created_at"?: string,"id"?: string,"period_id": string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"annual_expense_id"?: string,"created_at"?: string,"id"?: string,"period_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "annual_set_asides_annual_expense_id_fkey"
+      columns: ["annual_expense_id"]
+isOneToOne: false
+      referencedRelation: "annual_expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "annual_set_asides_period_id_fkey"
+      columns: ["period_id"]
+isOneToOne: false
+      referencedRelation: "periods"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"categories": {
                   Row: {
                     "color": string,"created_at": string,"icon": string,"id": string,"is_hidden": boolean,"is_system": boolean,"name": string,"slug": string | null,"sort_order": number,"user_id": string
                   }

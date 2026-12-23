@@ -1,4 +1,5 @@
 import { computePeriodSummary, getPeriodForDate, todayIn, type PeriodSummary } from '@/lib/finance';
+import { sumCents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 
@@ -11,10 +12,16 @@ export async function loadPeriodSummary(
   period: PeriodRow,
   opts: { ignoreEstimate?: boolean; today?: string } = {},
 ): Promise<PeriodSummary> {
-  const [transactions, templates, movements] = await Promise.all([
+  const [transactions, templates, movements, annualNet] = await Promise.all([
     supabase.from('transactions').select('*').eq('period_id', period.id).then(must),
     supabase.from('expense_templates').select('*').then(must),
     supabase.from('goal_movements').select('*').eq('period_id', period.id).then(must),
+    // Lo apartado para gastos anuales no es sobrante. Si la tabla aún no existe, no hay apartados.
+    supabase
+      .from('annual_set_asides')
+      .select('amount')
+      .eq('period_id', period.id)
+      .then((r) => (r.error || !r.data ? 0 : sumCents(r.data.map((x) => x.amount)))),
   ]);
   return computePeriodSummary(
     buildSummaryInput({
@@ -25,6 +32,7 @@ export async function loadPeriodSummary(
       movements,
       today: opts.today,
       ignoreEstimate: opts.ignoreEstimate,
+      annualNet,
     }),
   );
 }

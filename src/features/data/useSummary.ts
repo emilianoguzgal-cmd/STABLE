@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { useAnnualState } from '@/features/annual/data';
 import { duesFor, useCardsState } from '@/features/cards/data';
 import {
   computePeriodSummary,
@@ -9,6 +10,7 @@ import {
   type SummaryInput,
 } from '@/lib/finance';
 import { sumCents } from '@/lib/money';
+import { useHasFeature } from '@/lib/plan';
 
 import type { PeriodRow, Profile, TransactionRow } from './mappers';
 import { buildSummaryInput } from './summaryInput';
@@ -43,6 +45,8 @@ export function useCurrentSummary(): CurrentSummary {
   const movements = useGoalMovements();
   const today = todayIn(profile.data?.timezone);
   const cards = useCardsState(today);
+  const annualPro = useHasFeature('gastosAnuales');
+  const annual = useAnnualState(profile.data, period, today);
 
   return useMemo(() => {
     const loading =
@@ -51,7 +55,8 @@ export function useCurrentSummary(): CurrentSummary {
       txs.isLoading ||
       templates.isLoading ||
       movements.isLoading ||
-      cards.loading;
+      cards.loading ||
+      annual.loading;
     if (!profile.data || !period || !txs.data || !templates.data || !movements.data) {
       return { loading, transactions: [], today, cardDues: [] };
     }
@@ -65,6 +70,9 @@ export function useCurrentSummary(): CurrentSummary {
       movements: movements.data,
       today,
       cardDues: sumCents(cardDues.map((d) => d.amount)),
+      // Lo ya apartado siempre cuenta (es dinero separado); lo que falta apartar, solo con Pro
+      annualNet: annual.netThisPeriod,
+      annualDue: annualPro ? annual.due : 0,
     });
     return {
       loading,
@@ -88,6 +96,8 @@ export function useCurrentSummary(): CurrentSummary {
     movements.isLoading,
     movements.data,
     cards,
+    annual,
+    annualPro,
     today,
   ]);
 }

@@ -27,6 +27,8 @@ export function buildSummaryInput(args: {
   cardDues?: Cents;
   /** Apartados de gastos anuales que faltan en el periodo */
   annualDue?: Cents;
+  /** Apartados anuales netos del periodo */
+  annualNet?: Cents;
 }): SummaryInput {
   return {
     period: rangeOf(args.period),
@@ -44,5 +46,6 @@ export function buildSummaryInput(args: {
     goalMovements: args.movements.filter((m) => m.period_id === args.period.id).map(toGoalMovement),
     cardDues: args.cardDues ?? 0,
     annualDue: args.annualDue ?? 0,
+    annualNet: args.annualNet ?? 0,
   };
 }

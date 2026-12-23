@@ -123,6 +123,21 @@ export default function PorPagar() {
         </>
       ) : null}
 
+      {summary.committedAnnual > 0 ? (
+        <>
+          <SectionTitle>Gastos anuales</SectionTitle>
+          <Card style={{ paddingVertical: 0 }}>
+            <ListItem
+              title="Apartar este periodo"
+              left={<CategoryIcon icon="calendar-number" color={colors.primary} />}
+              right={<Money cents={summary.committedAnnual} />}
+              onPress={() => router.push('/anuales')}
+              chevron
+            />
+          </Card>
+        </>
+      ) : null}
+
       {budgets.length > 0 ? (
         <>
           <SectionTitle>Presupuestos</SectionTitle>
@@ -145,7 +160,10 @@ export default function PorPagar() {
         </>
       ) : null}
 
-      {pending.length === 0 && budgets.length === 0 && cs.cardDues.length === 0 ? (
+      {pending.length === 0 &&
+      budgets.length === 0 &&
+      cs.cardDues.length === 0 &&
+      summary.committedAnnual === 0 ? (
         <T variant="caption" align="center">
           Nada por pagar
         </T>

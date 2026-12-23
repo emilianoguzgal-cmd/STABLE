@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
+import { ProLocked } from '@/components/ProLocked';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -92,6 +93,7 @@ export default function Agregar() {
   const [warning, setWarning] = useState<{ draft: Draft; impact: ExpenseImpact } | null>(null);
   const [saved, setSaved] = useState<{ tx: TransactionRow; label: string } | null>(null);
   const [savedIncome, setSavedIncome] = useState<Cents | null>(null);
+  const [savedIncomeTag, setSavedIncomeTag] = useState<IncomeTag | null>(null);
   const [incomeTag, setIncomeTag] = useState<IncomeTag | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
   const [msiMonths, setMsiMonths] = useState<number>(0);
@@ -248,6 +250,7 @@ export default function Agregar() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       setSaved(null);
       setSavedIncome(amount);
+      setSavedIncomeTag(tag);
       reset();
       setIncomeTag(null);
       await qc.invalidateQueries({ queryKey: ['transactions'] });
@@ -297,7 +300,23 @@ export default function Agregar() {
             tone="positive"
             icon="checkmark-circle"
             title={`Ingreso de ${money(savedIncome)} guardado`}
+            action={
+              (savedIncomeTag === 'aguinaldo' || savedIncomeTag === 'ptu') && isPro ? (
+                <Button
+                  title="¿Cómo lo repartimos?"
+                  small
+                  onPress={() =>
+                    router.push({ pathname: '/reparto', params: { monto: String(savedIncome) } })
+                  }
+                />
+              ) : undefined
+            }
           />
+        ) : null}
+        {savedIncome !== null &&
+        (savedIncomeTag === 'aguinaldo' || savedIncomeTag === 'ptu') &&
+        !isPro ? (
+          <ProLocked feature="reparto" compact />
         ) : null}
         {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 

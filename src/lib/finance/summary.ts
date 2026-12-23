@@ -95,7 +95,8 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
   );
   const goalsNet = sumCents(input.goalMovements.map((m) => m.amount));
 
-  const tengo = inc.income + input.carryover + adjustments - paidExpenses - goalsNet;
+  const annualNet = input.annualNet ?? 0;
+  const tengo = inc.income + input.carryover + adjustments - paidExpenses - goalsNet - annualNet;
 
   const committedFixed = sumCents(
     txs.filter((t) => t.type === 'gasto' && t.status === 'pendiente').map((t) => t.amount),
@@ -118,6 +119,7 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
     adjustments,
     paidExpenses,
     goalsNet,
+    annualNet,
     tengo,
     committedFixed,
     committedVariable,

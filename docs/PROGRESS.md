@@ -29,7 +29,7 @@ _Ninguno por ahora._
 | 2. Login con Google | ✅ código listo · falta configurar Google Cloud y Supabase (tú) |
 | 3. Tarjetas de crédito y MSI (31 pruebas del motor + 3 de integración) | ✅ |
 | 4. ¿Me alcanza? y proyección (16 pruebas) | ✅ |
-| 5. Gastos anuales y aguinaldo/PTU | ⏳ |
+| 5. Gastos anuales y aguinaldo/PTU (16 pruebas + 3 de integración) | ✅ |
 | 6. Metas ilimitadas y análisis | ⏳ |
 | 7. Multimoneda | ⏳ |
 | 8. Exportar y personalización | ⏳ |
