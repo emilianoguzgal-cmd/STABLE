@@ -26,7 +26,7 @@ _Ninguno por ahora._
 | Sección | Estado |
 | --- | --- |
 | 1. Sistema de planes | ✅ |
-| 2. Login con Google | ⏳ |
+| 2. Login con Google | ✅ código listo · falta configurar Google Cloud y Supabase (tú) |
 | 3. Tarjetas de crédito y MSI | ⏳ |
 | 4. ¿Me alcanza? y proyección | ⏳ |
 | 5. Gastos anuales y aguinaldo/PTU | ⏳ |
@@ -45,3 +45,9 @@ Lo gratis sigue funcionando sin ellas; lo Pro marcará error hasta que las subas
 npx supabase login          # abre el navegador; inicia sesión con tu cuenta de Supabase
 npx supabase db push        # sube las migraciones nuevas al proyecto STABL
 ```
+
+### Login con Google
+
+Sigue [docs/GOOGLE_LOGIN.md](GOOGLE_LOGIN.md): crear el cliente OAuth en Google Cloud, pegar Client ID y Secret en
+Supabase → Authentication → Providers → Google, y agregar `exp://**` y `stabl://**` en Redirect URLs.
+El botón aparece solo cuando Google ya está activado.

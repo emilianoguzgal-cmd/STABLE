@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
+import { GoogleButton } from '@/components/GoogleButton';
 import { Logo } from '@/components/Logo';
 import { Banner, Button, Field, Screen, T } from '@/components/ui';
 import { authErrorMessage } from '@/features/auth/AuthProvider';
@@ -77,6 +78,7 @@ export default function LoginScreen() {
           )}
         />
         <Button title="Entrar" onPress={onSubmit} loading={formState.isSubmitting} />
+        <GoogleButton />
         <View style={{ alignItems: 'center' }}>
           <Link style={{ padding: spacing.md }} href="/registro">
             <T color={colors.link} style={{ fontWeight: '700' }}>

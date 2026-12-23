@@ -156,3 +156,10 @@ Cada decisión que el documento original no definía, con la razón.
 94. **"Simular Pro" se guarda en el teléfono** (AsyncStorage), no en la base: es solo para probar.
 95. **Lo bloqueado se ve, pero no estorba**: las pantallas Pro muestran una tarjeta con qué hacen y "Conocer Pro"; las entradas Pro en listas llevan una etiqueta "Pro". Nada gratis se oculta ni se interrumpe con ventanas.
 96. **Al quitar Pro los datos se conservan** (tarjetas, gastos anuales…); solo se dejan de mostrar y de contar.
+
+### Login con Google
+
+97. **OAuth con navegador del sistema** (`expo-web-browser`, incluido en Expo Go): Supabase da la URL de Google (`skipBrowserRedirect`), `openAuthSessionAsync` espera el regreso y la sesión se guarda con `setSession` (flujo implícito) o `exchangeCodeForSession` (si algún día se usa PKCE). No se usa el SDK nativo de Google porque no corre en Expo Go.
+98. **Redirect con comodín `exp://**`**: en Expo Go la dirección de regreso cambia (IP, puerto o actualización), así que se permite cualquier `exp://`. Para builds propias, `stabl://**`.
+99. **El botón de Google solo aparece si Google está activado** (la app consulta `/auth/v1/settings`). Así no hay un botón que falle mientras falte configurarlo.
+100. **Nombre desde Google**: el trigger de registro toma `display_name`, o el primer nombre de `full_name`/`name` (máximo 40 caracteres).
