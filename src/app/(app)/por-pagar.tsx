@@ -98,6 +98,31 @@ export default function PorPagar() {
         </>
       ) : null}
 
+      {cs.cardDues.length > 0 ? (
+        <>
+          <SectionTitle>Tarjetas</SectionTitle>
+          <Card style={{ paddingVertical: 0 }}>
+            {cs.cardDues.map((d, i) => (
+              <View key={`${d.cardId}-${d.cutDate}`}>
+                {i > 0 ? <Divider /> : null}
+                <ListItem
+                  title={d.cardName}
+                  subtitle={`Paga antes del ${formatShortDate(d.dueDate)}`}
+                  left={<CategoryIcon icon="card" color={colors.primary} />}
+                  right={<Money cents={d.amount} />}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/tarjetas/pagar',
+                      params: { id: d.cardId, cut: d.cutDate },
+                    })
+                  }
+                />
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       {budgets.length > 0 ? (
         <>
           <SectionTitle>Presupuestos</SectionTitle>
@@ -120,7 +145,7 @@ export default function PorPagar() {
         </>
       ) : null}
 
-      {pending.length === 0 && budgets.length === 0 ? (
+      {pending.length === 0 && budgets.length === 0 && cs.cardDues.length === 0 ? (
         <T variant="caption" align="center">
           Nada por pagar
         </T>

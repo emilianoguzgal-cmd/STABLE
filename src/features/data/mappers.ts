@@ -37,6 +37,7 @@ export function toFinanceTx(r: TransactionRow): FinanceTransaction {
     categoryId: r.category_id,
     incomeTag: r.income_tag,
     note: r.note,
+    cardKind: r.card_kind === 'compra' || r.card_kind === 'pago' ? r.card_kind : null,
   };
 }
 

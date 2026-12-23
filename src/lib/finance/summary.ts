@@ -14,6 +14,14 @@ const BASE_TAGS: ReadonlySet<IncomeTag> = new Set<IncomeTag>(['fijo', 'variable'
 
 const active = (t: FinanceTransaction) => t.status !== 'descartado';
 
+/** Gasto que sale de la cuenta: todo menos las compras con tarjeta (se pagan después). */
+export const isCashExpense = (t: FinanceTransaction) =>
+  t.type === 'gasto' && t.cardKind !== 'compra';
+
+/** Gasto de categoría (lo que se gastó en algo): todo menos el pago de la tarjeta. */
+export const isCategorySpend = (t: FinanceTransaction) =>
+  t.type === 'gasto' && t.cardKind !== 'pago';
+
 /**
  * Ingreso del periodo.
  * - Fijo: suma de ingresos registrados (el fijo se crea solo al inicio + extras).
@@ -47,7 +55,13 @@ export function variableUsage(input: SummaryInput): VariableUsage[] {
     .map((t) => {
       const spent = sumCents(
         input.transactions
-          .filter((x) => x.type === 'gasto' && x.status === 'pagado' && x.templateId === t.id)
+          .filter(
+            (x) =>
+              x.type === 'gasto' &&
+              x.status === 'pagado' &&
+              x.templateId === t.id &&
+              x.cardKind !== 'pago',
+          )
           .map((x) => x.amount),
       );
       return {
@@ -77,7 +91,7 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
     txs.filter((t) => t.type === 'ajuste' && t.status === 'pagado').map((t) => t.amount),
   );
   const paidExpenses = sumCents(
-    txs.filter((t) => t.type === 'gasto' && t.status === 'pagado').map((t) => t.amount),
+    txs.filter((t) => isCashExpense(t) && t.status === 'pagado').map((t) => t.amount),
   );
   const goalsNet = sumCents(input.goalMovements.map((m) => m.amount));
 
@@ -88,7 +102,9 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
   );
   const variables = variableUsage({ ...input, transactions: txs });
   const committedVariable = sumCents(variables.map((v) => v.remaining));
-  const comprometido = committedFixed + committedVariable;
+  const committedCards = Math.max(0, input.cardDues ?? 0);
+  const committedAnnual = Math.max(0, input.annualDue ?? 0);
+  const comprometido = committedFixed + committedVariable + committedCards + committedAnnual;
 
   const saldoLibre = tengo - comprometido;
   const daysLeft = daysRemaining(input.period, input.today);
@@ -105,6 +121,8 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
     tengo,
     committedFixed,
     committedVariable,
+    committedCards,
+    committedAnnual,
     comprometido,
     saldoLibre,
     daysLeft,
@@ -118,6 +136,8 @@ export interface ExpenseDraft {
   templateId?: string | null;
   /** Si se está pagando un fijo pendiente, su monto esperado (ya estaba comprometido). */
   payingPendingAmount?: Cents;
+  /** Se paga con tarjeta de crédito: no sale de la cuenta este periodo. */
+  card?: boolean;
 }
 
 export interface ExpenseImpact {
@@ -140,6 +160,7 @@ export function expenseImpact(input: SummaryInput, draft: ExpenseDraft): Expense
       status: 'pagado',
       date: input.today,
       templateId: draft.templateId ?? null,
+      cardKind: draft.card ? 'compra' : null,
     },
   ];
   if (draft.payingPendingAmount !== undefined) {

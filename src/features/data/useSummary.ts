@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 
+import { duesFor, useCardsState } from '@/features/cards/data';
 import {
   computePeriodSummary,
   todayIn,
+  type CardDue,
   type PeriodSummary,
   type SummaryInput,
 } from '@/lib/finance';
+import { sumCents } from '@/lib/money';
 
 import type { PeriodRow, Profile, TransactionRow } from './mappers';
 import { buildSummaryInput } from './summaryInput';
@@ -27,6 +30,8 @@ export interface CurrentSummary {
   input?: SummaryInput;
   summary?: PeriodSummary;
   today: string;
+  /** Pagos de tarjeta que van en "por pagar" este periodo */
+  cardDues: CardDue[];
 }
 
 /** Resumen del periodo actual (Tengo, Comprometido, Saldo libre, por día). */
@@ -37,6 +42,7 @@ export function useCurrentSummary(): CurrentSummary {
   const templates = useTemplates();
   const movements = useGoalMovements();
   const today = todayIn(profile.data?.timezone);
+  const cards = useCardsState(today);
 
   return useMemo(() => {
     const loading =
@@ -44,10 +50,13 @@ export function useCurrentSummary(): CurrentSummary {
       periodLoading ||
       txs.isLoading ||
       templates.isLoading ||
-      movements.isLoading;
+      movements.isLoading ||
+      cards.loading;
     if (!profile.data || !period || !txs.data || !templates.data || !movements.data) {
-      return { loading, transactions: [], today };
+      return { loading, transactions: [], today, cardDues: [] };
     }
+    // Las tarjetas que ya existen siguen contando aunque Pro esté apagado: es dinero que se debe.
+    const cardDues = duesFor(cards, { start: period.start_date, end: period.end_date });
     const input = buildSummaryInput({
       profile: profile.data,
       period,
@@ -55,6 +64,7 @@ export function useCurrentSummary(): CurrentSummary {
       templates: templates.data,
       movements: movements.data,
       today,
+      cardDues: sumCents(cardDues.map((d) => d.amount)),
     });
     return {
       loading,
@@ -64,6 +74,7 @@ export function useCurrentSummary(): CurrentSummary {
       input,
       summary: computePeriodSummary(input),
       today,
+      cardDues,
     };
   }, [
     profile.isLoading,
@@ -76,6 +87,7 @@ export function useCurrentSummary(): CurrentSummary {
     templates.data,
     movements.isLoading,
     movements.data,
+    cards,
     today,
   ]);
 }

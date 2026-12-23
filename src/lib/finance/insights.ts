@@ -1,6 +1,7 @@
 import { formatMoney, sumCents, type Cents } from '../money';
 import { addDays } from './dates';
 import { isOverdue } from './status';
+import { isCategorySpend } from './summary';
 import type { FinanceTransaction, ISODate, PeriodRange } from './types';
 
 export interface CategoryLite {
@@ -28,8 +29,9 @@ export interface PeriodReport {
   expensesChangePct: number | null;
 }
 
+/** Gasto de categoría pagado: incluye compras con tarjeta; el pago de la tarjeta no (sería doble). */
 const paidExpenses = (txs: readonly FinanceTransaction[]) =>
-  txs.filter((t) => t.type === 'gasto' && t.status === 'pagado');
+  txs.filter((t) => isCategorySpend(t) && t.status === 'pagado');
 
 function byCategory(txs: readonly FinanceTransaction[]): Map<string, Cents> {
   const m = new Map<string, Cents>();

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui';
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { Category, TemplateRow, TransactionRow } from '@/features/data/mappers';
+import { useCards } from '@/features/cards/data';
 import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
 import { addExpense, addIncome, deleteManualTx } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
@@ -36,6 +38,7 @@ import {
   type IncomeTag,
 } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
+import { useIsPro } from '@/lib/plan';
 import { fontSize, radius, spacing, touch, useTheme } from '@/theme';
 
 const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
@@ -47,11 +50,15 @@ const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
   { tag: 'otro', label: 'Otro' },
 ];
 
+const MSI_OPTIONS = [0, 3, 6, 9, 12, 18, 24] as const;
+
 interface Draft {
   amount: Cents;
   category: Category;
   templateId: string | null;
   via: 'categoria' | 'atajo';
+  cardId: string | null;
+  msiMonths: number;
 }
 
 function variableFor(
@@ -65,6 +72,9 @@ function variableFor(
 
 export default function Agregar() {
   const userId = useUserId();
+  const router = useRouter();
+  const isPro = useIsPro();
+  const cards = useCards();
   const qc = useQueryClient();
   const { colors } = useTheme();
   const cs = useCurrentSummary();
@@ -83,6 +93,8 @@ export default function Agregar() {
   const [saved, setSaved] = useState<{ tx: TransactionRow; label: string } | null>(null);
   const [savedIncome, setSavedIncome] = useState<Cents | null>(null);
   const [incomeTag, setIncomeTag] = useState<IncomeTag | null>(null);
+  const [cardId, setCardId] = useState<string | null>(null);
+  const [msiMonths, setMsiMonths] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,7 +107,7 @@ export default function Agregar() {
           amount: t.amount,
           categoryId: t.category_id,
           templateId: t.template_id,
-          generated: !!t.dedupe_key,
+          generated: !!t.dedupe_key || t.card_kind === 'pago',
         })),
       ),
     [recent.data],
@@ -108,6 +120,8 @@ export default function Agregar() {
   const hasAmount = amount !== null && amount > 0;
   const isVariableIncome = cs.profile.income_type === 'variable';
   const variables = templates.data.filter((t) => t.kind === 'variable' && t.is_active);
+  const activeCards = isPro ? (cards.data ?? []).filter((c) => c.is_active) : [];
+  const payCard = activeCards.find((c) => c.id === cardId) ?? null;
 
   // Fechas permitidas: hoy, ayer, antier (sin salir del periodo actual)
   const dateOptions = [0, 1, 2]
@@ -128,6 +142,8 @@ export default function Agregar() {
     setBudgetChoice('auto');
     setShowMore(false);
     setWarning(null);
+    setCardId(null);
+    setMsiMonths(0);
   };
 
   const commit = async (draft: Draft, exceeded: boolean) => {
@@ -142,6 +158,8 @@ export default function Agregar() {
         templateId: draft.templateId,
         note: note || null,
         date,
+        cardId: draft.cardId,
+        msiMonths: draft.msiMonths,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       track('expense_added', {
@@ -149,6 +167,8 @@ export default function Agregar() {
         via: draft.via,
         exceeded,
         with_note: note.trim() !== '',
+        card: draft.cardId !== null,
+        msi: draft.msiMonths >= 2,
       });
       setSaved({ tx, label: draft.category.name });
       setSavedIncome(null);
@@ -162,7 +182,11 @@ export default function Agregar() {
   };
 
   const tryAdd = (draft: Draft) => {
-    const impact = expenseImpact(input, { amount: draft.amount, templateId: draft.templateId });
+    const impact = expenseImpact(input, {
+      amount: draft.amount,
+      templateId: draft.templateId,
+      card: draft.cardId !== null,
+    });
     if (impact.exceeds) {
       setWarning({ draft, impact });
       return;
@@ -176,7 +200,14 @@ export default function Agregar() {
       return;
     }
     setSaved(null);
-    tryAdd({ amount, category, templateId: resolveTemplate(category), via: 'categoria' });
+    tryAdd({
+      amount,
+      category,
+      templateId: resolveTemplate(category),
+      via: 'categoria',
+      cardId: payCard?.id ?? null,
+      msiMonths: payCard ? msiMonths : 0,
+    });
   };
 
   const onShortcut = (s: (typeof shortcuts)[number]) => {
@@ -188,6 +219,8 @@ export default function Agregar() {
       category,
       templateId: s.templateId ?? variableFor(category.id, templates.data)?.id ?? null,
       via: 'atajo',
+      cardId: payCard?.id ?? null,
+      msiMonths: payCard ? msiMonths : 0,
     });
   };
 
@@ -377,8 +410,64 @@ export default function Agregar() {
                 />
               </Row>
             </Pressable>
+            {payCard && !showMore ? (
+              <T variant="caption" align="center">
+                Con {payCard.name}
+                {msiMonths >= 2 ? ` · ${msiMonths} meses sin intereses` : ''}
+              </T>
+            ) : null}
             {showMore ? (
               <Card style={{ gap: spacing.md }}>
+                <T variant="label">¿Cómo pagaste?</T>
+                <Row style={{ flexWrap: 'wrap' }}>
+                  <OptionPill
+                    label="Efectivo o débito"
+                    selected={payCard === null}
+                    onPress={() => {
+                      setCardId(null);
+                      setMsiMonths(0);
+                    }}
+                  />
+                  {activeCards.map((c) => (
+                    <OptionPill
+                      key={c.id}
+                      label={c.name}
+                      icon="card-outline"
+                      selected={payCard?.id === c.id}
+                      onPress={() => setCardId(c.id)}
+                    />
+                  ))}
+                  {!isPro ? (
+                    <OptionPill
+                      label="Tarjeta de crédito · Pro"
+                      icon="lock-closed-outline"
+                      selected={false}
+                      onPress={() => router.push({ pathname: '/pro', params: { de: 'tarjetas' } })}
+                    />
+                  ) : activeCards.length === 0 ? (
+                    <OptionPill
+                      label="Agregar tarjeta"
+                      icon="add"
+                      selected={false}
+                      onPress={() => router.push('/tarjetas/editar')}
+                    />
+                  ) : null}
+                </Row>
+                {payCard ? (
+                  <>
+                    <T variant="label">Meses sin intereses</T>
+                    <Row style={{ flexWrap: 'wrap' }}>
+                      {MSI_OPTIONS.map((m) => (
+                        <OptionPill
+                          key={m}
+                          label={m === 0 ? 'No' : `${m}`}
+                          selected={msiMonths === m}
+                          onPress={() => setMsiMonths(m)}
+                        />
+                      ))}
+                    </Row>
+                  </>
+                ) : null}
                 <Field
                   label="Nota"
                   placeholder="Tacos con amigos…"

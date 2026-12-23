@@ -58,6 +58,7 @@ import {
   periodLength,
   suggestWithdrawal,
   todayIn,
+  type CardDue,
 } from '@/lib/finance';
 import { fontSize, spacing, useTheme } from '@/theme';
 
@@ -165,6 +166,13 @@ export default function Inicio() {
   };
 
   const showWeekly = dayOfWeek(today) === 0 || dayOfWeek(today) === 1;
+
+  // Pagos de tarjeta junto con los demás, por fecha
+  type HomeRow = (typeof derived.upcoming)[number] | { kind: 'card'; date: string; due: CardDue };
+  const upcomingRows: HomeRow[] = [
+    ...derived.upcoming,
+    ...cs.cardDues.map((due) => ({ kind: 'card' as const, date: due.dueDate, due })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
 
   // Un solo aviso a la vez, el más útil primero, para no empujar los pagos hacia abajo
   let notice: ReactNode = null;
@@ -320,13 +328,37 @@ export default function Inicio() {
 
       <SectionTitle>Próximos pagos</SectionTitle>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        {derived.upcoming.length === 0 ? (
+        {upcomingRows.length === 0 ? (
           <EmptyState icon="checkmark-done" title="Todo pagado" />
         ) : (
-          derived.upcoming.map((row, i) => (
-            <View key={row.kind === 'group' ? `g-${row.groupId}` : row.item.id}>
+          upcomingRows.map((row, i) => (
+            <View
+              key={
+                row.kind === 'group'
+                  ? `g-${row.groupId}`
+                  : row.kind === 'card'
+                    ? `c-${row.due.cardId}-${row.due.cutDate}`
+                    : row.item.id
+              }
+            >
               {i > 0 ? <Divider /> : null}
-              {row.kind === 'single' ? (
+              {row.kind === 'card' ? (
+                <PaymentRow
+                  title={row.due.cardName}
+                  subtitle={`Tarjeta · ${formatShortDate(row.due.dueDate)}`}
+                  amount={row.due.amount}
+                  date={row.due.dueDate}
+                  today={today}
+                  left={<CategoryIcon icon="card" color={colors.primary} />}
+                  chevron
+                  onPress={() =>
+                    router.push({
+                      pathname: '/tarjetas/pagar',
+                      params: { id: row.due.cardId, cut: row.due.cutDate },
+                    })
+                  }
+                />
+              ) : row.kind === 'single' ? (
                 (() => {
                   const tx = cs.transactions.find((t) => t.id === row.item.id);
                   if (!tx) return null;

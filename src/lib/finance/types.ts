@@ -56,7 +56,15 @@ export interface FinanceTransaction {
   categoryId?: string | null;
   incomeTag?: IncomeTag | null;
   note?: string | null;
+  /**
+   * Tarjeta de crédito: 'compra' = se pagó con tarjeta (no sale de la cuenta ese día, sí cuenta
+   * en presupuestos y categorías); 'pago' = pago del estado de cuenta (sí sale de la cuenta, no es
+   * un gasto de categoría).
+   */
+  cardKind?: CardTxKind | null;
 }
+
+export type CardTxKind = 'compra' | 'pago';
 
 /**
  * fijo: mismo monto y fecha (renta, Netflix).
@@ -106,6 +114,10 @@ export interface SummaryInput {
   variableTemplates: readonly FinanceTemplate[];
   /** Movimientos a metas del periodo (+ apartar, − retirar) */
   goalMovements: readonly GoalMovement[];
+  /** Pagos de tarjeta que vencen en el periodo (o ya vencieron) y no se han pagado */
+  cardDues?: Cents;
+  /** Apartados de gastos anuales que faltan este periodo (Pro) */
+  annualDue?: Cents;
 }
 
 export interface VariableUsage {
@@ -132,6 +144,10 @@ export interface PeriodSummary {
   tengo: Cents;
   committedFixed: Cents;
   committedVariable: Cents;
+  /** Pagos de tarjeta del periodo */
+  committedCards: Cents;
+  /** Lo que falta apartar este periodo para gastos anuales */
+  committedAnnual: Cents;
   /** Comprometido = fijos pendientes y vencidos + Σ max(0, presupuesto − gastado) */
   comprometido: Cents;
   /** Saldo libre = Tengo − Comprometido */

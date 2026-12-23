@@ -155,7 +155,7 @@ Cada decisión que el documento original no definía, con la razón.
 93. **Canal "preview" detectado al publicar**: en Expo Go `Updates.channel` siempre es `null`, así que `app.config.js` escribe `extra.stablCanal = "preview"` cuando corre `npm run publicar`. Sin eso (build de tienda) no existe "Simular Pro" y el plan es gratis.
 94. **"Simular Pro" se guarda en el teléfono** (AsyncStorage), no en la base: es solo para probar.
 95. **Lo bloqueado se ve, pero no estorba**: las pantallas Pro muestran una tarjeta con qué hacen y "Conocer Pro"; las entradas Pro en listas llevan una etiqueta "Pro". Nada gratis se oculta ni se interrumpe con ventanas.
-96. **Al quitar Pro los datos se conservan** (tarjetas, gastos anuales…); solo se dejan de mostrar y de contar.
+96. **Al quitar Pro los datos se conservan** (tarjetas, gastos anuales…) y se bloquean sus pantallas. Excepción: los pagos de tarjetas ya registradas siguen en "Por pagar", porque es dinero que se debe y quitarlo inflaría el Saldo libre.
 
 ### Login con Google
 
@@ -163,3 +163,17 @@ Cada decisión que el documento original no definía, con la razón.
 98. **Redirect con comodín `exp://**`**: en Expo Go la dirección de regreso cambia (IP, puerto o actualización), así que se permite cualquier `exp://`. Para builds propias, `stabl://**`.
 99. **El botón de Google solo aparece si Google está activado** (la app consulta `/auth/v1/settings`). Así no hay un botón que falle mientras falte configurarlo.
 100. **Nombre desde Google**: el trigger de registro toma `display_name`, o el primer nombre de `full_name`/`name` (máximo 40 caracteres).
+
+### Tarjetas y MSI
+
+101. **Los estados de cuenta no se guardan**: se calculan desde las compras y pagos (`src/lib/finance/cards.ts`), igual que el saldo. Una tarjeta es una tabla (`credit_cards`); las compras y pagos son transacciones con `card_id` y `card_kind` (`compra` o `pago`).
+102. **Compra con tarjeta** = gasto `pagado` con `card_kind = 'compra'`: no resta de "en tu cuenta", sí consume el presupuesto de su categoría y cuenta en Historial y análisis. Por eso, si sale de un presupuesto, el Saldo libre de este periodo puede subir: ese dinero se debe en el periodo donde vence la tarjeta.
+103. **Pago de tarjeta** = gasto `pagado` con `card_kind = 'pago'` en "Tarjetas y préstamos": sí sale de la cuenta, pero no cuenta como gasto de categoría en Historial, revisión semanal ni atajos (sería contar la compra dos veces).
+104. **Una compra a MSI cuenta completa en su categoría el día de la compra** (el gasto ya ocurrió). En la tarjeta se reparte en mensualidades iguales (los centavos que sobran van en la última).
+105. **Un estado deja de estar "por pagar" en cuanto registras un pago** (total, mínimo u otro). Lo que falta pasa al siguiente estado y se avisa de intereses. Un estado sin ningún pago no se arrastra: sigue en "Por pagar" como vencido hasta que lo pagues.
+106. **Pago de más** = saldo a favor que se resta del siguiente estado.
+107. **Fecha límite** = el primer día `dueDay` después del corte (si el día no existe se usa el último del mes; si cae el mismo día del corte, pasa al mes siguiente).
+108. **"Por pagar" del periodo** incluye estados sin pagar cuya fecha límite cae en el periodo, aunque el estado siga abierto (su monto puede crecer hasta el corte).
+109. **El disponible** = límite − todo lo que se debe (estados sin pagar, el abierto y las mensualidades MSI futuras).
+110. **Quitar una tarjeta = desactivarla**, y solo si no debe nada. Sus movimientos se quedan en el historial.
+111. **Con tarjeta se captura desde "Más opciones" en Agregar** ("¿Cómo pagaste?" y meses sin intereses). Después de guardar vuelve a "Efectivo o débito" para no cargar a la tarjeta sin querer.

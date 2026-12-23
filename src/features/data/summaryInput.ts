@@ -1,4 +1,5 @@
 import { todayIn, type SummaryInput } from '@/lib/finance';
+import type { Cents } from '@/lib/money';
 
 import {
   rangeOf,
@@ -22,6 +23,10 @@ export function buildSummaryInput(args: {
   today?: string;
   /** Para el cierre con ingreso variable: usar solo ingresos reales */
   ignoreEstimate?: boolean;
+  /** Pagos de tarjeta por pagar en el periodo */
+  cardDues?: Cents;
+  /** Apartados de gastos anuales que faltan en el periodo */
+  annualDue?: Cents;
 }): SummaryInput {
   return {
     period: rangeOf(args.period),
@@ -37,5 +42,7 @@ export function buildSummaryInput(args: {
       .filter((t) => t.kind === 'variable' && t.is_active)
       .map(toFinanceTemplate),
     goalMovements: args.movements.filter((m) => m.period_id === args.period.id).map(toGoalMovement),
+    cardDues: args.cardDues ?? 0,
+    annualDue: args.annualDue ?? 0,
   };
 }

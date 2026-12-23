@@ -27,7 +27,7 @@ _Ninguno por ahora._
 | --- | --- |
 | 1. Sistema de planes | ✅ |
 | 2. Login con Google | ✅ código listo · falta configurar Google Cloud y Supabase (tú) |
-| 3. Tarjetas de crédito y MSI | ⏳ |
+| 3. Tarjetas de crédito y MSI (31 pruebas del motor + 3 de integración) | ✅ |
 | 4. ¿Me alcanza? y proyección | ⏳ |
 | 5. Gastos anuales y aguinaldo/PTU | ⏳ |
 | 6. Metas ilimitadas y análisis | ⏳ |

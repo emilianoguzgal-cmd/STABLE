@@ -8,7 +8,8 @@ export type AnalyticsEvent =
   | 'payment_marked_paid'
   | 'goal_contribution'
   | 'period_closed'
-  | 'weekly_review_opened';
+  | 'weekly_review_opened'
+  | 'card_statement_paid';
 
 /** Solo propiedades no sensibles (tipos, conteos, banderas). */
 export type AnalyticsProps = Record<string, string | number | boolean>;

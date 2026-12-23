@@ -1,6 +1,7 @@
 import { sumCents, type Cents } from '../money';
 import { addDays, dayOfWeek, diffDays } from './dates';
 import { goalProgress } from './goals';
+import { isCategorySpend } from './summary';
 import type { FinanceTransaction, ISODate, PeriodRange } from './types';
 
 /** Semana de lunes a domingo que contiene `today`. */
@@ -35,7 +36,7 @@ export function weeklyReview(input: {
   const range = weekRange(input.today);
   const inWeek = input.transactions.filter(
     (t) =>
-      t.type === 'gasto' && t.status === 'pagado' && t.date >= range.start && t.date <= range.end,
+      isCategorySpend(t) && t.status === 'pagado' && t.date >= range.start && t.date <= range.end,
   );
   const nextStart = addDays(range.end, 1);
   const nextEnd = addDays(range.end, 7);

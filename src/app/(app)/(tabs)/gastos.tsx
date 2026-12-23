@@ -29,6 +29,7 @@ import {
   todayIn,
   type TemplateKind,
 } from '@/lib/finance';
+import { useIsPro } from '@/lib/plan';
 import { spacing, useTheme } from '@/theme';
 
 /**
@@ -44,6 +45,7 @@ export default function Gastos() {
   const money = useMoneyText();
   const { colors } = useTheme();
   const [kind, setKind] = useState<TemplateKind>('fijo');
+  const isPro = useIsPro();
 
   if (!templates.data || !categories.data || !groups.data || !profile.data) return <LoadState />;
 
@@ -170,6 +172,14 @@ export default function Gastos() {
           title="Suscripciones"
           left={<CategoryIcon icon="sync" color={colors.primary} />}
           onPress={() => router.push('/suscripciones')}
+          chevron
+        />
+        <Divider />
+        <ListItem
+          title="Tarjetas de crédito"
+          left={<CategoryIcon icon="card" color={colors.primary} />}
+          right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
+          onPress={() => router.push('/tarjetas')}
           chevron
         />
       </Card>

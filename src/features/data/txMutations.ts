@@ -124,7 +124,12 @@ export async function addExpense(args: {
   templateId: string | null;
   note: string | null;
   date?: string;
+  /** Pagado con tarjeta de crédito (Pro) */
+  cardId?: string | null;
+  /** Meses sin intereses (2 o más) */
+  msiMonths?: number | null;
 }): Promise<TransactionRow> {
+  const msi = args.cardId && args.msiMonths && args.msiMonths >= 2 ? args.msiMonths : null;
   return must(
     await supabase
       .from('transactions')
@@ -139,6 +144,7 @@ export async function addExpense(args: {
         category_id: args.categoryId,
         template_id: args.templateId,
         note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
+        ...(args.cardId ? { card_id: args.cardId, card_kind: 'compra', msi_months: msi } : {}),
       })
       .select()
       .single(),
