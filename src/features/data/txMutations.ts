@@ -1,4 +1,4 @@
-import type { IncomeTag } from '@/lib/finance';
+import type { ForeignCurrency, IncomeTag } from '@/lib/finance';
 import { reestimatePendingBills, todayIn } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { assertCents } from '@/lib/money';
@@ -85,9 +85,16 @@ export async function deleteManualTx(tx: TransactionRow): Promise<void> {
 export async function updateTx(
   id: string,
   patch: { amount?: Cents; note?: string | null; category_id?: string | null; date?: string },
+  /** Solo de ESTE movimiento (p. ej. el banco cobró otro tipo de cambio); nunca del historial */
+  fx?: TxFx | null,
 ): Promise<void> {
   if (patch.amount !== undefined) assertCents(patch.amount);
-  ok(await supabase.from('transactions').update(patch).eq('id', id));
+  ok(
+    await supabase
+      .from('transactions')
+      .update({ ...patch, ...fxColumns(fx) })
+      .eq('id', id),
+  );
 }
 
 /**
@@ -115,6 +122,22 @@ export async function addAdjustment(args: {
   );
 }
 
+/** Movimiento capturado en otra moneda (Pro): `amount` ya viene convertido a pesos. */
+export interface TxFx {
+  currency: ForeignCurrency;
+  originalAmount: Cents;
+  rateMicro: number;
+}
+
+function fxColumns(fx: TxFx | null | undefined) {
+  if (!fx) return {};
+  return {
+    currency: fx.currency,
+    original_amount: assertCents(fx.originalAmount),
+    fx_rate_micro: fx.rateMicro,
+  };
+}
+
 /** Gasto suelto o contra una plantilla variable: se guarda como pagado. */
 export async function addExpense(args: {
   userId: string;
@@ -128,6 +151,8 @@ export async function addExpense(args: {
   cardId?: string | null;
   /** Meses sin intereses (2 o más) */
   msiMonths?: number | null;
+  /** Capturado en USD/EUR */
+  fx?: TxFx | null;
 }): Promise<TransactionRow> {
   const msi = args.cardId && args.msiMonths && args.msiMonths >= 2 ? args.msiMonths : null;
   return must(
@@ -145,6 +170,7 @@ export async function addExpense(args: {
         template_id: args.templateId,
         note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
         ...(args.cardId ? { card_id: args.cardId, card_kind: 'compra', msi_months: msi } : {}),
+        ...fxColumns(args.fx),
       })
       .select()
       .single(),
@@ -158,6 +184,8 @@ export async function addIncome(args: {
   amount: Cents;
   tag: IncomeTag;
   note: string | null;
+  /** Capturado en USD/EUR */
+  fx?: TxFx | null;
 }): Promise<void> {
   ok(
     await supabase.from('transactions').insert({
@@ -170,6 +198,7 @@ export async function addIncome(args: {
       paid_at: new Date().toISOString(),
       income_tag: args.tag,
       note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
+      ...fxColumns(args.fx),
     }),
   );
 }

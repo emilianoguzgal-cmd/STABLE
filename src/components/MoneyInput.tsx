@@ -16,6 +16,7 @@ export function MoneyInput({
   label,
   error,
   big,
+  symbol = '$',
   autoFocus,
   placeholder = '0',
   onSubmitEditing,
@@ -26,6 +27,8 @@ export function MoneyInput({
   label?: string;
   error?: string;
   big?: boolean;
+  /** Símbolo de la moneda (US$, €); por defecto pesos */
+  symbol?: string;
   autoFocus?: boolean;
   placeholder?: string;
   onSubmitEditing?: TextInputProps['onSubmitEditing'];
@@ -67,7 +70,7 @@ export function MoneyInput({
           style={{ fontSize: big ? fontSize.hero : fontSize.md, fontWeight: big ? '800' : '600' }}
           color={colors.textMuted}
         >
-          $
+          {symbol}
         </T>
         <TextInput
           value={text}

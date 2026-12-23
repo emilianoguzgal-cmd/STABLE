@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 
 import { LoadState } from '@/components/LoadState';
 import { ProLocked } from '@/components/ProLocked';
+import { CurrencyPicker, useFxCapture } from '@/features/fx/capture';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { Money } from '@/components/Money';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -26,7 +27,7 @@ import { useUserId } from '@/features/auth/AuthProvider';
 import type { Category, TemplateRow, TransactionRow } from '@/features/data/mappers';
 import { useCards } from '@/features/cards/data';
 import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
-import { addExpense, addIncome, deleteManualTx } from '@/features/data/txMutations';
+import { addExpense, addIncome, deleteManualTx, type TxFx } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
@@ -55,6 +56,8 @@ const MSI_OPTIONS = [0, 3, 6, 9, 12, 18, 24] as const;
 
 interface Draft {
   amount: Cents;
+  /** Capturado en otra moneda (amount ya está en pesos) */
+  fx?: TxFx | null;
   category: Category;
   templateId: string | null;
   via: 'categoria' | 'atajo';
@@ -99,6 +102,7 @@ export default function Agregar() {
   const [msiMonths, setMsiMonths] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fxCapture = useFxCapture();
 
   const shortcuts = useMemo(
     () =>
@@ -146,6 +150,7 @@ export default function Agregar() {
     setWarning(null);
     setCardId(null);
     setMsiMonths(0);
+    fxCapture.resetRate();
   };
 
   const commit = async (draft: Draft, exceeded: boolean) => {
@@ -162,6 +167,7 @@ export default function Agregar() {
         date,
         cardId: draft.cardId,
         msiMonths: draft.msiMonths,
+        fx: draft.fx ?? null,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       track('expense_added', {
@@ -171,6 +177,7 @@ export default function Agregar() {
         with_note: note.trim() !== '',
         card: draft.cardId !== null,
         msi: draft.msiMonths >= 2,
+        currency: draft.fx?.currency ?? 'MXN',
       });
       setSaved({ tx, label: draft.category.name });
       setSavedIncome(null);
@@ -201,9 +208,15 @@ export default function Agregar() {
       setError('Primero escribe el monto.');
       return;
     }
+    const mxn = fxCapture.mxn(amount);
+    if (mxn === null || mxn <= 0) {
+      setError('Escribe el tipo de cambio.');
+      return;
+    }
     setSaved(null);
     tryAdd({
-      amount,
+      amount: mxn,
+      fx: fxCapture.fx(amount),
       category,
       templateId: resolveTemplate(category),
       via: 'categoria',
@@ -243,13 +256,25 @@ export default function Agregar() {
       setError('Elige qué tipo de ingreso es.');
       return;
     }
+    const mxn = fxCapture.mxn(amount);
+    if (mxn === null || mxn <= 0) {
+      setError('Escribe el tipo de cambio.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      await addIncome({ userId, periodId: period.id, amount, tag, note: note || null });
+      await addIncome({
+        userId,
+        periodId: period.id,
+        amount: mxn,
+        tag,
+        note: note || null,
+        fx: fxCapture.fx(amount),
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       setSaved(null);
-      setSavedIncome(amount);
+      setSavedIncome(mxn);
       setSavedIncomeTag(tag);
       reset();
       setIncomeTag(null);
@@ -330,7 +355,9 @@ export default function Agregar() {
           }}
           autoFocus
           placeholder="0"
+          symbol={fxCapture.foreign === 'USD' ? 'US$' : fxCapture.foreign === 'EUR' ? '€' : '$'}
         />
+        <CurrencyPicker fx={fxCapture} amount={amount} />
 
         {warning ? (
           <Card style={{ gap: spacing.sm, borderColor: colors.warning }}>
@@ -361,7 +388,7 @@ export default function Agregar() {
 
         {tab === 'gasto' ? (
           <>
-            {shortcuts.length > 0 && !warning ? (
+            {shortcuts.length > 0 && !warning && !fxCapture.foreign ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}

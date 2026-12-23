@@ -23,7 +23,18 @@ import {
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
-import { displayStatus, dueChip, expenseImpact, formatShortDate } from '@/lib/finance';
+import {
+  displayStatus,
+  dueChip,
+  expenseImpact,
+  formatForeign,
+  formatRate,
+  formatShortDate,
+  parseRate,
+  rateInput,
+  toMxn,
+  type ForeignCurrency,
+} from '@/lib/finance';
 import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 import { spacing } from '@/theme';
@@ -46,7 +57,18 @@ function Detail({ tx }: { tx: TransactionRow }) {
   const categories = useCategories();
   const cs = useCurrentSummary();
   const money = useMoneyText();
-  const [amount, setAmount] = useState<number | null>(tx.amount);
+  // Movimiento en otra moneda: se edita el monto original y el tipo de cambio de ESTE movimiento
+  const foreign =
+    tx.currency && tx.original_amount !== null && tx.fx_rate_micro !== null
+      ? {
+          currency: tx.currency as ForeignCurrency,
+          original: tx.original_amount,
+          rate: tx.fx_rate_micro,
+        }
+      : null;
+  const [amount, setAmount] = useState<number | null>(foreign ? foreign.original : tx.amount);
+  const [rateText, setRateText] = useState(foreign ? rateInput(foreign.rate) : '');
+  const rateMicro = foreign ? parseRate(rateText) : null;
   const [note, setNote] = useState(tx.note ?? '');
   const [confirmOver, setConfirmOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -107,7 +129,19 @@ function Detail({ tx }: { tx: TransactionRow }) {
       setError('El monto no puede quedar vacío.');
       return;
     }
+    if (foreign && !rateMicro) {
+      setError('Revisa el tipo de cambio.');
+      return;
+    }
     run(async () => {
+      if (foreign && rateMicro) {
+        await updateTx(
+          tx.id,
+          { amount: toMxn(amount, rateMicro), note: note.trim() || null },
+          { currency: foreign.currency, originalAmount: amount, rateMicro },
+        );
+        return;
+      }
       await updateTx(tx.id, { amount, note: note.trim() || null });
       if (isBill) await reestimateBills(tx.template_id);
     });
@@ -146,6 +180,11 @@ function Detail({ tx }: { tx: TransactionRow }) {
           <T variant="caption">{formatShortDate(tx.date)}</T>
         </Row>
         {cat ? <T variant="caption">{cat.name}</T> : null}
+        {foreign ? (
+          <T variant="caption">
+            {formatForeign(foreign.original, foreign.currency)} × {formatRate(foreign.rate)}
+          </T>
+        ) : null}
       </Card>
 
       {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
@@ -154,11 +193,13 @@ function Detail({ tx }: { tx: TransactionRow }) {
         <>
           <MoneyInput
             label={
-              isBill && isPending
-                ? 'Monto del recibo (estimado)'
-                : isPending
-                  ? 'Monto a pagar'
-                  : 'Monto'
+              foreign
+                ? `Monto (${foreign.currency})`
+                : isBill && isPending
+                  ? 'Monto del recibo (estimado)'
+                  : isPending
+                    ? 'Monto a pagar'
+                    : 'Monto'
             }
             value={amount}
             onChange={(v) => {
@@ -166,7 +207,23 @@ function Detail({ tx }: { tx: TransactionRow }) {
               setConfirmOver(false);
             }}
             allowNegative={tx.type === 'ajuste'}
+            symbol={foreign ? (foreign.currency === 'USD' ? 'US$' : '€') : undefined}
           />
+          {foreign ? (
+            <Field
+              label="Tipo de cambio"
+              value={rateText}
+              onChangeText={setRateText}
+              keyboardType="decimal-pad"
+              maxLength={10}
+              error={rateMicro ? undefined : 'Revisa el tipo de cambio'}
+              hint={
+                amount && rateMicro
+                  ? `Son ${money(toMxn(amount, rateMicro))} en pesos`
+                  : 'Si tu banco te cobró otro, cámbialo aquí.'
+              }
+            />
+          ) : null}
           <Field label="Nota (opcional)" value={note} onChangeText={setNote} maxLength={200} />
         </>
       ) : null}

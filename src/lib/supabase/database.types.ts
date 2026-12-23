@@ -97,6 +97,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"exchange_rates": {
+                  Row: {
+                    "created_at": string,"currency": string,"date": string,"rate_micro": number,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"currency": string,"date": string,"rate_micro": number,"source"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"currency"?: string,"date"?: string,"rate_micro"?: number,"source"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"expense_groups": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"user_id": string
@@ -207,14 +221,14 @@ isOneToOne: false
                   ]
                 },"transactions": {
                   Row: {
-                    "amount": number,"card_id": string | null,"card_kind": string | null,"card_statement": string | null,"category_id": string | null,"created_at": string,"date": string,"dedupe_key": string | null,"id": string,"income_tag": Database["public"]['Enums']["income_tag"] | null,"msi_months": number | null,"note": string | null,"paid_at": string | null,"period_id": string,"status": Database["public"]['Enums']["transaction_status"],"template_id": string | null,"type": Database["public"]['Enums']["transaction_type"],"updated_at": string,"user_id": string
+                    "amount": number,"card_id": string | null,"card_kind": string | null,"card_statement": string | null,"category_id": string | null,"created_at": string,"currency": string | null,"date": string,"dedupe_key": string | null,"fx_rate_micro": number | null,"id": string,"income_tag": Database["public"]['Enums']["income_tag"] | null,"msi_months": number | null,"note": string | null,"original_amount": number | null,"paid_at": string | null,"period_id": string,"status": Database["public"]['Enums']["transaction_status"],"template_id": string | null,"type": Database["public"]['Enums']["transaction_type"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"card_id"?: string | null,"card_kind"?: string | null,"card_statement"?: string | null,"category_id"?: string | null,"created_at"?: string,"date": string,"dedupe_key"?: string | null,"id"?: string,"income_tag"?: Database["public"]['Enums']["income_tag"] | null,"msi_months"?: number | null,"note"?: string | null,"paid_at"?: string | null,"period_id": string,"status"?: Database["public"]['Enums']["transaction_status"],"template_id"?: string | null,"type": Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id": string
+                    "amount": number,"card_id"?: string | null,"card_kind"?: string | null,"card_statement"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string | null,"date": string,"dedupe_key"?: string | null,"fx_rate_micro"?: number | null,"id"?: string,"income_tag"?: Database["public"]['Enums']["income_tag"] | null,"msi_months"?: number | null,"note"?: string | null,"original_amount"?: number | null,"paid_at"?: string | null,"period_id": string,"status"?: Database["public"]['Enums']["transaction_status"],"template_id"?: string | null,"type": Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "amount"?: number,"card_id"?: string | null,"card_kind"?: string | null,"card_statement"?: string | null,"category_id"?: string | null,"created_at"?: string,"date"?: string,"dedupe_key"?: string | null,"id"?: string,"income_tag"?: Database["public"]['Enums']["income_tag"] | null,"msi_months"?: number | null,"note"?: string | null,"paid_at"?: string | null,"period_id"?: string,"status"?: Database["public"]['Enums']["transaction_status"],"template_id"?: string | null,"type"?: Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id"?: string
+                    "amount"?: number,"card_id"?: string | null,"card_kind"?: string | null,"card_statement"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string | null,"date"?: string,"dedupe_key"?: string | null,"fx_rate_micro"?: number | null,"id"?: string,"income_tag"?: Database["public"]['Enums']["income_tag"] | null,"msi_months"?: number | null,"note"?: string | null,"original_amount"?: number | null,"paid_at"?: string | null,"period_id"?: string,"status"?: Database["public"]['Enums']["transaction_status"],"template_id"?: string | null,"type"?: Database["public"]['Enums']["transaction_type"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

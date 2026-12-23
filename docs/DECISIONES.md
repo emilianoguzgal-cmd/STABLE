@@ -208,3 +208,15 @@ Cada decisión que el documento original no definía, con la razón.
 131. **"Lo que más cambió"** = las 3 categorías con mayor cambio en pesos (subida o bajada) en esa comparación.
 132. **Predicción de recibos** reutiliza el estimado de recibos variables: mismo bimestre del año pasado → últimos 3 recibos → monto capturado, y dice de dónde salió.
 133. **Gráficas propias con react-native-svg** (ya instalada, funciona en Expo Go): una serie, un tono (el azul de enlaces), el mes resaltado en fuerte; al tocar una barra se ve su monto.
+
+### Multimoneda
+
+134. **`amount` siempre en centavos de peso**: lo que se captura en USD/EUR se convierte al guardar. Así todos los totales, el Saldo libre y el historial siguen igual y nunca se recalculan.
+135. **Tipo de cambio como entero** en millonésimas (`fx_rate_micro`), conversión con BigInt y redondeo al centavo (mitad lejos de cero). Rango válido 0–500 pesos por unidad.
+136. **Se guarda el tipo de cambio usado en cada movimiento**. Editarlo después cambia solo ese movimiento (y su monto en pesos).
+137. **Banxico**: series SIE `SF43718` (FIX dólar) y `SF46410` (euro), endpoint `/datos/oportuno`, header `Bmx-Token`. Se guarda el dato más reciente válido de cada serie ("N/E" se ignora).
+138. **La lectura de Banxico vive en `supabase/functions/_shared/banxico.ts`** sin dependencias, para que la Edge Function (Deno) y la app usen y prueben el mismo código.
+139. **`exchange_rates` es de solo lectura para la app** (RLS); escribe la función con la llave de servicio. El token va en los secretos de Supabase.
+140. **Sin tipo de cambio guardado se escribe a mano**: la función Pro funciona aunque aún no esté el token.
+141. **Los atajos se ocultan al capturar en otra moneda** (sus montos son en pesos).
+142. **La función se programa desde el panel (Integrations → Cron)** y no con una migración, para no poner llaves en SQL.
