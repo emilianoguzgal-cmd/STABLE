@@ -146,3 +146,13 @@ Cada decisión que el documento original no definía, con la razón.
 - Del PDF no se copió: "Pendiente" en rojo, menú lateral, cuadrícula de 12 meses, dona de gastos ni encabezado alto fuera de Inicio.
 - Si no se puede leer el perfil (sin conexión) se muestra un error con "Reintentar" en vez del onboarding.
 - Con montos ocultos también se tapan los montos dentro de textos y el color rojo.
+
+## Funciones Pro (diciembre 2026)
+
+### Planes
+
+92. **Configuración única en `src/lib/planConfig.ts`**: límites gratis (`maxActiveGoals: 2`), funciones Pro con su título y descripción, y precios en centavos. `src/lib/plan.ts` expone `usePlan()`; la fuente del plan es una sola función (`usePlanSource`) para cambiarla por RevenueCat.
+93. **Canal "preview" detectado al publicar**: en Expo Go `Updates.channel` siempre es `null`, así que `app.config.js` escribe `extra.stablCanal = "preview"` cuando corre `npm run publicar`. Sin eso (build de tienda) no existe "Simular Pro" y el plan es gratis.
+94. **"Simular Pro" se guarda en el teléfono** (AsyncStorage), no en la base: es solo para probar.
+95. **Lo bloqueado se ve, pero no estorba**: las pantallas Pro muestran una tarjeta con qué hacen y "Conocer Pro"; las entradas Pro en listas llevan una etiqueta "Pro". Nada gratis se oculta ni se interrumpe con ventanas.
+96. **Al quitar Pro los datos se conservan** (tarjetas, gastos anuales…); solo se dejan de mostrar y de contar.

@@ -65,6 +65,7 @@ export default function AppLayout() {
         options={{ ...header, title: 'Revisión semanal', presentation: 'modal' }}
       />
       <Stack.Screen name="suscripciones" options={{ ...header, title: 'Suscripciones' }} />
+      <Stack.Screen name="pro" options={{ ...header, title: 'Planes', presentation: 'modal' }} />
     </Stack>
   );
 }

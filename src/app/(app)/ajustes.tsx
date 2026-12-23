@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Switch, View } from 'react-native';
 
 import {
   Banner,
@@ -22,6 +22,7 @@ import {
 import { deleteAccount, exportCsv } from '@/features/account/service';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
+import { usePlanControls } from '@/lib/plan';
 import { useTheme, type ThemeMode } from '@/theme';
 import { spacing } from '@/theme';
 
@@ -58,6 +59,7 @@ export default function Ajustes() {
   const { signOut, session } = useAuth();
   const { mode, setMode, colors } = useTheme();
   const profile = useProfile();
+  const planControls = usePlanControls();
   const [exporting, setExporting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteText, setDeleteText] = useState('');
@@ -99,6 +101,33 @@ export default function Ajustes() {
   return (
     <Screen edges={[]}>
       {msg ? <Banner tone="warning" icon="alert-circle" title={msg} /> : null}
+
+      <LinkList
+        items={[
+          {
+            title: planControls.plan === 'pro' ? 'STABL Pro' : 'Conocer STABL Pro',
+            subtitle: planControls.plan === 'pro' ? 'Activo' : 'Tarjetas, MSI, análisis y más',
+            icon: 'sparkles-outline',
+            href: '/pro',
+          },
+        ]}
+      />
+      {planControls.canSimulate ? (
+        <Card>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontWeight: '700' }}>Simular Pro</T>
+              <T variant="caption">Solo en pruebas. No cobra nada.</T>
+            </View>
+            <Switch
+              value={planControls.simulatePro}
+              onValueChange={planControls.setSimulatePro}
+              trackColor={{ true: colors.link, false: colors.inputBorder }}
+              accessibilityLabel="Simular Pro"
+            />
+          </Row>
+        </Card>
+      ) : null}
 
       <SectionTitle>Tu dinero</SectionTitle>
       <LinkList

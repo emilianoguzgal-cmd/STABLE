@@ -15,6 +15,7 @@ import { useProfile } from '@/features/data/queries';
 import { PrivacyProvider } from '@/features/privacy';
 import { LockProvider, useLock } from '@/features/security/LockProvider';
 import { initAnalytics } from '@/lib/analyticsClient';
+import { PlanProvider } from '@/lib/plan';
 import { isSupabaseConfigured } from '@/lib/env';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -89,19 +90,21 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider>
-          {isSupabaseConfigured ? (
-            <QueryClientProvider client={queryClient}>
-              <AuthProvider>
-                <PrivacyProvider>
-                  <RootNavigator />
-                </PrivacyProvider>
-              </AuthProvider>
-            </QueryClientProvider>
-          ) : (
-            <ConfigMissing />
-          )}
-        </ThemeProvider>
+        <PlanProvider>
+          <ThemeProvider>
+            {isSupabaseConfigured ? (
+              <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                  <PrivacyProvider>
+                    <RootNavigator />
+                  </PrivacyProvider>
+                </AuthProvider>
+              </QueryClientProvider>
+            ) : (
+              <ConfigMissing />
+            )}
+          </ThemeProvider>
+        </PlanProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
