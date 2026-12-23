@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { LoadState } from '@/components/LoadState';
 import { Money } from '@/components/Money';
 import {
+  Button,
   Card,
   CategoryIcon,
   Chip,
@@ -46,6 +47,7 @@ import {
   totalOf,
   type Insight,
 } from '@/lib/finance';
+import { useHasFeature } from '@/lib/plan';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 type View_ = 'calendario' | 'resumen' | 'movimientos';
@@ -59,6 +61,7 @@ const INSIGHT_ICON: Record<Insight['kind'], 'trending-up' | 'alert-circle' | 'ti
 
 export default function Historial() {
   const router = useRouter();
+  const isPro = useHasFeature('analisis');
   const mask = useMaskMoney();
   const { colors } = useTheme();
   const profile = useProfile();
@@ -152,7 +155,16 @@ export default function Historial() {
 
   return (
     <Screen>
-      <T variant="title">Historial</T>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T variant="title">Historial</T>
+        <Button
+          title="Análisis"
+          icon={isPro ? 'analytics' : 'lock-closed'}
+          small
+          variant="secondary"
+          onPress={() => router.push('/analisis')}
+        />
+      </Row>
       <Row style={{ justifyContent: 'space-between' }}>
         <IconButton
           icon="chevron-back"

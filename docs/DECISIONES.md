@@ -197,3 +197,14 @@ Cada decisión que el documento original no definía, con la razón.
 123. **Quitar un gasto anual** regresa lo apartado y lo desactiva (su historial se queda).
 124. **Reparto de aguinaldo/PTU**: se ofrece al guardar un ingreso con esa etiqueta. Cada parte se aparta en una meta: deudas → "Para tarjetas y deudas", colchón → "Colchón", metas → la meta elegida (o "Mis metas" si no hay). "Gusto" se queda libre. Las metas se reutilizan si ya existen.
 125. **Porcentajes en pasos de 5%**; nunca suman más de 100%. Lo no asignado y los centavos de redondeo se quedan libres.
+
+### Metas ilimitadas y análisis
+
+126. **Límite gratis = metas activas** (no archivadas), leído de `FREE_LIMITS.maxActiveGoals` (2). Al llegar al límite el botón "Nueva" lleva a Planes y la pantalla de nueva meta muestra el bloqueo. Las metas que ya existen nunca se bloquean; el reparto (Pro) puede crear metas.
+127. **Análisis desde Historial** (botón "Análisis"), en una pantalla propia.
+128. **Gasto = gasto de categoría pagado**: cuentan las compras con tarjeta, no el pago de la tarjeta (no se cuenta doble).
+129. **Tendencia de 6 meses por mes de calendario** (no por periodo), para que quincenal y mensual se lean igual. El promedio usa solo los meses con gasto y se redondea a pesos.
+130. **Comparación justa**: esta quincena/mes hasta hoy contra los mismos primeros días del periodo anterior.
+131. **"Lo que más cambió"** = las 3 categorías con mayor cambio en pesos (subida o bajada) en esa comparación.
+132. **Predicción de recibos** reutiliza el estimado de recibos variables: mismo bimestre del año pasado → últimos 3 recibos → monto capturado, y dice de dónde salió.
+133. **Gráficas propias con react-native-svg** (ya instalada, funciona en Expo Go): una serie, un tono (el azul de enlaces), el mes resaltado en fuerte; al tocar una barra se ve su monto.

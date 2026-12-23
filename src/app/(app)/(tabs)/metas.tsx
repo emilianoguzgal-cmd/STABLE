@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
+import { ProLocked } from '@/components/ProLocked';
 import { Money } from '@/components/Money';
 import {
   Button,
@@ -27,6 +28,8 @@ import {
   perPeriodContribution,
   todayIn,
 } from '@/lib/finance';
+import { usePlan } from '@/lib/plan';
+import { FREE_LIMITS, canAddGoal } from '@/lib/planConfig';
 import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function Metas() {
@@ -36,19 +39,37 @@ export default function Metas() {
   const goals = useGoals();
   const movements = useGoalMovements();
   const profile = useProfile();
+  const plan = usePlan();
   if (!goals.data || !movements.data || !profile.data) return <LoadState />;
 
   const config = periodConfigOf(profile.data);
   const today = todayIn(profile.data.timezone);
   const movs = movements.data.map(toGoalMovement);
   const active = goals.data.filter((g) => !g.is_archived);
+  const canAdd = canAddGoal(plan, active.length);
 
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="title">Metas</T>
-        <Button title="Nueva" icon="add" small onPress={() => router.push('/meta/nueva')} />
+        <Button
+          title="Nueva"
+          icon={canAdd ? 'add' : 'lock-closed'}
+          small
+          onPress={() =>
+            canAdd
+              ? router.push('/meta/nueva')
+              : router.push({ pathname: '/pro', params: { de: 'metasIlimitadas' } })
+          }
+        />
       </Row>
+      {!canAdd ? (
+        <ProLocked
+          feature="metasIlimitadas"
+          compact
+          body={`Con el plan gratis tienes hasta ${FREE_LIMITS.maxActiveGoals} metas activas.`}
+        />
+      ) : null}
       {active.length === 0 ? (
         <Card>
           <EmptyState

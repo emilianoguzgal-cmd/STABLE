@@ -17,3 +17,4 @@ export * from './cards';
 export * from './affordability';
 export * from './projection';
 export * from './annual';
+export * from './analysis';
