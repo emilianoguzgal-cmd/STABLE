@@ -250,3 +250,10 @@ Cada decisión que el documento original no definía, con la razón.
 164. **Al cerrar sesión se borran la cola y el caché del celular**, porque eran de esa cuenta. Si hay cambios sin subir, el aviso de "Cerrar sesión" lo dice antes.
 165. **Primera vez sin internet** (todavía sin nada guardado): "Sin conexión. Conéctate una vez para traer tus datos." en lugar de un error o del onboarding.
 166. **Límite conocido**: si cambia la quincena sin internet, lo registrado queda en la última quincena guardada hasta que la app se conecte y cree la nueva. Es raro (hay que estar sin conexión justo en el cambio) y el monto no se pierde.
+167. **Búsqueda en Historial**: la barra está arriba del Historial y, al escribir o filtrar, los resultados reemplazan la vista de la quincena. Busca en los movimientos guardados de los últimos 13 meses (la misma lista que ya se guarda en el celular), así que funciona sin internet.
+168. **Solo movimientos hechos** (pagados) y ajustes de saldo. Lo pendiente vive en "Por pagar" y lo descartado no cuenta.
+169. **Tipos**: "Gastos" = gastos del día a día y presupuestos; "Pagos" = gastos fijos, recibos y pagos de tarjeta; "Ingresos". Un ajuste de saldo no es de ningún tipo (sale solo sin filtro de tipo).
+170. **El texto se busca sin acentos ni mayúsculas** en el nombre, la nota y la categoría. Con varias palabras, deben aparecer todas.
+171. **Total = ingresos menos gastos y pagos**, con signo (+$ / −$), en pesos (los movimientos en USD/EUR cuentan con su monto en pesos).
+172. **Fecha**: "Esta quincena", "Este mes" o "Rango" con dos fechas escritas dd/mm/aaaa (no hay selector de fecha en Expo Go sin agregar librerías). Un rango al revés se corrige solo.
+173. **Las compras con tarjeta hechas sin internet** también se ven en Tarjetas antes de subir.

@@ -19,3 +19,4 @@ export * from './projection';
 export * from './annual';
 export * from './analysis';
 export * from './fx';
+export * from './search';

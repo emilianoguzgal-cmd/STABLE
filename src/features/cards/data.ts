@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { withPending } from '@/features/offline/runtime';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { TransactionRow } from '@/features/data/mappers';
 import {
@@ -44,15 +45,20 @@ export function useCardTransactions() {
     queryKey: cardKeys.cardTx,
     enabled: !!userId,
     queryFn: async (): Promise<TransactionRow[]> =>
-      must(
-        await supabase
-          .from('transactions')
-          .select('*')
-          .not('card_id', 'is', null)
-          .neq('status', 'descartado')
-          .order('date', { ascending: true })
-          .limit(5000),
-      ),
+      // + compras con tarjeta hechas sin internet que aún no suben
+      withPending(
+        'transactions',
+        must(
+          await supabase
+            .from('transactions')
+            .select('*')
+            .not('card_id', 'is', null)
+            .neq('status', 'descartado')
+            .order('date', { ascending: true })
+            .limit(5000),
+        ),
+        (r) => r.card_id !== null,
+      ).filter((r) => r.card_id !== null && r.status !== 'descartado'),
   });
 }
 

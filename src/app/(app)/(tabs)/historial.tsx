@@ -29,14 +29,19 @@ import {
   usePeriods,
   usePeriodTransactions,
   useProfile,
+  useRecentTransactions,
   useTemplates,
 } from '@/features/data/queries';
+import { FilterPanel, SearchBar, SearchResults } from '@/features/history/HistorySearch';
 import { useMaskMoney } from '@/features/privacy';
 import {
   buildInsights,
   dailyTotals,
   dayOfWeek,
   displayStatus,
+  EMPTY_FILTERS,
+  getPeriodForDate,
+  hasActiveSearch,
   formatRange,
   formatShortDate,
   goalBalance,
@@ -46,6 +51,7 @@ import {
   todayIn,
   totalOf,
   type Insight,
+  type SearchFilters,
 } from '@/lib/finance';
 import { useHasFeature } from '@/lib/plan';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
@@ -73,6 +79,17 @@ export default function Historial() {
   const [index, setIndex] = useState(0);
   const [view, setView] = useState<View_>('resumen');
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Búsqueda: en lo guardado de los últimos 13 meses (funciona sin internet)
+  const recent = useRecentTransactions();
+  const searching = hasActiveSearch(filters);
+  const searchContext = useMemo(() => {
+    if (!profile.data) return null;
+    const today = todayIn(profile.data.timezone);
+    const cur = getPeriodForDate(periodConfigOf(profile.data), today);
+    return { today, period: { start: cur.start, end: cur.end } };
+  }, [profile.data]);
 
   const list = useMemo(() => {
     const today = todayIn(profile.data?.timezone);
@@ -153,18 +170,8 @@ export default function Historial() {
     else byDay.push({ date: t.date, items: [t] });
   }
 
-  return (
-    <Screen>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <T variant="title">Historial</T>
-        <Button
-          title="Análisis"
-          icon={isPro ? 'analytics' : 'lock-closed'}
-          small
-          variant="secondary"
-          onPress={() => router.push('/analisis')}
-        />
-      </Row>
+  const periodViews = (
+    <>
       <Row style={{ justifyContent: 'space-between' }}>
         <IconButton
           icon="chevron-back"
@@ -465,6 +472,53 @@ export default function Historial() {
           ))
         )
       ) : null}
+    </>
+  );
+
+  return (
+    <Screen>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T variant="title">Historial</T>
+        <Button
+          title="Análisis"
+          icon={isPro ? 'analytics' : 'lock-closed'}
+          small
+          variant="secondary"
+          onPress={() => router.push('/analisis')}
+        />
+      </Row>
+      <SearchBar
+        filters={filters}
+        onChange={setFilters}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((o) => !o)}
+      />
+      {filtersOpen ? (
+        <FilterPanel
+          filters={filters}
+          onChange={setFilters}
+          categories={categories.data}
+          periodNoun={periodNoun(periodConfigOf(profile.data))}
+          onDone={() => setFiltersOpen(false)}
+        />
+      ) : null}
+      {searching ? (
+        recent.data && searchContext ? (
+          <SearchResults
+            filters={filters}
+            onChange={setFilters}
+            transactions={recent.data}
+            templates={templates.data}
+            categories={categories.data}
+            context={searchContext}
+            periodNoun={periodNoun(periodConfigOf(profile.data))}
+          />
+        ) : (
+          <LoadState />
+        )
+      ) : (
+        periodViews
+      )}
     </Screen>
   );
 }

@@ -43,6 +43,7 @@ registerCacheRule('transactions', ['transactions'], (key) => {
   }
   if (key[1] === 'one') return { one: String(key[2]) };
   if (key[1] === 'recent') return { list: () => true };
+  if (key[1] === 'cards') return { list: (r: { card_id?: string | null }) => !!r.card_id };
   return { list: () => false };
 });
 registerCacheRule('goal_movements', ['goalMovements'], () => ({ list: () => true }));
