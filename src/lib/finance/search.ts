@@ -230,3 +230,20 @@ export function parseDayInput(text: string): ISODate | null {
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
   return toISODate(year, month, day);
 }
+
+/**
+ * Propiedades del evento search_used: solo QUÉ filtros se usaron (sí/no y cuántos).
+ * Nunca el texto buscado, montos, categorías ni tarjetas.
+ */
+export function searchEventProps(f: SearchFilters): Record<string, boolean | number> {
+  const used = {
+    text: f.text.trim() !== '',
+    category: f.categoryIds.length > 0,
+    kind: f.kinds.length > 0,
+    date: f.date !== null,
+    range: f.min !== null || f.max !== null,
+    card: f.cardId !== null,
+    currency: f.currency !== null,
+  };
+  return { ...used, filters: Object.values(used).filter(Boolean).length };
+}

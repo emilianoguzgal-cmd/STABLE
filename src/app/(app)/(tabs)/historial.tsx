@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
@@ -42,6 +42,7 @@ import {
   EMPTY_FILTERS,
   getPeriodForDate,
   hasActiveSearch,
+  searchEventProps,
   formatRange,
   formatShortDate,
   goalBalance,
@@ -53,6 +54,7 @@ import {
   type Insight,
   type SearchFilters,
 } from '@/lib/finance';
+import { track } from '@/lib/analytics';
 import { useHasFeature } from '@/lib/plan';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
@@ -85,6 +87,12 @@ export default function Historial() {
   // Búsqueda: en lo guardado de los últimos 13 meses (funciona sin internet)
   const recent = useRecentTransactions();
   const searching = hasActiveSearch(filters);
+  // Analítica: un evento por búsqueda (cuando deja de escribir), solo qué filtros se usaron
+  useEffect(() => {
+    if (!searching) return;
+    const t = setTimeout(() => track('search_used', searchEventProps(filters)), 1500);
+    return () => clearTimeout(t);
+  }, [filters, searching]);
   const searchContext = useMemo(() => {
     if (!profile.data) return null;
     const today = todayIn(profile.data.timezone);

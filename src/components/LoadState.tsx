@@ -97,3 +97,25 @@ function hasFailed(qc: ReturnType<typeof useQueryClient>): boolean {
     .findAll({ type: 'active' })
     .some((q) => q.state.status === 'error' && q.state.data === undefined);
 }
+
+/** Pantalla cuando algo falla al dibujar (ErrorBoundary). Tus datos no se pierden. */
+export function CrashState({ onRetry }: { onRetry: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        padding: spacing.xl,
+        backgroundColor: colors.background,
+      }}
+    >
+      <EmptyState
+        icon="alert-circle"
+        title="Algo salió mal"
+        body="Tus datos están a salvo. Intenta otra vez."
+      />
+      <Button title="Reintentar" icon="refresh" onPress={onRetry} />
+    </View>
+  );
+}

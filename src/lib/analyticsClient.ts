@@ -1,6 +1,8 @@
 import PostHog from 'posthog-react-native';
 
-import { setAnalyticsSink } from './analytics';
+import { onSynced } from '@/features/offline/runtime';
+
+import { setAnalyticsSink, track } from './analytics';
 import { env, isAnalyticsEnabled } from './env';
 
 let client: PostHog | null = null;
@@ -16,12 +18,16 @@ export function initAnalytics(): void {
       host: env.posthogHost,
       captureAppLifecycleEvents: false,
       enableSessionReplay: false,
-      // Solo los 6 eventos definidos; sin propiedades automáticas de pantalla
+      // Solo los eventos definidos en analytics.ts; sin propiedades automáticas de pantalla
       persistence: 'file',
     });
     const c = client;
     setAnalyticsSink((event, props) => {
       c.capture(event, props);
+    });
+    // Cambios hechos sin internet que ya se subieron (solo conteos)
+    onSynced((r) => {
+      if (r.afterOffline) track('offline_sync', { sent: r.sent, rejected: r.rejected });
     });
   } catch {
     client = null;

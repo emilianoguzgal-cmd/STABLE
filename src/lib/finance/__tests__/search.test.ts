@@ -227,3 +227,38 @@ describe('fechas escritas a mano', () => {
     expect(normalize('  Súper Ñandú ')).toBe('super nandu');
   });
 });
+
+describe('evento search_used (sin texto ni montos)', () => {
+  it('solo dice qué tipo de filtros se usaron', () => {
+    const { searchEventProps } = jest.requireActual<typeof import('../search')>('../search');
+    expect(searchEventProps(EMPTY_FILTERS_FOR_EVENT())).toEqual({
+      text: false,
+      category: false,
+      kind: false,
+      date: false,
+      range: false,
+      card: false,
+      currency: false,
+      filters: 0,
+    });
+    const p = searchEventProps({
+      ...EMPTY_FILTERS_FOR_EVENT(),
+      text: 'oxxo',
+      min: pesos(100),
+      categoryIds: ['a', 'b'],
+    });
+    expect(p).toMatchObject({ text: true, range: true, category: true, filters: 3 });
+    expect(JSON.stringify(p)).not.toMatch(/oxxo|10000/);
+  });
+});
+
+function EMPTY_FILTERS_FOR_EVENT() {
+  return { ...jest.requireActual<typeof import('../search')>('../search').EMPTY_FILTERS };
+}
+
+it('las propiedades pasan el filtro de privacidad de la analítica', () => {
+  const { sanitizeProps } = jest.requireActual<typeof import('../../analytics')>('../../analytics');
+  const { searchEventProps } = jest.requireActual<typeof import('../search')>('../search');
+  const p = searchEventProps(EMPTY_FILTERS_FOR_EVENT());
+  expect(Object.keys(sanitizeProps(p))).toEqual(Object.keys(p));
+});

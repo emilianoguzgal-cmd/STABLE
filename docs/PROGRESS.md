@@ -55,3 +55,10 @@ El botón aparece solo cuando Google ya está activado.
 | 6. Guía de la primera vez (6 pruebas; probada en web: avanzar, saltar, una sola vez, ver otra vez) | ✅ |
 | 7. Guía de Pro (3 pruebas; probada en web: se abre al simular Pro, Probar, Salir, ver otra vez) | ✅ |
 | 8. Accesibilidad (lista por pantalla en docs/ACCESIBILIDAD.md; 256 pruebas de contraste + montos en palabras) | ✅ |
+| 9. Analítica y errores (offline_sync, search_used, budget_alert + Sentry con limpieza de datos; 6 pruebas) | ✅ código listo · faltan la llave de PostHog y el DSN de Sentry (tú) |
+
+## Lo que tienes que hacer tú (Paquete 3)
+
+- **PostHog**: crea la llave y ponla en `.env` y en expo.dev (entorno preview). Pasos en [docs/ANALITICA_Y_ERRORES.md](ANALITICA_Y_ERRORES.md).
+- **Sentry**: crea la cuenta gratis, el proyecto React Native y copia el DSN a los mismos dos lugares. Mismo documento.
+- Después: `npm run publicar`, o pídemelo.

@@ -137,7 +137,12 @@ outbox.subscribe((ops) => setStatus({ pending: pendingCount(ops) }));
 export interface SyncReport {
   sent: number;
   rejected: number;
+  /** true si eran cambios que esperaron a que volviera el internet */
+  afterOffline: boolean;
 }
+
+/** Hubo cambios guardados sin internet que todavía no se suben. */
+let waitedOffline = false;
 
 const syncListeners = new Set<(r: SyncReport) => void>();
 
@@ -150,7 +155,11 @@ export function onSynced(fn: (r: SyncReport) => void): () => void {
 /** Sube lo pendiente si hay internet y sesión. Seguro de llamar muchas veces. */
 export async function flushNow(): Promise<void> {
   await outbox.load();
-  if (outbox.size === 0 || !onlineManager.isOnline()) return;
+  if (outbox.size === 0) return;
+  if (!onlineManager.isOnline()) {
+    waitedOffline = true;
+    return;
+  }
   // Sin sesión la base rechazaría todo: mejor esperar a que haya sesión
   const { data } = await supabase.auth.getSession();
   if (!data.session) return;
@@ -159,7 +168,9 @@ export async function flushNow(): Promise<void> {
     const res = await outbox.flush((op) => executeOp(supabase, op, tasks));
     if (res.sent > 0 || res.rejected.length > 0) {
       await queryClient.invalidateQueries();
-      for (const fn of syncListeners) fn({ sent: res.sent, rejected: res.rejected.length });
+      const report = { sent: res.sent, rejected: res.rejected.length, afterOffline: waitedOffline };
+      if (outbox.size === 0) waitedOffline = false;
+      for (const fn of syncListeners) fn(report);
     }
     if (res.rejected.length > 0) setStatus({ rejected: status.rejected + res.rejected.length });
   } finally {

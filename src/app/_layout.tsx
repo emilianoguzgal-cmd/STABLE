@@ -12,7 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConfigMissing } from '@/components/ConfigMissing';
 import { LockScreen } from '@/components/LockScreen';
-import { ErrorState, OfflineFirstRun } from '@/components/LoadState';
+import { CrashState, ErrorState, OfflineFirstRun } from '@/components/LoadState';
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
@@ -21,13 +21,26 @@ import { OfflineProvider } from '@/features/offline/OfflineProvider';
 import { PrivacyProvider } from '@/features/privacy';
 import { LockProvider, useLock } from '@/features/security/LockProvider';
 import { initAnalytics } from '@/lib/analyticsClient';
+import { initCrashReporting, reportError } from '@/lib/crashReporting';
 import { PlanProvider } from '@/lib/plan';
 import { isSupabaseConfigured } from '@/lib/env';
 import { CACHE_MAX_AGE, queryClient } from '@/lib/queryClient';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+initCrashReporting();
 initAnalytics();
+
+/** Si una pantalla falla al dibujarse: se reporta (sin datos personales) y se ofrece reintentar. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+  return <CrashState onRetry={() => void retry()} />;
+}
 
 /** Los datos se guardan en el celular: sin internet se ven los últimos. */
 const persister = createAsyncStoragePersister({

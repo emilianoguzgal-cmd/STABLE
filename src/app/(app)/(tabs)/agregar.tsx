@@ -197,6 +197,7 @@ export default function Agregar() {
         msi: draft.msiMonths >= 2,
         currency: draft.fx?.currency ?? 'MXN',
       });
+      if (budgetCrossing) track('budget_alert', { level: budgetCrossing.level, via: 'app' });
       setSaved({ tx, label: draft.category.name, alert: budgetCrossing });
       setSavedIncome(null);
       reset();

@@ -13,7 +13,10 @@ export type AnalyticsEvent =
   | 'loan_created'
   | 'guide_completed'
   | 'pro_guide_completed'
-  | 'group_created';
+  | 'group_created'
+  | 'offline_sync'
+  | 'search_used'
+  | 'budget_alert';
 
 /** Solo propiedades no sensibles (tipos, conteos, banderas). */
 export type AnalyticsProps = Record<string, string | number | boolean>;
