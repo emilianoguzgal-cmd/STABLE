@@ -111,6 +111,8 @@ export function T({
   style,
   numberOfLines,
   align,
+  accessibilityLabel,
+  accessibilityRole,
 }: {
   children: ReactNode;
   variant?: TextVariant;
@@ -118,6 +120,8 @@ export function T({
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
   align?: TextStyle['textAlign'];
+  accessibilityLabel?: string;
+  accessibilityRole?: 'header' | 'text';
 }) {
   const { colors } = useTheme();
   const v: Record<TextVariant, TextStyle> = {
@@ -135,6 +139,8 @@ export function T({
   return (
     <Text
       numberOfLines={numberOfLines}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
       style={[
         { color: colors.text },
         v[variant],

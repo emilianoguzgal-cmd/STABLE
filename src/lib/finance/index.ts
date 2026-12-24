@@ -22,3 +22,4 @@ export * from './fx';
 export * from './search';
 export * from './budgetAlerts';
 export * from './loans';
+export * from './shared';

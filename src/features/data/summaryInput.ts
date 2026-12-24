@@ -33,6 +33,10 @@ export function buildSummaryInput(args: {
   loansNet?: Cents;
   /** Préstamos que debes con fecha dentro del periodo (lo que falta) */
   loansDue?: Cents;
+  /** Grupos compartidos */
+  sharedNet?: Cents;
+  sharedDue?: Cents;
+  sharedSpend?: { templateId: string | null; amount: Cents }[];
 }): SummaryInput {
   return {
     period: rangeOf(args.period),
@@ -53,5 +57,8 @@ export function buildSummaryInput(args: {
     annualNet: args.annualNet ?? 0,
     loansNet: args.loansNet ?? 0,
     loansDue: args.loansDue ?? 0,
+    sharedNet: args.sharedNet ?? 0,
+    sharedDue: args.sharedDue ?? 0,
+    sharedSpend: args.sharedSpend ?? [],
   };
 }

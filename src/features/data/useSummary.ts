@@ -3,6 +3,9 @@ import { useMemo } from 'react';
 import { useAnnualState } from '@/features/annual/data';
 import { duesFor, useCardsState } from '@/features/cards/data';
 import { loansForSummary, useLoans } from '@/features/loans/hooks';
+import { sharedForSummary } from '@/features/shared/data';
+import { useShared } from '@/features/shared/hooks';
+import { useAuth } from '@/features/auth/AuthProvider';
 import {
   computePeriodSummary,
   todayIn,
@@ -16,6 +19,7 @@ import { useHasFeature } from '@/lib/plan';
 import type { PeriodRow, Profile, TransactionRow } from './mappers';
 import { buildSummaryInput } from './summaryInput';
 import {
+  useCategories,
   useCurrentPeriodRow,
   useGoalMovements,
   usePeriodTransactions,
@@ -49,6 +53,9 @@ export function useCurrentSummary(): CurrentSummary {
   const annualPro = useHasFeature('gastosAnuales');
   const annual = useAnnualState(profile.data, period, today);
   const loans = useLoans();
+  const shared = useShared();
+  const categories = useCategories();
+  const { userId } = useAuth();
 
   return useMemo(() => {
     const loading =
@@ -59,7 +66,8 @@ export function useCurrentSummary(): CurrentSummary {
       movements.isLoading ||
       cards.loading ||
       annual.loading ||
-      loans.loading;
+      loans.loading ||
+      shared.loading;
     if (!profile.data || !period || !txs.data || !templates.data || !movements.data) {
       return { loading, transactions: [], today, cardDues: [] };
     }
@@ -77,6 +85,15 @@ export function useCurrentSummary(): CurrentSummary {
       annualNet: annual.netThisPeriod,
       annualDue: annualPro ? annual.due : 0,
       ...loansForSummary(loans, period.id, { start: period.start_date, end: period.end_date }),
+      // Solo tu parte cuenta en presupuestos; lo que pagaste por otros sale de la cuenta
+      ...sharedForSummary({
+        expenses: shared.expenses,
+        settlements: shared.settlements,
+        me: userId ?? '',
+        range: { start: period.start_date, end: period.end_date },
+        categories: categories.data ?? [],
+        templates: templates.data,
+      }),
     });
     return {
       loading,
@@ -103,6 +120,9 @@ export function useCurrentSummary(): CurrentSummary {
     annual,
     annualPro,
     loans,
+    shared,
+    categories.data,
+    userId,
     today,
   ]);
 }

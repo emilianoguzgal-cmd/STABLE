@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 
 import { loadLoansNet } from '../loans/data';
+import { loadSharedNet } from '../shared/data';
 
 import { periodConfigOf, type PeriodRow, type Profile } from './mappers';
 import { buildSummaryInput } from './summaryInput';
@@ -14,7 +15,8 @@ export async function loadPeriodSummary(
   period: PeriodRow,
   opts: { ignoreEstimate?: boolean; today?: string } = {},
 ): Promise<PeriodSummary> {
-  const [transactions, templates, movements, annualNet, loansNet] = await Promise.all([
+  const range = { start: period.start_date, end: period.end_date };
+  const [transactions, templates, movements, annualNet, loansNet, sharedNet] = await Promise.all([
     supabase.from('transactions').select('*').eq('period_id', period.id).then(must),
     supabase.from('expense_templates').select('*').then(must),
     supabase.from('goal_movements').select('*').eq('period_id', period.id).then(must),
@@ -27,6 +29,8 @@ export async function loadPeriodSummary(
     // Préstamos: lo prestado no es sobrante; lo que te prestaron sí está en la cuenta.
     // Lo que debes no se resta aquí: cuenta en "Por pagar" del periodo donde vence.
     loadLoansNet(period.id),
+    // Grupos: lo que pagaste por otros no es sobrante; lo que te liquidaron sí
+    loadSharedNet(profile.user_id, range),
   ]);
   return computePeriodSummary(
     buildSummaryInput({
@@ -39,6 +43,7 @@ export async function loadPeriodSummary(
       ignoreEstimate: opts.ignoreEstimate,
       annualNet,
       loansNet,
+      sharedNet,
     }),
   );
 }

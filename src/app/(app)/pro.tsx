@@ -25,6 +25,8 @@ const FREE_ITEMS = [
   'Gastos fijos, recibos y presupuestos',
   `Hasta ${freeGoalsLabel()}`,
   'Historial y revisión semanal',
+  'Préstamos y alertas de presupuesto',
+  '1 grupo compartido (partes iguales)',
   'Movimientos en CSV',
 ];
 

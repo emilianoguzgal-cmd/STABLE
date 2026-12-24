@@ -10,6 +10,8 @@ export type Plan = 'free' | 'pro';
 export const FREE_LIMITS = {
   /** Metas activas (no archivadas) que puede tener el plan gratis. */
   maxActiveGoals: 1,
+  /** Grupos compartidos activos (creados o a los que entraste). */
+  maxActiveGroups: 1,
 } as const;
 
 /** "1 meta activa" / "3 metas activas", según el límite gratis. */
@@ -83,6 +85,11 @@ export const PRO_FEATURES = {
     description: 'Elige colores para la app e íconos para tus categorías.',
     icon: 'color-palette-outline',
   },
+  compartidasPro: {
+    title: 'Compartidos Pro',
+    description: 'Grupos ilimitados, partes desiguales e historial del grupo.',
+    icon: 'people-outline',
+  },
 } as const satisfies Record<string, ProFeatureInfo>;
 
 export type ProFeature = keyof typeof PRO_FEATURES;
@@ -93,6 +100,11 @@ export function hasFeature(plan: Plan, _feature: ProFeature): boolean {
 
 export function canAddGoal(plan: Plan, activeGoals: number): boolean {
   return plan === 'pro' || activeGoals < FREE_LIMITS.maxActiveGoals;
+}
+
+/** Los grupos que ya tienes nunca se bloquean; solo se limita entrar o crear uno más. */
+export function canAddGroup(plan: Plan, activeGroups: number): boolean {
+  return plan === 'pro' || activeGroups < FREE_LIMITS.maxActiveGroups;
 }
 
 export function remainingFreeGoals(activeGoals: number): number {

@@ -5,6 +5,7 @@ import {
   useNotificationRouting,
   useNotificationScheduler,
 } from '@/features/notifications/useNotifications';
+import { useSharedRealtime } from '@/features/shared/hooks';
 import { useTheme } from '@/theme';
 
 /** Zona de la app (requiere sesión y onboarding). */
@@ -13,6 +14,7 @@ export default function AppLayout() {
   useAppSync();
   useNotificationRouting();
   useNotificationScheduler();
+  useSharedRealtime();
   const header = {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
@@ -82,6 +84,24 @@ export default function AppLayout() {
         options={{ ...header, title: 'Nuevo préstamo', presentation: 'modal' }}
       />
       <Stack.Screen name="prestamos/[id]" options={{ ...header, title: 'Préstamo' }} />
+      <Stack.Screen name="compartidos/index" options={{ ...header, title: 'Compartidos' }} />
+      <Stack.Screen
+        name="compartidos/nuevo"
+        options={{ ...header, title: 'Nuevo grupo', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="compartidos/unirse"
+        options={{ ...header, title: 'Entrar a un grupo', presentation: 'modal' }}
+      />
+      <Stack.Screen name="compartidos/[id]" options={{ ...header, title: 'Grupo' }} />
+      <Stack.Screen
+        name="compartidos/gasto"
+        options={{ ...header, title: 'Gasto compartido', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="compartidos/liquidar"
+        options={{ ...header, title: 'Liquidar', presentation: 'modal' }}
+      />
       <Stack.Screen name="exportar" options={{ ...header, title: 'Exportar' }} />
       <Stack.Screen name="analisis" options={{ ...header, title: 'Análisis' }} />
       <Stack.Screen name="anuales/index" options={{ ...header, title: 'Gastos anuales' }} />

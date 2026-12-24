@@ -3,6 +3,7 @@ import {
   PRO_FEATURES,
   PRO_PRICING,
   canAddGoal,
+  canAddGroup,
   freeGoalsLabel,
   hasFeature,
   remainingFreeGoals,
@@ -10,6 +11,13 @@ import {
 } from '../planConfig';
 
 describe('configuración de planes', () => {
+  it('gratis: 1 grupo compartido activo; Pro ilimitados', () => {
+    expect(FREE_LIMITS.maxActiveGroups).toBe(1);
+    expect(canAddGroup('free', 0)).toBe(true);
+    expect(canAddGroup('free', 1)).toBe(false);
+    expect(canAddGroup('pro', 9)).toBe(true);
+  });
+
   it('el plan gratis permite 1 meta activa', () => {
     expect(FREE_LIMITS.maxActiveGoals).toBe(1);
   });

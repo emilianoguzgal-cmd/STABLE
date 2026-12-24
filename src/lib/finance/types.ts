@@ -124,6 +124,12 @@ export interface SummaryInput {
   loansNet?: Cents;
   /** Lo que falta pagar de lo que te prestaron con fecha dentro del periodo */
   loansDue?: Cents;
+  /** Grupos: movimiento en "En tu cuenta" del periodo (−pagado por el grupo + cobrado − liquidado) */
+  sharedNet?: Cents;
+  /** Grupos: lo que debes (va en "Por pagar") */
+  sharedDue?: Cents;
+  /** Grupos: tu parte de cada gasto del periodo, ya cruzada con tus presupuestos */
+  sharedSpend?: readonly { templateId: string | null; amount: Cents }[];
 }
 
 export interface VariableUsage {
@@ -150,6 +156,8 @@ export interface PeriodSummary {
   annualNet: Cents;
   /** Préstamos del periodo (no son gasto ni ingreso) */
   loansNet: Cents;
+  /** Grupos: movimiento en la cuenta del periodo */
+  sharedNet: Cents;
   /** Tengo = ingresos + sobrante ± ajustes − gastos pagados − apartados netos ± préstamos */
   tengo: Cents;
   committedFixed: Cents;
@@ -160,6 +168,8 @@ export interface PeriodSummary {
   committedAnnual: Cents;
   /** Préstamos que te hicieron y vencen en el periodo */
   committedLoans: Cents;
+  /** Lo que debes en tus grupos */
+  committedShared: Cents;
   /** Comprometido = fijos pendientes y vencidos + Σ max(0, presupuesto − gastado) */
   comprometido: Cents;
   /** Saldo libre = Tengo − Comprometido */

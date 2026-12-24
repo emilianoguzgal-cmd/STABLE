@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useLoans } from '@/features/loans/hooks';
+import { useShared } from '@/features/shared/hooks';
 import { formatShortDate, loanBalance, loansByPerson, loanStatus } from '@/lib/finance';
 import { fontSize, spacing, useTheme } from '@/theme';
 
@@ -26,7 +27,9 @@ export default function Prestamos() {
   const { colors } = useTheme();
   const cs = useCurrentSummary();
   const state = useLoans();
+  const shared = useShared();
   if (state.loading) return <LoadState />;
+  const groupsWithBalance = shared.groups.filter((g) => g.mine.teDeben + g.mine.debes > 0);
   const people = loansByPerson(state.loans, state.payments);
 
   return (
@@ -107,6 +110,28 @@ export default function Prestamos() {
           </View>
         ))
       )}
+
+      {groupsWithBalance.length > 0 ? (
+        <View style={{ gap: spacing.sm }}>
+          <SectionTitle>Grupos</SectionTitle>
+          <Card style={{ paddingVertical: 0 }}>
+            {groupsWithBalance.map((g, i) => (
+              <View key={g.group.id}>
+                {i > 0 ? <Divider /> : null}
+                <ListItem
+                  title={g.group.name}
+                  subtitle={g.mine.teDeben > 0 ? 'Te deben' : 'Debes'}
+                  right={<Money cents={g.mine.teDeben > 0 ? g.mine.teDeben : g.mine.debes} />}
+                  onPress={() =>
+                    router.push({ pathname: '/compartidos/[id]', params: { id: g.group.id } })
+                  }
+                  chevron
+                />
+              </View>
+            ))}
+          </Card>
+        </View>
+      ) : null}
     </Screen>
   );
 }

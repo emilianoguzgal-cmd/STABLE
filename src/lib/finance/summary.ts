@@ -53,17 +53,22 @@ export function variableUsage(input: SummaryInput): VariableUsage[] {
   return input.variableTemplates
     .filter((t) => t.kind === 'variable' && t.isActive !== false)
     .map((t) => {
-      const spent = sumCents(
-        input.transactions
-          .filter(
-            (x) =>
-              x.type === 'gasto' &&
-              x.status === 'pagado' &&
-              x.templateId === t.id &&
-              x.cardKind !== 'pago',
-          )
-          .map((x) => x.amount),
-      );
+      const spent =
+        sumCents(
+          input.transactions
+            .filter(
+              (x) =>
+                x.type === 'gasto' &&
+                x.status === 'pagado' &&
+                x.templateId === t.id &&
+                x.cardKind !== 'pago',
+            )
+            .map((x) => x.amount),
+        ) +
+        // Tu parte de los gastos compartidos (aunque otro haya pagado)
+        sumCents(
+          (input.sharedSpend ?? []).filter((x) => x.templateId === t.id).map((x) => x.amount),
+        );
       return {
         templateId: t.id,
         name: t.name,
@@ -80,8 +85,10 @@ export function variableUsage(input: SummaryInput): VariableUsage[] {
  * Fórmulas del periodo:
  *  Tengo        = ingresos + sobrante aceptado ± ajustes − gastos pagados − apartados netos a metas
  *                 ± préstamos del periodo (prestar −, cobrar +, me prestaron +, abonar −)
+ *                 ± grupos (lo que pagaste por el grupo −, lo que te liquidaron +, lo que liquidaste −)
  *  Comprometido = fijos pendientes y vencidos + Σ max(0, presupuesto variable − gastado)
  *                 + tarjetas + apartados anuales + préstamos que debes con fecha en el periodo
+ *                 + lo que debes en tus grupos
  *  Saldo libre  = Tengo − Comprometido
  *  Por día      = Saldo libre / días que faltan (incluye hoy); 0 si Saldo libre ≤ 0
  */
@@ -99,8 +106,16 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
 
   const annualNet = input.annualNet ?? 0;
   const loansNet = input.loansNet ?? 0;
+  const sharedNet = input.sharedNet ?? 0;
   const tengo =
-    inc.income + input.carryover + adjustments - paidExpenses - goalsNet - annualNet + loansNet;
+    inc.income +
+    input.carryover +
+    adjustments -
+    paidExpenses -
+    goalsNet -
+    annualNet +
+    loansNet +
+    sharedNet;
 
   const committedFixed = sumCents(
     txs.filter((t) => t.type === 'gasto' && t.status === 'pendiente').map((t) => t.amount),
@@ -110,8 +125,14 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
   const committedCards = Math.max(0, input.cardDues ?? 0);
   const committedAnnual = Math.max(0, input.annualDue ?? 0);
   const committedLoans = Math.max(0, input.loansDue ?? 0);
+  const committedShared = Math.max(0, input.sharedDue ?? 0);
   const comprometido =
-    committedFixed + committedVariable + committedCards + committedAnnual + committedLoans;
+    committedFixed +
+    committedVariable +
+    committedCards +
+    committedAnnual +
+    committedLoans +
+    committedShared;
 
   const saldoLibre = tengo - comprometido;
   const daysLeft = daysRemaining(input.period, input.today);
@@ -127,12 +148,14 @@ export function computePeriodSummary(input: SummaryInput): PeriodSummary {
     goalsNet,
     annualNet,
     loansNet,
+    sharedNet,
     tengo,
     committedFixed,
     committedVariable,
     committedCards,
     committedAnnual,
     committedLoans,
+    committedShared,
     comprometido,
     saldoLibre,
     daysLeft,

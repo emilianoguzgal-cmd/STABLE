@@ -197,6 +197,13 @@ export default function Gastos() {
           onPress={() => router.push('/prestamos')}
           chevron
         />
+        <Divider />
+        <ListItem
+          title="Compartidos"
+          left={<CategoryIcon icon="people-circle" color={colors.primary} />}
+          onPress={() => router.push('/compartidos')}
+          chevron
+        />
       </Card>
     </Screen>
   );

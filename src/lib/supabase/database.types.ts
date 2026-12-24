@@ -265,6 +265,80 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"shared_expenses": {
+                  Row: {
+                    "amount": number,"category_slug": string | null,"created_at": string,"created_by": string,"date": string,"description": string,"group_id": string,"id": string,"paid_by": string,"shares": NonNullable<Json>,"split_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_slug"?: string | null,"created_at"?: string,"created_by"?: string,"date": string,"description": string,"group_id": string,"id"?: string,"paid_by": string,"shares": NonNullable<Json>,"split_type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_slug"?: string | null,"created_at"?: string,"created_by"?: string,"date"?: string,"description"?: string,"group_id"?: string,"id"?: string,"paid_by"?: string,"shares"?: NonNullable<Json>,"split_type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shared_expenses_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "shared_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shared_groups": {
+                  Row: {
+                    "created_at": string,"created_by": string,"id": string,"invite_code": string,"is_archived": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"id"?: string,"invite_code": string,"is_archived"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"invite_code"?: string,"is_archived"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"shared_members": {
+                  Row: {
+                    "display_name": string,"group_id": string,"joined_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "display_name": string,"group_id": string,"joined_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "display_name"?: string,"group_id"?: string,"joined_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shared_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "shared_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shared_settlements": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string,"date": string,"from_user": string,"group_id": string,"id": string,"to_user": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string,"date": string,"from_user": string,"group_id": string,"id"?: string,"to_user": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string,"date"?: string,"from_user"?: string,"group_id"?: string,"id"?: string,"to_user"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shared_settlements_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "shared_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"transactions": {
                   Row: {
                     "amount": number,"card_id": string | null,"card_kind": string | null,"card_statement": string | null,"category_id": string | null,"created_at": string,"currency": string | null,"date": string,"dedupe_key": string | null,"fx_rate_micro": number | null,"id": string,"income_tag": Database["public"]['Enums']["income_tag"] | null,"msi_months": number | null,"note": string | null,"original_amount": number | null,"paid_at": string | null,"period_id": string,"status": Database["public"]['Enums']["transaction_status"],"template_id": string | null,"type": Database["public"]['Enums']["transaction_type"],"updated_at": string,"user_id": string
@@ -309,8 +383,27 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "delete_my_account":
+            "create_shared_group":
+{ Args: { "p_display_name": string,"p_name": string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"id": string,
+"invite_code": string,
+"is_archived": boolean,
+"name": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "shared_groups"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"join_shared_group":
+{ Args: { "p_code": string,"p_display_name": string }; Returns: string
                            }
           }
           Enums: {

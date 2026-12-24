@@ -45,6 +45,7 @@ import { syncPeriods } from '@/features/data/sync';
 import { markPaid, revertToPending } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useLoans } from '@/features/loans/hooks';
+import { useShared } from '@/features/shared/hooks';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { useHasFeature } from '@/lib/plan';
@@ -73,6 +74,10 @@ export default function Inicio() {
   const { colors } = useTheme();
   const cs = useCurrentSummary();
   const loans = useLoans();
+  const shared = useShared();
+  // "Te deben" y "Debes": préstamos + grupos compartidos
+  const owedToMe = loans.teDeben + shared.teDeben;
+  const iOwe = loans.debes + shared.debes;
   const money = useMoneyText();
   const templates = useTemplates();
   const categories = useCategories();
@@ -473,12 +478,14 @@ export default function Inicio() {
         </>
       ) : null}
 
-      {loans.teDeben > 0 || loans.debes > 0 ? (
+      {owedToMe > 0 || iOwe > 0 ? (
         <Card style={{ paddingVertical: 0 }}>
           <Pressable
-            onPress={() => router.push('/prestamos')}
+            onPress={() =>
+              router.push(loans.teDeben + loans.debes === 0 ? '/compartidos' : '/prestamos')
+            }
             accessibilityRole="button"
-            accessibilityLabel="Préstamos"
+            accessibilityLabel="Te deben y debes"
             style={({ pressed }) => [
               { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60 },
               pressed && { opacity: 0.7 },
@@ -488,16 +495,16 @@ export default function Inicio() {
             <View
               style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg }}
             >
-              {loans.teDeben > 0 ? (
+              {owedToMe > 0 ? (
                 <Row gap={4}>
                   <T color={colors.textMuted}>Te deben</T>
-                  <Money cents={loans.teDeben} weight="700" />
+                  <Money cents={owedToMe} weight="700" />
                 </Row>
               ) : null}
-              {loans.debes > 0 ? (
+              {iOwe > 0 ? (
                 <Row gap={4}>
                   <T color={colors.textMuted}>Debes</T>
-                  <Money cents={loans.debes} weight="700" />
+                  <Money cents={iOwe} weight="700" />
                 </Row>
               ) : null}
             </View>

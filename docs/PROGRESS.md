@@ -51,3 +51,4 @@ El botón aparece solo cuando Google ya está activado.
 | 2. Buscar y filtrar en Historial (14 pruebas) | ✅ |
 | 3. Alertas de presupuesto (11 pruebas + 4 del plan de avisos) | ✅ |
 | 4. Préstamos personales (14 pruebas de lógica + 3 contra la base, incluida RLS) | ✅ |
+| 5. Finanzas compartidas (18 pruebas de lógica + 6 contra la base con RLS y 3 cuentas; tiempo real probado) | ✅ |

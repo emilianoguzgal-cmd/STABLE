@@ -153,6 +153,21 @@ export default function PorPagar() {
         </>
       ) : null}
 
+      {summary.committedShared > 0 ? (
+        <>
+          <SectionTitle>Grupos</SectionTitle>
+          <Card style={{ paddingVertical: 0 }}>
+            <ListItem
+              title="Lo que debes en tus grupos"
+              left={<CategoryIcon icon="people-circle" color={colors.primary} />}
+              right={<Money cents={summary.committedShared} />}
+              onPress={() => router.push('/compartidos')}
+              chevron
+            />
+          </Card>
+        </>
+      ) : null}
+
       {budgets.length > 0 ? (
         <>
           <SectionTitle>Presupuestos</SectionTitle>
@@ -179,7 +194,8 @@ export default function PorPagar() {
       budgets.length === 0 &&
       cs.cardDues.length === 0 &&
       summary.committedAnnual === 0 &&
-      summary.committedLoans === 0 ? (
+      summary.committedLoans === 0 &&
+      summary.committedShared === 0 ? (
         <T variant="caption" align="center">
           Nada por pagar
         </T>
