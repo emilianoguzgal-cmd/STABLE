@@ -30,7 +30,7 @@ import { useCategories, useRecentTransactions, useTemplates } from '@/features/d
 import { addExpense, addIncome, deleteManualTx, type TxFx } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useBudgetAlertsEnabled } from '@/features/notifications/useNotifications';
-import { useMoneyText } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   addDays,
@@ -86,6 +86,7 @@ export default function Agregar() {
   const { colors } = useTheme();
   const cs = useCurrentSummary();
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const categories = useCategories();
   const templates = useTemplates();
   const recent = useRecentTransactions();
@@ -431,7 +432,7 @@ export default function Agregar() {
                       onPress={() => onShortcut(s)}
                       disabled={busy}
                       accessibilityRole="button"
-                      accessibilityLabel={`Atajo: guardar ${money(s.amount)} en ${c.name}`}
+                      accessibilityLabel={`Atajo: guardar ${spoken(s.amount)} en ${c.name}`}
                       style={({ pressed }) => ({
                         flexDirection: 'row',
                         alignItems: 'center',

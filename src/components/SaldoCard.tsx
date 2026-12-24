@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatWeekdayDay, type PeriodSummary } from '@/lib/finance';
-import { useMoneyText, usePrivacy } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText, usePrivacy } from '@/features/privacy';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 import { Money } from './Money';
@@ -27,7 +27,9 @@ export function SaldoCard({
   const { colors, isDark } = useTheme();
   const { hidden, toggle } = usePrivacy();
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const negative = summary.saldoLibre < 0;
+  const perDay = Math.floor(summary.perDay / 100) * 100;
   return (
     <View
       style={{
@@ -76,14 +78,18 @@ export function SaldoCard({
             Te faltan {money(-summary.saldoLibre)} para tus pagos
           </T>
         ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <T color={colors.textMuted}>≈</T>
-            {/* Solo pesos enteros, hacia abajo: nunca prometer de más */}
-            <Money cents={Math.floor(summary.perDay / 100) * 100} size={fontSize.md} weight="700" />
-            <T color={colors.textMuted} numberOfLines={1} style={{ flexShrink: 1 }}>
-              por día hasta el {formatWeekdayDay(periodEnd)}
-            </T>
-          </View>
+          // Un solo texto que baja de renglón con letra grande (el monto nunca se corta).
+          // Solo pesos enteros, hacia abajo: nunca prometer de más.
+          <T
+            color={colors.textMuted}
+            accessibilityLabel={`Aproximadamente ${spoken(perDay)} por día hasta el ${formatWeekdayDay(periodEnd)}`}
+          >
+            ≈{' '}
+            <T color={colors.text} style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+              {money(perDay)}
+            </T>{' '}
+            por día hasta el {formatWeekdayDay(periodEnd)}
+          </T>
         )}
       </Pressable>
       {children}

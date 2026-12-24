@@ -54,3 +54,4 @@ El botón aparece solo cuando Google ya está activado.
 | 5. Finanzas compartidas (18 pruebas de lógica + 6 contra la base con RLS y 3 cuentas; tiempo real probado) | ✅ |
 | 6. Guía de la primera vez (6 pruebas; probada en web: avanzar, saltar, una sola vez, ver otra vez) | ✅ |
 | 7. Guía de Pro (3 pruebas; probada en web: se abre al simular Pro, Probar, Salir, ver otra vez) | ✅ |
+| 8. Accesibilidad (lista por pantalla en docs/ACCESIBILIDAD.md; 256 pruebas de contraste + montos en palabras) | ✅ |

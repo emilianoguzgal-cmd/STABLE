@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 import { useCardsState } from '@/features/cards/data';
 import { useProfile } from '@/features/data/queries';
-import { useMoneyText } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText } from '@/features/privacy';
 import {
   activeMsi,
   cardOwed,
@@ -43,6 +43,7 @@ export default function Tarjetas() {
 function CardsList() {
   const router = useRouter();
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const { colors } = useTheme();
   const profile = useProfile();
   const today = todayIn(profile.data?.timezone);
@@ -79,12 +80,12 @@ function CardsList() {
               key={row.id}
               style={{ gap: spacing.sm }}
               onPress={() => router.push({ pathname: '/tarjetas/[id]', params: { id: row.id } })}
-              accessibilityLabel={`Tarjeta ${row.name}`}
+              accessibilityLabel={`Tarjeta ${row.name}${toPay ? `, paga ${spoken(toPay.total)} antes del ${formatShortDate(toPay.dueDate)}` : ', al corriente'}`}
             >
               <Row gap={spacing.md}>
                 <CategoryIcon icon="card" color={colors.primary} size={44} />
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontWeight: '700' }} numberOfLines={1}>
+                  <T style={{ fontWeight: '700' }} numberOfLines={2}>
                     {row.name}
                   </T>
                   {row.bank ? <T variant="caption">{row.bank}</T> : null}

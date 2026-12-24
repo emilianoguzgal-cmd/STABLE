@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
+
+import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useEffect } from 'react';
 import { Modal, View } from 'react-native';
 
@@ -42,6 +44,7 @@ export function Celebration({
 }) {
   const { colors } = useTheme();
   const money = useMoneyText();
+  const reduced = useReducedMotion();
   const titleOf = (k: CelebrationKind) =>
     COPY[k].title.replace('{monto}', amount ? money(amount) : 'dinero');
   const first = kinds[0];
@@ -52,8 +55,9 @@ export function Celebration({
   if (!first) return null;
   const c = COPY[first];
   return (
-    <Modal transparent animationType="fade" visible onRequestClose={onClose}>
+    <Modal transparent animationType={reduced ? 'none' : 'fade'} visible onRequestClose={onClose}>
       <View
+        accessibilityViewIsModal
         style={{
           flex: 1,
           backgroundColor: colors.overlay,

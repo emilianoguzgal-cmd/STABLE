@@ -3,6 +3,7 @@ import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { T } from '@/components/ui';
+import { describeBars } from '@/lib/a11y';
 import { spacing, useTheme } from '@/theme';
 
 /**
@@ -31,6 +32,8 @@ export function MonthBars({
   labels,
   average,
   format,
+  speak,
+  title,
   height = 150,
 }: {
   values: readonly number[];
@@ -39,6 +42,10 @@ export function MonthBars({
   average?: number;
   /** Texto del monto de una barra */
   format: (v: number) => string;
+  /** Cómo se lee un monto en VoiceOver ("3 mil 423 pesos") */
+  speak: (v: number) => string;
+  /** Qué muestra la gráfica (para la descripción en texto) */
+  title: string;
   height?: number;
 }) {
   const { colors } = useTheme();
@@ -57,7 +64,14 @@ export function MonthBars({
       <T variant="caption">
         {labels[selected]} · <T style={{ fontWeight: '700' }}>{format(current)}</T>
       </T>
-      <View onLayout={onLayout} style={{ height }}>
+      {/* VoiceOver lee la gráfica completa como texto (cada mes, el más alto y el promedio) */}
+      <View
+        onLayout={onLayout}
+        style={{ height }}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={describeBars({ title, labels, values, speak, average })}
+      >
         {width > 0 ? (
           <Svg width={width} height={height}>
             <Line
@@ -97,7 +111,7 @@ export function MonthBars({
               style={{ flex: 1 }}
               onPress={() => setSelected(i)}
               accessibilityRole="button"
-              accessibilityLabel={`${labels[i]}: ${format(v)}`}
+              accessibilityLabel={`${labels[i]}: ${speak(v)}`}
               accessibilityState={{ selected: i === selected }}
             />
           ))}

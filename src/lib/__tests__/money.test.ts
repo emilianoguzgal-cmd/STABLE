@@ -1,4 +1,5 @@
 import {
+  spokenMoney,
   centsToInput,
   divCeil,
   divFloor,
@@ -8,6 +9,22 @@ import {
   percentOf,
   pesos,
 } from '../money';
+
+describe('montos para VoiceOver', () => {
+  it('"3 mil 423 pesos"', () => {
+    expect(spokenMoney(342300)).toBe('3 mil 423 pesos');
+    expect(spokenMoney(100)).toBe('1 peso');
+    expect(spokenMoney(0)).toBe('0 pesos');
+    expect(spokenMoney(5050)).toBe('50 pesos con 50 centavos');
+    expect(spokenMoney(1)).toBe('0 pesos con 1 centavo');
+    expect(spokenMoney(-259900)).toBe('menos 2 mil 599 pesos');
+    expect(spokenMoney(45000, { signed: true })).toBe('más 450 pesos');
+    expect(spokenMoney(100000000)).toBe('1 millón de pesos');
+    expect(spokenMoney(250050000)).toBe('2 millones 500 mil 500 pesos');
+    expect(spokenMoney(1500000)).toBe('15 mil pesos');
+    expect(spokenMoney(2000, { currency: 'USD' })).toBe('20 dólares');
+  });
+});
 
 describe('money', () => {
   it('formatea en MXN con comas', () => {

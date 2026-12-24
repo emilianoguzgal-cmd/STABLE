@@ -20,7 +20,7 @@ import {
 import { periodConfigOf, toFinanceTemplate, toFinanceTx } from '@/features/data/mappers';
 import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
 import { useCurrentSummary } from '@/features/data/useSummary';
-import { useMoneyText } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText } from '@/features/privacy';
 import {
   billForecast,
   comparePeriodsToDate,
@@ -51,6 +51,7 @@ const BASIS_TEXT = {
 
 function Analysis() {
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const { colors } = useTheme();
   const cs = useCurrentSummary();
   const recent = useRecentTransactions();
@@ -141,7 +142,7 @@ function Analysis() {
                   <Row gap={spacing.md} style={{ paddingVertical: spacing.sm }}>
                     <CategoryIcon icon={k?.icon ?? 'pricetag'} color={k?.color ?? colors.primary} />
                     <View style={{ flex: 1 }}>
-                      <T style={{ fontWeight: '700' }} numberOfLines={1}>
+                      <T style={{ fontWeight: '700' }} numberOfLines={2}>
                         {catName(c.categoryId)}
                       </T>
                       <T variant="caption">
@@ -176,6 +177,8 @@ function Analysis() {
               labels={trend.months.map((m) => m.label)}
               average={trend.average}
               format={money}
+              speak={spoken}
+              title="Gasto por mes"
             />
           </Card>
 
@@ -196,12 +199,12 @@ function Analysis() {
                     }}
                     accessible
                     accessibilityLabel={`${catName(c.categoryId)}: ${trend.months
-                      .map((m, j) => `${m.label} ${money(c.totals[j] ?? 0)}`)
+                      .map((m, j) => `${m.label} ${spoken(c.totals[j] ?? 0)}`)
                       .join(', ')}`}
                   >
                     <CategoryIcon icon={k?.icon ?? 'pricetag'} color={k?.color ?? colors.primary} />
                     <View style={{ flex: 1 }}>
-                      <T style={{ fontWeight: '700' }} numberOfLines={1}>
+                      <T style={{ fontWeight: '700' }} numberOfLines={2}>
                         {catName(c.categoryId)}
                       </T>
                       <T variant="caption">
@@ -237,7 +240,7 @@ function Analysis() {
                   <Row gap={spacing.md} style={{ paddingVertical: spacing.sm }}>
                     <CategoryIcon icon="receipt" color={colors.primary} />
                     <View style={{ flex: 1 }}>
-                      <T style={{ fontWeight: '700' }} numberOfLines={1}>
+                      <T style={{ fontWeight: '700' }} numberOfLines={2}>
                         {b.name} · {formatShortDate(b.nextDate)}
                       </T>
                       <T variant="caption">{BASIS_TEXT[b.basis]}</T>

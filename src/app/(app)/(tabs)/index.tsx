@@ -46,7 +46,7 @@ import { markPaid, revertToPending } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
 import { useLoans } from '@/features/loans/hooks';
 import { useShared } from '@/features/shared/hooks';
-import { useMoneyText } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { useHasFeature } from '@/lib/plan';
 import {
@@ -80,6 +80,7 @@ export default function Inicio() {
   const owedToMe = loans.teDeben + shared.teDeben;
   const iOwe = loans.debes + shared.debes;
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const templates = useTemplates();
   const categories = useCategories();
   const groups = useGroups();
@@ -263,7 +264,7 @@ export default function Inicio() {
         <Row gap={spacing.md} style={{ paddingVertical: spacing.sm }}>
           <Logo size={44} withBackground={false} color={colors.logo} />
           <View style={{ flex: 1 }}>
-            <T variant="subtitle" color={colors.headerText} numberOfLines={1}>
+            <T variant="subtitle" color={colors.headerText} numberOfLines={2}>
               Hola{profile.display_name ? `, ${profile.display_name}` : ''}
             </T>
             <T variant="caption" color={colors.headerText}>
@@ -296,19 +297,19 @@ export default function Inicio() {
               <Pressable
                 onPress={() => router.push('/por-pagar')}
                 accessibilityRole="button"
-                accessibilityLabel={`En tu cuenta ${money(summary.tengo)}. Por pagar ${money(summary.comprometido)}`}
+                accessibilityLabel={`En tu cuenta ${spoken(summary.tengo)}. Por pagar ${spoken(summary.comprometido)}`}
                 accessibilityHint="Muestra qué falta pagar"
                 style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
                 <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <T variant="label" numberOfLines={1}>
+                    <T variant="label" numberOfLines={2}>
                       En tu cuenta
                     </T>
                     <Money cents={summary.tengo} size={fontSize.lg} weight="700" showIcon fit />
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <T variant="label" numberOfLines={1}>
+                    <T variant="label" numberOfLines={2}>
                       Por pagar
                     </T>
                     <Row gap={4}>

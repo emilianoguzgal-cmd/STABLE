@@ -58,6 +58,46 @@ export function formatMoney(cents: Cents, opts: FormatOptions = {}): string {
   return body;
 }
 
+/**
+ * Cómo lo lee VoiceOver: 342300 → "3 mil 423 pesos", −5050 → "menos 50 pesos con 50 centavos".
+ * Números con cifras (el lector los dice bien) y las palabras mil/millones para que no lea "3,423".
+ */
+export function spokenMoney(
+  cents: Cents,
+  opts: { signed?: boolean; currency?: 'MXN' | 'USD' | 'EUR' } = {},
+): string {
+  assertCents(cents);
+  const abs = Math.abs(cents);
+  const whole = Math.floor(abs / 100);
+  const frac = abs % 100;
+  const millions = Math.floor(whole / 1_000_000);
+  const thousands = Math.floor((whole % 1_000_000) / 1000);
+  const units = whole % 1000;
+  const parts: string[] = [];
+  if (millions > 0) parts.push(millions === 1 ? '1 millón' : `${millions} millones`);
+  if (thousands > 0) parts.push(`${thousands} mil`);
+  if (units > 0 || parts.length === 0) parts.push(String(units));
+  const unit =
+    opts.currency === 'USD'
+      ? whole === 1
+        ? 'dólar'
+        : 'dólares'
+      : opts.currency === 'EUR'
+        ? whole === 1
+          ? 'euro'
+          : 'euros'
+        : whole === 1
+          ? 'peso'
+          : 'pesos';
+  // "1 millón de pesos", "2 millones de pesos" (solo si no hay miles ni unidades)
+  const de = millions > 0 && thousands === 0 && units === 0 ? 'de ' : '';
+  let text = `${parts.join(' ')} ${de}${unit}`;
+  if (frac > 0) text += ` con ${frac} ${frac === 1 ? 'centavo' : 'centavos'}`;
+  if (cents < 0) return `menos ${text}`;
+  if (opts.signed && cents > 0) return `más ${text}`;
+  return text;
+}
+
 /** Texto para inputs editables (sin símbolo ni comas): 123450 → "1234.50" */
 export function centsToInput(cents: Cents): string {
   const abs = Math.abs(cents);

@@ -91,7 +91,7 @@ function AnnualList() {
                   color={cat?.color ?? colors.primary}
                 />
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontWeight: '700' }} numberOfLines={1}>
+                  <T style={{ fontWeight: '700' }} numberOfLines={2}>
                     {row.name}
                   </T>
                   <T variant="caption">

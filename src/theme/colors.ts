@@ -56,12 +56,12 @@ export const lightPalette: Palette = {
   text: brand.ink,
   textMuted: '#52626F',
   border: '#DDE5EB',
-  inputBorder: '#8093A0',
+  inputBorder: '#7A8D9A',
   positive: '#14724A',
   positiveSoft: '#E2F5EC',
   warning: '#8A5A00',
   warningSoft: '#FDF3DC',
-  owed: '#C4503A',
+  owed: '#BD4A34',
   danger: '#B93131',
   dangerSoft: '#FBE6E6',
   tabBar: '#FFFFFF',
@@ -113,6 +113,22 @@ export const categoryColors = [
   '#BB6BD9',
   '#828282',
 ] as const;
+
+/** Nombre de cada color (para VoiceOver), en el mismo orden. */
+export const categoryColorNames: Record<(typeof categoryColors)[number], string> = {
+  '#4FB3E8': 'Azul',
+  '#7C83FD': 'Índigo',
+  '#F2994A': 'Naranja',
+  '#27AE60': 'Verde',
+  '#EB5757': 'Rojo',
+  '#9B51E0': 'Morado',
+  '#F2C94C': 'Amarillo',
+  '#2D9CDB': 'Azul fuerte',
+  '#56CCF2': 'Celeste',
+  '#6FCF97': 'Verde claro',
+  '#BB6BD9': 'Lila',
+  '#828282': 'Gris',
+};
 
 /** Mezcla dos colores hex (#RRGGBB). `amount` = cuánto del segundo (0–1). Solo para mostrar. */
 export function mix(a: string, b: string, amount: number): string {

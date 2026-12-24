@@ -74,7 +74,7 @@ function MsiList() {
                     {i > 0 ? <Divider /> : null}
                     <Row style={{ justifyContent: 'space-between' }}>
                       <View style={{ flex: 1 }}>
-                        <T style={{ fontWeight: '600' }} numberOfLines={1}>
+                        <T style={{ fontWeight: '600' }} numberOfLines={2}>
                           {label(p.purchaseId)}
                         </T>
                         <T variant="caption">

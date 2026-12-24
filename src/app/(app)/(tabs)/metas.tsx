@@ -18,7 +18,7 @@ import {
 } from '@/components/ui';
 import { periodConfigOf, toGoalMovement } from '@/features/data/mappers';
 import { useGoalMovements, useGoals, useProfile } from '@/features/data/queries';
-import { useMoneyText } from '@/features/privacy';
+import { useMoneySpoken, useMoneyText } from '@/features/privacy';
 import { goalMissing } from '@/features/goals/display';
 import {
   formatShortDate,
@@ -36,6 +36,7 @@ import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
 export default function Metas() {
   const router = useRouter();
   const money = useMoneyText();
+  const spoken = useMoneySpoken();
   const { colors } = useTheme();
   const goals = useGoals();
   const movements = useGoalMovements();
@@ -96,7 +97,7 @@ export default function Metas() {
                 key={g.id}
                 style={{ gap: spacing.sm }}
                 onPress={() => router.push({ pathname: '/meta/[id]', params: { id: g.id } })}
-                accessibilityLabel={`Meta ${g.name}, ${pct}%`}
+                accessibilityLabel={`Meta ${g.name}, ${spoken(balance)} de ${spoken(g.target_amount)}, ${pct}%`}
               >
                 <Row gap={spacing.md}>
                   <CategoryIcon icon={g.icon} color={g.color} size={44} />

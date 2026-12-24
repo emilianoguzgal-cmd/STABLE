@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { formatMoney, type Cents } from '@/lib/money';
+import { formatMoney, spokenMoney, type Cents } from '@/lib/money';
 
 /** Tocar el Saldo libre oculta/muestra los montos (se recuerda en el dispositivo). */
 interface PrivacyValue {
@@ -39,6 +39,12 @@ export function useMaskMoney(): (text: string) => string {
 }
 
 /** Da formato a un monto dentro de un texto, respetando "ocultar montos". */
+/** Monto para VoiceOver ("3 mil 423 pesos"); si están ocultos, "monto oculto". */
+export function useMoneySpoken(): (cents: Cents) => string {
+  const { hidden } = usePrivacy();
+  return (cents) => (hidden ? 'monto oculto' : spokenMoney(cents));
+}
+
 export function useMoneyText(): (cents: Cents) => string {
   const { hidden } = usePrivacy();
   return (cents) => (hidden ? '$ •••' : formatMoney(cents));

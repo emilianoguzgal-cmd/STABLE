@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputProps,
@@ -140,7 +141,8 @@ export function T({
     <Text
       numberOfLines={numberOfLines}
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole={accessibilityRole}
+      // Los títulos de pantalla se anuncian como encabezado en VoiceOver
+      accessibilityRole={accessibilityRole ?? (variant === 'title' ? 'header' : undefined)}
       style={[
         { color: colors.text },
         v[variant],
@@ -471,10 +473,13 @@ export function Segmented<V extends string>({
   onChange: (v: V) => void;
 }) {
   const { colors } = useTheme();
+  // Con letra muy grande las opciones van una debajo de otra (no se parten las palabras)
+  const stacked = useWindowDimensions().fontScale >= 1.35;
   return (
     <View
+      accessibilityRole="tablist"
       style={{
-        flexDirection: 'row',
+        flexDirection: stacked ? 'column' : 'row',
         backgroundColor: colors.cardAlt,
         borderRadius: radius.md,
         padding: 3,
@@ -489,7 +494,7 @@ export function Segmented<V extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             style={{
-              flex: 1,
+              flex: stacked ? undefined : 1,
               minHeight: 44,
               justifyContent: 'center',
               paddingHorizontal: 2,
@@ -501,7 +506,7 @@ export function Segmented<V extends string>({
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.85}
+              minimumFontScale={0.7}
               style={{
                 color: selected ? colors.text : colors.textMuted,
                 fontWeight: '700',
@@ -657,7 +662,7 @@ export function Divider() {
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: spacing.md }}>
-      <T variant="subtitle" style={{ flex: 1 }}>
+      <T variant="subtitle" style={{ flex: 1 }} accessibilityRole="header">
         {children}
       </T>
       {right}

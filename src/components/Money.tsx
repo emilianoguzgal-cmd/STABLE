@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text, View, type StyleProp, type TextStyle } from 'react-native';
 
-import { formatMoney, type Cents } from '@/lib/money';
+import { formatMoney, spokenMoney, type Cents } from '@/lib/money';
 import { usePrivacy } from '@/features/privacy';
 import { fontSize as fs, useTheme } from '@/theme';
 
@@ -48,9 +48,16 @@ export function Money({
       ) : null}
       <Text
         numberOfLines={1}
-        adjustsFontSizeToFit={fit}
-        minimumFontScale={0.6}
-        accessibilityLabel={hidden ? 'Monto oculto' : approx ? `${value} estimado` : value}
+        // Con letra grande el monto se encoge para caber en vez de cortarse
+        adjustsFontSizeToFit={fit ?? true}
+        minimumFontScale={fit ? 0.6 : 0.5}
+        accessibilityLabel={
+          hidden
+            ? 'Monto oculto'
+            : approx
+              ? `${spokenMoney(cents, { signed })} aproximadamente`
+              : spokenMoney(cents, { signed })
+        }
         style={[
           {
             flexShrink: 1,

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
+import { useMoneySpoken } from '@/features/privacy';
 import { dueChip, formatShortDate } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { radius, spacing, useTheme } from '@/theme';
@@ -40,12 +41,15 @@ export function PaymentRow({
   chevron?: boolean;
 }) {
   const { colors } = useTheme();
+  const spoken = useMoneySpoken();
   const chip = dueChip(date, today);
+  // VoiceOver: nombre, monto y cuándo (la etiqueta de la fila tapa la de cada parte)
+  const label = `${title}, ${spoken(amount)}${approx ? ' aproximadamente' : ''}, ${chip.label}`;
   const body = (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${chip.label}`}
+      accessibilityLabel={label}
       style={({ pressed }) => ({
         flex: 1,
         flexDirection: 'row',

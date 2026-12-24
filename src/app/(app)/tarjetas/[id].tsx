@@ -105,7 +105,7 @@ function Detail() {
       ) : null}
       {s.items.map((it) => (
         <Row key={`${it.purchaseId}-${it.number ?? 0}`} style={{ justifyContent: 'space-between' }}>
-          <T variant="caption" style={{ flex: 1 }} numberOfLines={1}>
+          <T variant="caption" style={{ flex: 1 }} numberOfLines={2}>
             {names.get(it.purchaseId) ?? 'Compra'} · {formatShortDate(it.date)}
             {it.kind === 'msi' ? ` · ${it.number}/${it.of} MSI` : ''}
           </T>

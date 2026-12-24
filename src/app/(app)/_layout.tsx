@@ -8,11 +8,14 @@ import {
 import { GuideProvider } from '@/features/guides/GuideProvider';
 import { useProGuideTrigger } from '@/features/proGuide/useProGuideTrigger';
 import { useSharedRealtime } from '@/features/shared/hooks';
+import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useTheme } from '@/theme';
 
 /** Zona de la app (requiere sesión y onboarding). */
 export default function AppLayout() {
   const { colors } = useTheme();
+  // "Reducir movimiento": las pantallas aparecen sin deslizarse
+  const reduced = useReducedMotion();
   useAppSync();
   useNotificationRouting();
   useNotificationScheduler();
@@ -29,7 +32,11 @@ export default function AppLayout() {
   return (
     <GuideProvider>
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: reduced ? 'fade' : 'default',
+        }}
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="ajustes" options={{ ...header, title: 'Ajustes' }} />
