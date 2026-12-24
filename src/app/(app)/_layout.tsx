@@ -6,6 +6,7 @@ import {
   useNotificationScheduler,
 } from '@/features/notifications/useNotifications';
 import { GuideProvider } from '@/features/guides/GuideProvider';
+import { useProGuideTrigger } from '@/features/proGuide/useProGuideTrigger';
 import { useSharedRealtime } from '@/features/shared/hooks';
 import { useTheme } from '@/theme';
 
@@ -16,6 +17,7 @@ export default function AppLayout() {
   useNotificationRouting();
   useNotificationScheduler();
   useSharedRealtime();
+  useProGuideTrigger();
   const header = {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
@@ -106,6 +108,10 @@ export default function AppLayout() {
         <Stack.Screen
           name="compartidos/liquidar"
           options={{ ...header, title: 'Liquidar', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="pro-guia"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: true }}
         />
         <Stack.Screen name="exportar" options={{ ...header, title: 'Exportar' }} />
         <Stack.Screen name="analisis" options={{ ...header, title: 'Análisis' }} />

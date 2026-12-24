@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -34,6 +35,7 @@ const FREE_ITEMS = [
 export default function Planes() {
   const { colors } = useTheme();
   const isPro = useIsPro();
+  const router = useRouter();
   const [billing, setBilling] = useState<Billing>('anual');
 
   const option = (value: Billing, title: string, price: string, note?: string) => {
@@ -58,7 +60,17 @@ export default function Planes() {
 
   return (
     <Screen edges={[]}>
-      {isPro ? <Banner tone="positive" icon="sparkles" title="Tienes Pro (simulado)" /> : null}
+      {isPro ? (
+        <>
+          <Banner tone="positive" icon="sparkles" title="Tienes Pro (simulado)" />
+          <Button
+            title="Ver guía de Pro"
+            icon="compass-outline"
+            variant="secondary"
+            onPress={() => router.push('/pro-guia')}
+          />
+        </>
+      ) : null}
 
       <View style={{ gap: spacing.xs }}>
         <T variant="title">STABL Pro</T>

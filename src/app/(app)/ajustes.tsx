@@ -111,8 +111,9 @@ export default function Ajustes() {
       <LinkList
         items={[
           {
-            title: planControls.plan === 'pro' ? 'STABL Pro' : 'Conocer STABL Pro',
-            subtitle: planControls.plan === 'pro' ? 'Activo' : 'Tarjetas, MSI, análisis y más',
+            title: planControls.plan === 'pro' ? 'Tu plan Pro' : 'Conocer STABL Pro',
+            subtitle:
+              planControls.plan === 'pro' ? 'Activo · ver guía' : 'Tarjetas, MSI, análisis y más',
             icon: 'sparkles-outline',
             href: '/pro',
           },

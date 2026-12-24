@@ -53,3 +53,4 @@ El botón aparece solo cuando Google ya está activado.
 | 4. Préstamos personales (14 pruebas de lógica + 3 contra la base, incluida RLS) | ✅ |
 | 5. Finanzas compartidas (18 pruebas de lógica + 6 contra la base con RLS y 3 cuentas; tiempo real probado) | ✅ |
 | 6. Guía de la primera vez (6 pruebas; probada en web: avanzar, saltar, una sola vez, ver otra vez) | ✅ |
+| 7. Guía de Pro (3 pruebas; probada en web: se abre al simular Pro, Probar, Salir, ver otra vez) | ✅ |
