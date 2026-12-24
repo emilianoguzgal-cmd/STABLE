@@ -10,6 +10,14 @@ module.exports = {
       },
     ],
   },
-  transformIgnorePatterns: ['node_modules/(?!(@supabase|date-fns|date-fns-tz)/)'],
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  transformIgnorePatterns: [
+    'node_modules/(?!(@supabase|date-fns|date-fns-tz|@react-native-async-storage)/)',
+  ],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    // Módulos nativos: en Node se usan equivalentes
+    '^@react-native-async-storage/async-storage$':
+      '<rootDir>/node_modules/@react-native-async-storage/async-storage/jest/async-storage-mock.js',
+    '^expo-crypto$': '<rootDir>/test/expo-crypto-node.js',
+  },
 };

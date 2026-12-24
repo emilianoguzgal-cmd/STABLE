@@ -1,3 +1,6 @@
+import * as Crypto from 'expo-crypto';
+
+import { nowIso, offlineWrite } from '@/features/offline/runtime';
 import { assertCents, type Cents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { ok } from '@/lib/supabase/result';
@@ -34,7 +37,10 @@ export async function deleteGoal(id: string): Promise<void> {
   ok(await supabase.from('goals').delete().eq('id', id));
 }
 
-/** Apartar (+) o retirar (−). La base impide retirar más de lo acumulado. */
+/**
+ * Apartar (+) o retirar (−). Funciona sin internet (se sube al volver la conexión).
+ * La base impide retirar más de lo acumulado.
+ */
 export async function addGoalMovement(args: {
   userId: string;
   goalId: string;
@@ -43,13 +49,17 @@ export async function addGoalMovement(args: {
   note?: string | null;
 }): Promise<void> {
   if (args.amount === 0) return;
-  ok(
-    await supabase.from('goal_movements').insert({
+  await offlineWrite({
+    kind: 'insert',
+    table: 'goal_movements',
+    row: {
+      id: Crypto.randomUUID(),
       user_id: args.userId,
       goal_id: args.goalId,
       period_id: args.periodId,
       amount: assertCents(args.amount),
       note: args.note ?? null,
-    }),
-  );
+      created_at: nowIso(),
+    },
+  });
 }

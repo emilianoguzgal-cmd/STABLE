@@ -1,3 +1,6 @@
+import * as Crypto from 'expo-crypto';
+
+import { nowIso, offlineWrite, registerTask } from '@/features/offline/runtime';
 import type { ForeignCurrency, IncomeTag } from '@/lib/finance';
 import { reestimatePendingBills, todayIn } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
@@ -7,29 +10,75 @@ import { must, ok } from '@/lib/supabase/result';
 
 import { toFinanceTemplate, toFinanceTx, type TransactionRow } from './mappers';
 
+/*
+ * Todo lo de este archivo funciona sin internet: el cambio se guarda en el celular,
+ * se ve de inmediato y se sube solo al volver la conexión (ver features/offline).
+ * Los registros nuevos llevan un id generado en el celular para que reintentar no duplique.
+ */
+
+/** Registro completo para mostrarlo antes de que llegue a la base. */
+function newTxRow(
+  fields: Pick<TransactionRow, 'user_id' | 'period_id' | 'type' | 'amount' | 'date'> &
+    Partial<TransactionRow>,
+): TransactionRow {
+  const now = nowIso();
+  return {
+    id: Crypto.randomUUID(),
+    status: 'pagado',
+    paid_at: now,
+    category_id: null,
+    template_id: null,
+    note: null,
+    income_tag: null,
+    dedupe_key: null,
+    card_id: null,
+    card_kind: null,
+    card_statement: null,
+    msi_months: null,
+    currency: null,
+    original_amount: null,
+    fx_rate_micro: null,
+    created_at: now,
+    updated_at: now,
+    ...fields,
+  };
+}
+
 /** Marcar pagado (opcionalmente con otro monto, p. ej. si el recibo cambió). */
 export async function markPaid(tx: TransactionRow, amount?: Cents): Promise<void> {
-  ok(
-    await supabase
-      .from('transactions')
-      .update({
-        status: 'pagado',
-        paid_at: new Date().toISOString(),
-        ...(amount !== undefined ? { amount: assertCents(amount) } : {}),
-      })
-      .eq('id', tx.id)
-      .eq('status', 'pendiente'),
-  );
+  await offlineWrite({
+    kind: 'update',
+    table: 'transactions',
+    rowId: tx.id,
+    patch: {
+      status: 'pagado',
+      paid_at: nowIso(),
+      ...(amount !== undefined ? { amount: assertCents(amount) } : {}),
+    },
+    match: { status: 'pendiente' },
+  });
 }
 
 /**
  * Pagar un recibo variable con su monto real y volver a estimar sus siguientes pendientes
- * (el estimado depende de los recibos ya pagados).
+ * (el estimado depende de los recibos ya pagados; se recalcula al subir).
  */
 export async function payBill(tx: TransactionRow, amount: Cents): Promise<void> {
-  await markPaid(tx, amount);
-  await reestimateBills(tx.template_id);
+  await offlineWrite([
+    {
+      kind: 'update',
+      table: 'transactions',
+      rowId: tx.id,
+      patch: { status: 'pagado', paid_at: nowIso(), amount: assertCents(amount) },
+      match: { status: 'pendiente' },
+    },
+    ...(tx.template_id
+      ? [{ kind: 'task' as const, name: 'reestimateBills', args: { templateId: tx.template_id } }]
+      : []),
+  ]);
 }
+
+registerTask('reestimateBills', (args) => reestimateBills(String(args.templateId)));
 
 /** Recalcula el monto estimado de los recibos pendientes de una plantilla tipo recibo. */
 export async function reestimateBills(templateId: string | null): Promise<void> {
@@ -61,16 +110,21 @@ export async function reestimateBills(templateId: string | null): Promise<void> 
 }
 
 export async function revertToPending(tx: TransactionRow): Promise<void> {
-  ok(
-    await supabase
-      .from('transactions')
-      .update({ status: 'pendiente', paid_at: null })
-      .eq('id', tx.id),
-  );
+  await offlineWrite({
+    kind: 'update',
+    table: 'transactions',
+    rowId: tx.id,
+    patch: { status: 'pendiente', paid_at: null },
+  });
 }
 
 export async function discardTx(tx: TransactionRow): Promise<void> {
-  ok(await supabase.from('transactions').update({ status: 'descartado' }).eq('id', tx.id));
+  await offlineWrite({
+    kind: 'update',
+    table: 'transactions',
+    rowId: tx.id,
+    patch: { status: 'descartado' },
+  });
 }
 
 /** Solo para movimientos capturados a mano (los generados se descartan, no se borran). */
@@ -79,7 +133,7 @@ export async function deleteManualTx(tx: TransactionRow): Promise<void> {
     await discardTx(tx);
     return;
   }
-  ok(await supabase.from('transactions').delete().eq('id', tx.id));
+  await offlineWrite({ kind: 'delete', table: 'transactions', rowId: tx.id });
 }
 
 export async function updateTx(
@@ -89,12 +143,12 @@ export async function updateTx(
   fx?: TxFx | null,
 ): Promise<void> {
   if (patch.amount !== undefined) assertCents(patch.amount);
-  ok(
-    await supabase
-      .from('transactions')
-      .update({ ...patch, ...fxColumns(fx) })
-      .eq('id', id),
-  );
+  await offlineWrite({
+    kind: 'update',
+    table: 'transactions',
+    rowId: id,
+    patch: { ...patch, ...fxColumns(fx) },
+  });
 }
 
 /**
@@ -108,18 +162,15 @@ export async function addAdjustment(args: {
   note: string;
 }): Promise<void> {
   if (args.amount === 0) return;
-  ok(
-    await supabase.from('transactions').insert({
-      user_id: args.userId,
-      period_id: args.periodId,
-      type: 'ajuste',
-      amount: assertCents(args.amount),
-      status: 'pagado',
-      date: todayIn(),
-      paid_at: new Date().toISOString(),
-      note: args.note.trim().slice(0, 200) || 'Saldo editado',
-    }),
-  );
+  const row = newTxRow({
+    user_id: args.userId,
+    period_id: args.periodId,
+    type: 'ajuste',
+    amount: assertCents(args.amount),
+    date: todayIn(),
+    note: args.note.trim().slice(0, 200) || 'Saldo editado',
+  });
+  await offlineWrite({ kind: 'insert', table: 'transactions', row });
 }
 
 /** Movimiento capturado en otra moneda (Pro): `amount` ya viene convertido a pesos. */
@@ -155,26 +206,20 @@ export async function addExpense(args: {
   fx?: TxFx | null;
 }): Promise<TransactionRow> {
   const msi = args.cardId && args.msiMonths && args.msiMonths >= 2 ? args.msiMonths : null;
-  return must(
-    await supabase
-      .from('transactions')
-      .insert({
-        user_id: args.userId,
-        period_id: args.periodId,
-        type: 'gasto',
-        amount: assertCents(args.amount),
-        status: 'pagado',
-        date: args.date ?? todayIn(),
-        paid_at: new Date().toISOString(),
-        category_id: args.categoryId,
-        template_id: args.templateId,
-        note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
-        ...(args.cardId ? { card_id: args.cardId, card_kind: 'compra', msi_months: msi } : {}),
-        ...fxColumns(args.fx),
-      })
-      .select()
-      .single(),
-  );
+  const row = newTxRow({
+    user_id: args.userId,
+    period_id: args.periodId,
+    type: 'gasto',
+    amount: assertCents(args.amount),
+    date: args.date ?? todayIn(),
+    category_id: args.categoryId,
+    template_id: args.templateId,
+    note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
+    ...(args.cardId ? { card_id: args.cardId, card_kind: 'compra', msi_months: msi } : {}),
+    ...fxColumns(args.fx),
+  });
+  await offlineWrite({ kind: 'insert', table: 'transactions', row });
+  return row;
 }
 
 /** Ingreso extra (bono, aguinaldo, PTU…) o ingreso real del variable. */
@@ -187,18 +232,15 @@ export async function addIncome(args: {
   /** Capturado en USD/EUR */
   fx?: TxFx | null;
 }): Promise<void> {
-  ok(
-    await supabase.from('transactions').insert({
-      user_id: args.userId,
-      period_id: args.periodId,
-      type: 'ingreso',
-      amount: assertCents(args.amount),
-      status: 'pagado',
-      date: todayIn(),
-      paid_at: new Date().toISOString(),
-      income_tag: args.tag,
-      note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
-      ...fxColumns(args.fx),
-    }),
-  );
+  const row = newTxRow({
+    user_id: args.userId,
+    period_id: args.periodId,
+    type: 'ingreso',
+    amount: assertCents(args.amount),
+    date: todayIn(),
+    income_tag: args.tag,
+    note: args.note?.trim() ? args.note.trim().slice(0, 200) : null,
+    ...fxColumns(args.fx),
+  });
+  await offlineWrite({ kind: 'insert', table: 'transactions', row });
 }

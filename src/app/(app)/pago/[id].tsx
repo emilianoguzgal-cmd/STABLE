@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import { MoneyInput } from '@/components/MoneyInput';
 import { Banner, Button, Card, CategoryIcon, Chip, Field, Row, Screen, T } from '@/components/ui';
 import { categoryOf, txLabel } from '@/features/data/labels';
 import type { TransactionRow } from '@/features/data/mappers';
-import { useCategories, useTemplates } from '@/features/data/queries';
+import { useCategories, useTemplates, useTransaction } from '@/features/data/queries';
 import {
   deleteManualTx,
   discardTx,
@@ -35,17 +35,11 @@ import {
   toMxn,
   type ForeignCurrency,
 } from '@/lib/finance';
-import { supabase } from '@/lib/supabase/client';
-import { must } from '@/lib/supabase/result';
 import { spacing } from '@/theme';
 
 export default function PagoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const tx = useQuery({
-    queryKey: ['transactions', 'one', id],
-    queryFn: async (): Promise<TransactionRow> =>
-      must(await supabase.from('transactions').select('*').eq('id', id).single()),
-  });
+  const tx = useTransaction(id);
   if (!tx.data) return <LoadState />;
   return <Detail key={tx.data.id + tx.data.updated_at} tx={tx.data} />;
 }

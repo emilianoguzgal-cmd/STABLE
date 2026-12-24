@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 
 import { clearSecurity } from '../security/pin';
+import { clearOffline } from '../offline/runtime';
 
 interface AuthValue {
   session: Session | null;
@@ -54,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await clearSecurity().catch(() => undefined);
         await supabase.auth.signOut();
         resetAnalytics();
+        // Lo guardado en el celular era de esa cuenta
+        await clearOffline().catch(() => undefined);
         queryClient.clear();
       },
     }),

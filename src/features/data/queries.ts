@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { withPending, withPendingOne } from '@/features/offline/runtime';
 import { addDays, getPeriodForDate, todayIn } from '@/lib/finance';
 import { supabase } from '@/lib/supabase/client';
 
@@ -92,7 +93,7 @@ export function usePeriods() {
 }
 
 export async function fetchPeriodTransactions(periodId: string): Promise<TransactionRow[]> {
-  return unwrap(
+  const rows = unwrap(
     await supabase
       .from('transactions')
       .select('*')
@@ -100,6 +101,8 @@ export async function fetchPeriodTransactions(periodId: string): Promise<Transac
       .order('date', { ascending: false })
       .order('created_at', { ascending: false }),
   );
+  // + lo hecho sin internet que aún no sube
+  return withPending('transactions', rows, (r) => r.period_id === periodId);
 }
 
 export function usePeriodTransactions(periodId: string | undefined) {
@@ -117,14 +120,41 @@ export function useRecentTransactions() {
     queryKey: qk.recentTx,
     enabled: !!userId,
     queryFn: async (): Promise<TransactionRow[]> =>
-      unwrap(
-        await supabase
-          .from('transactions')
-          .select('*')
-          .gte('date', addDays(todayIn(), -400))
-          .order('date', { ascending: false })
-          .limit(2000),
+      withPending(
+        'transactions',
+        unwrap(
+          await supabase
+            .from('transactions')
+            .select('*')
+            .gte('date', addDays(todayIn(), -400))
+            .order('date', { ascending: false })
+            .limit(2000),
+        ),
       ),
+  });
+}
+
+/**
+ * Un movimiento. Sin internet usa lo que ya está guardado en otras listas
+ * (incluido lo registrado sin conexión).
+ */
+export function useTransaction(id: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['transactions', 'one', id],
+    queryFn: async (): Promise<TransactionRow | null> => {
+      const res = await supabase.from('transactions').select('*').eq('id', id).maybeSingle();
+      if (res.error) throw new Error(res.error.message);
+      return withPendingOne('transactions', res.data, id);
+    },
+    initialData: () => {
+      for (const [, data] of qc.getQueriesData<TransactionRow[]>({ queryKey: ['transactions'] })) {
+        const found = Array.isArray(data) ? data.find((t) => t.id === id) : undefined;
+        if (found) return found;
+      }
+      return undefined;
+    },
+    initialDataUpdatedAt: 0,
   });
 }
 
@@ -144,8 +174,14 @@ export function useGoalMovements() {
     queryKey: qk.goalMovements,
     enabled: !!userId,
     queryFn: async (): Promise<GoalMovementRow[]> =>
-      unwrap(
-        await supabase.from('goal_movements').select('*').order('created_at', { ascending: false }),
+      withPending(
+        'goal_movements',
+        unwrap(
+          await supabase
+            .from('goal_movements')
+            .select('*')
+            .order('created_at', { ascending: false }),
+        ),
       ),
   });
 }

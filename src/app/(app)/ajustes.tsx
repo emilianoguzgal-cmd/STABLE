@@ -22,6 +22,7 @@ import {
 import { AccentPicker } from '@/components/AccentPicker';
 import { deleteAccount, exportCsv } from '@/features/account/service';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useOfflineStatus } from '@/features/offline/OfflineProvider';
 import { useProfile } from '@/features/data/queries';
 import { usePlanControls } from '@/lib/plan';
 import { useTheme, type ThemeMode } from '@/theme';
@@ -65,6 +66,7 @@ export default function Ajustes() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteText, setDeleteText] = useState('');
   const [confirmOut, setConfirmOut] = useState(false);
+  const offline = useOfflineStatus();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -206,7 +208,11 @@ export default function Ajustes() {
       ) : (
         <Card style={{ gap: spacing.md }}>
           <T style={{ fontWeight: '700' }}>¿Cerrar sesión?</T>
-          <T variant="caption">Tus datos se quedan guardados. Vuelves a entrar con tu correo.</T>
+          <T variant="caption">
+            {offline.pending > 0
+              ? `Tienes ${offline.pending === 1 ? '1 cambio' : `${offline.pending} cambios`} sin subir. Si sales ahora, se pierden. Conéctate a internet antes de salir.`
+              : 'Tus datos se quedan guardados. Vuelves a entrar con tu correo.'}
+          </T>
           <Row>
             <Button
               title="Cancelar"

@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 
@@ -30,12 +30,38 @@ export function ErrorState({ onRetry, slow }: { onRetry: () => void; slow?: bool
   );
 }
 
+/** Primera vez sin internet: todavía no hay datos guardados en el celular. */
+export function OfflineFirstRun() {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        padding: spacing.xl,
+        backgroundColor: colors.background,
+      }}
+    >
+      <EmptyState
+        icon="cloud-offline"
+        title="Sin conexión"
+        body="Conéctate una vez para traer tus datos. Después puedes usar STABL sin internet."
+      />
+    </View>
+  );
+}
+
 /**
  * Carga de una pantalla: indicador mientras llegan los datos y, si algo falla o
  * tarda demasiado, un mensaje con "Reintentar" en vez de girar sin fin.
  */
 export function LoadState({ onRetry }: { onRetry?: () => Promise<unknown> }) {
   const qc = useQueryClient();
+  const online = useSyncExternalStore(
+    onlineManager.subscribe.bind(onlineManager),
+    () => onlineManager.isOnline(),
+    () => true,
+  );
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -60,6 +86,7 @@ export function LoadState({ onRetry }: { onRetry?: () => Promise<unknown> }) {
       .catch(() => undefined);
   };
 
+  if (!online) return <OfflineFirstRun />;
   if (failed || slow) return <ErrorState onRetry={retry} slow={!failed} />;
   return <Loading />;
 }

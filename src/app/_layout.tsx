@@ -1,37 +1,58 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import { useIsRestoring } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConfigMissing } from '@/components/ConfigMissing';
 import { LockScreen } from '@/components/LockScreen';
-import { ErrorState } from '@/components/LoadState';
+import { ErrorState, OfflineFirstRun } from '@/components/LoadState';
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/data/queries';
+import { OfflineBanner } from '@/features/offline/OfflineBanner';
+import { OfflineProvider } from '@/features/offline/OfflineProvider';
 import { PrivacyProvider } from '@/features/privacy';
 import { LockProvider, useLock } from '@/features/security/LockProvider';
 import { initAnalytics } from '@/lib/analyticsClient';
 import { PlanProvider } from '@/lib/plan';
 import { isSupabaseConfigured } from '@/lib/env';
+import { CACHE_MAX_AGE, queryClient } from '@/lib/queryClient';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 initAnalytics();
 
+/** Los datos se guardan en el celular: sin internet se ven los últimos. */
+const persister = createAsyncStoragePersister({
+  storage: AsyncStorage,
+  key: 'stabl.cache.v1',
+  throttleTime: 1000,
+});
+
 function RootNavigator() {
   const { session, loading } = useAuth();
   const profile = useProfile();
+  const restoring = useIsRestoring();
 
-  const ready = !loading && (!session || !profile.isLoading);
+  // Con sesión hace falta el perfil (si no, mostraríamos el onboarding por error)
+  const ready = !loading && !restoring && (!session || !!profile.data || profile.isError);
+  const waitingNetwork = !!session && !profile.data && profile.fetchStatus === 'paused';
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
   }, [ready]);
 
-  if (!ready) return <Loading />;
+  if (!ready) {
+    // Primera vez sin internet: aún no hay datos guardados que mostrar
+    if (!loading && !restoring && waitingNetwork) return <OfflineFirstRun />;
+    return <Loading />;
+  }
 
   // Sin perfil no sabemos si ya hizo el onboarding: mejor avisar que mostrárselo otra vez
   if (session && profile.isError && !profile.data) {
@@ -54,52 +75,61 @@ function Navigator({ signedIn, onboarded }: { signedIn: boolean; onboarded: bool
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.text,
-          headerShadowVisible: false,
-          headerBackTitle: 'Atrás',
-        }}
-      >
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-        <Stack.Protected guard={signedIn && !onboarded}>
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-        <Stack.Protected guard={signedIn && onboarded}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-      </Stack>
+      {signedIn ? <OfflineBanner /> : null}
+      <View style={{ flex: 1 }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.text,
+            headerShadowVisible: false,
+            headerBackTitle: 'Atrás',
+          }}
+        >
+          <Stack.Protected guard={!signedIn}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+          <Stack.Protected guard={signedIn && !onboarded}>
+            <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+          <Stack.Protected guard={signedIn && onboarded}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+        </Stack>
+      </View>
       {locked ? <LockScreen /> : null}
     </>
   );
 }
 
 export default function RootLayout() {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
-      }),
-  );
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PlanProvider>
           <ThemeProvider>
             {isSupabaseConfigured ? (
-              <QueryClientProvider client={queryClient}>
-                <AuthProvider>
-                  <PrivacyProvider>
-                    <RootNavigator />
-                  </PrivacyProvider>
-                </AuthProvider>
-              </QueryClientProvider>
+              <PersistQueryClientProvider
+                client={queryClient}
+                persistOptions={{
+                  persister,
+                  maxAge: CACHE_MAX_AGE,
+                  buster: 'v1',
+                  dehydrateOptions: {
+                    shouldDehydrateQuery: (q) =>
+                      q.state.status === 'success' && q.queryKey[0] !== 'auth',
+                  },
+                }}
+              >
+                <OfflineProvider>
+                  <AuthProvider>
+                    <PrivacyProvider>
+                      <RootNavigator />
+                    </PrivacyProvider>
+                  </AuthProvider>
+                </OfflineProvider>
+              </PersistQueryClientProvider>
             ) : (
               <ConfigMissing />
             )}

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -8,13 +8,11 @@ import { MoneyInput } from '@/components/MoneyInput';
 import { Banner, Button, Screen, T } from '@/components/ui';
 import { txLabel } from '@/features/data/labels';
 import type { TransactionRow } from '@/features/data/mappers';
-import { useCategories, useTemplates } from '@/features/data/queries';
+import { useCategories, useTemplates, useTransaction } from '@/features/data/queries';
 import { payBill } from '@/features/data/txMutations';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { formatShortDate } from '@/lib/finance';
-import { supabase } from '@/lib/supabase/client';
-import { must } from '@/lib/supabase/result';
 
 /**
  * Pagar un recibo variable: pide el monto real con el estimado ya escrito,
@@ -22,11 +20,7 @@ import { must } from '@/lib/supabase/result';
  */
 export default function PagarRecibo() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const tx = useQuery({
-    queryKey: ['transactions', 'one', id],
-    queryFn: async (): Promise<TransactionRow> =>
-      must(await supabase.from('transactions').select('*').eq('id', id).single()),
-  });
+  const tx = useTransaction(id);
   if (!tx.data) return <LoadState />;
   return <Confirm key={tx.data.id} tx={tx.data} />;
 }
