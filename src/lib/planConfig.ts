@@ -9,8 +9,13 @@ export type Plan = 'free' | 'pro';
 /** Límites del plan gratis. */
 export const FREE_LIMITS = {
   /** Metas activas (no archivadas) que puede tener el plan gratis. */
-  maxActiveGoals: 2,
+  maxActiveGoals: 1,
 } as const;
+
+/** "1 meta activa" / "3 metas activas", según el límite gratis. */
+export function freeGoalsLabel(n: number = FREE_LIMITS.maxActiveGoals): string {
+  return n === 1 ? '1 meta activa' : `${n} metas activas`;
+}
 
 /** Precios (centavos, MXN) y días de prueba. Solo se muestran: aún no hay cobro real. */
 export const PRO_PRICING = {
@@ -55,7 +60,7 @@ export const PRO_FEATURES = {
   },
   metasIlimitadas: {
     title: 'Metas ilimitadas',
-    description: `En Gratis tienes hasta ${FREE_LIMITS.maxActiveGoals} metas activas.`,
+    description: `En Gratis tienes hasta ${freeGoalsLabel()}.`,
     icon: 'flag-outline',
   },
   analisis: {

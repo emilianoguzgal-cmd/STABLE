@@ -15,7 +15,7 @@ import {
 } from '@/components/ui';
 import { formatMoney } from '@/lib/money';
 import { useIsPro } from '@/lib/plan';
-import { FREE_LIMITS, PRO_FEATURES, PRO_PRICING, yearlySavings } from '@/lib/planConfig';
+import { PRO_FEATURES, PRO_PRICING, freeGoalsLabel, yearlySavings } from '@/lib/planConfig';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
 
 type Billing = 'mensual' | 'anual';
@@ -23,7 +23,7 @@ type Billing = 'mensual' | 'anual';
 const FREE_ITEMS = [
   'Saldo libre y por día',
   'Gastos fijos, recibos y presupuestos',
-  `Hasta ${FREE_LIMITS.maxActiveGoals} metas`,
+  `Hasta ${freeGoalsLabel()}`,
   'Historial y revisión semanal',
   'Movimientos en CSV',
 ];

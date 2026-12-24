@@ -151,7 +151,7 @@ Cada decisión que el documento original no definía, con la razón.
 
 ### Planes
 
-92. **Configuración única en `src/lib/planConfig.ts`**: límites gratis (`maxActiveGoals: 2`), funciones Pro con su título y descripción, y precios en centavos. `src/lib/plan.ts` expone `usePlan()`; la fuente del plan es una sola función (`usePlanSource`) para cambiarla por RevenueCat.
+92. **Configuración única en `src/lib/planConfig.ts`**: límites gratis (`maxActiveGoals`, hoy 1), funciones Pro con su título y descripción, y precios en centavos. `src/lib/plan.ts` expone `usePlan()`; la fuente del plan es una sola función (`usePlanSource`) para cambiarla por RevenueCat.
 93. **Canal "preview" detectado al publicar**: en Expo Go `Updates.channel` siempre es `null`, así que `app.config.js` escribe `extra.stablCanal = "preview"` cuando corre `npm run publicar`. Sin eso (build de tienda) no existe "Simular Pro" y el plan es gratis.
 94. **"Simular Pro" se guarda en el teléfono** (AsyncStorage), no en la base: es solo para probar.
 95. **Lo bloqueado se ve, pero no estorba**: las pantallas Pro muestran una tarjeta con qué hacen y "Conocer Pro"; las entradas Pro en listas llevan una etiqueta "Pro". Nada gratis se oculta ni se interrumpe con ventanas.
@@ -200,7 +200,7 @@ Cada decisión que el documento original no definía, con la razón.
 
 ### Metas ilimitadas y análisis
 
-126. **Límite gratis = metas activas** (no archivadas), leído de `FREE_LIMITS.maxActiveGoals` (2). Al llegar al límite el botón "Nueva" lleva a Planes y la pantalla de nueva meta muestra el bloqueo. Las metas que ya existen nunca se bloquean; el reparto (Pro) puede crear metas.
+126. **Límite gratis = metas activas** (no archivadas), leído de `FREE_LIMITS.maxActiveGoals` (era 2; desde el 24/12/2026 es 1). Al llegar al límite el botón "Nueva" lleva a Planes y la pantalla de nueva meta muestra el bloqueo. Las metas que ya existen nunca se bloquean; el reparto (Pro) puede crear metas.
 127. **Análisis desde Historial** (botón "Análisis"), en una pantalla propia.
 128. **Gasto = gasto de categoría pagado**: cuentan las compras con tarjeta, no el pago de la tarjeta (no se cuenta doble).
 129. **Tendencia de 6 meses por mes de calendario** (no por periodo), para que quincenal y mensual se lean igual. El promedio usa solo los meses con gasto y se redondea a pesos.
@@ -214,7 +214,7 @@ Cada decisión que el documento original no definía, con la razón.
 134. **`amount` siempre en centavos de peso**: lo que se captura en USD/EUR se convierte al guardar. Así todos los totales, el Saldo libre y el historial siguen igual y nunca se recalculan.
 135. **Tipo de cambio como entero** en millonésimas (`fx_rate_micro`), conversión con BigInt y redondeo al centavo (mitad lejos de cero). Rango válido 0–500 pesos por unidad.
 136. **Se guarda el tipo de cambio usado en cada movimiento**. Editarlo después cambia solo ese movimiento (y su monto en pesos).
-137. **Banxico**: series SIE `SF43718` (FIX dólar) y `SF46410` (euro), endpoint `/datos/oportuno`, header `Bmx-Token`. Se guarda el dato más reciente válido de cada serie ("N/E" se ignora).
+137. **Banxico**: series SIE `SF43718` (FIX dólar) y `SF46410` (euro), endpoint `/datos/oportuno`, header `Bmx-Token`. Se guarda el dato más reciente válido de cada serie ("N/E" se ignora). La serie del euro `SF46410` la revisé el 24/12/2026 en el catálogo oficial de series (https://www.banxico.org.mx/SieAPIRest/service/v1/doc/catalogoSeries), donde aparece como "Euro.". Falta probarla con el token real.
 138. **La lectura de Banxico vive en `supabase/functions/_shared/banxico.ts`** sin dependencias, para que la Edge Function (Deno) y la app usen y prueben el mismo código.
 139. **`exchange_rates` es de solo lectura para la app** (RLS); escribe la función con la llave de servicio. El token va en los secretos de Supabase.
 140. **Sin tipo de cambio guardado se escribe a mano**: la función Pro funciona aunque aún no esté el token.
@@ -230,3 +230,4 @@ Cada decisión que el documento original no definía, con la razón.
 147. **4 temas**: Celeste (identidad, default), Menta, Lavanda y Durazno. Solo cambia el acento (botones, encabezado, enlaces); fondos, textos y colores de estado no cambian. Contraste verificado (texto oscuro sobre acento ≥ 6.7:1, enlaces ≥ 5.9:1).
 148. **Sin Pro la app se ve celeste**, pero se recuerda el tema elegido por si vuelve a Pro.
 149. **Íconos**: gratis, 12 íconos al crear una categoría (como antes). Con Pro, 56 íconos y cambiar el de cualquier categoría (incluidas las del sistema).
+150. **Plan gratis: 1 meta activa** (antes 2). Las metas que un usuario ya tenga nunca se bloquean: el límite solo impide crear una nueva mientras haya 1 o más activas. El texto se escribe en singular o plural según el número (`freeGoalsLabel`).

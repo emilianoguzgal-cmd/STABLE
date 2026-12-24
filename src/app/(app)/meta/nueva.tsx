@@ -12,7 +12,7 @@ import { createGoal } from '@/features/goals/mutations';
 import { clampedDate, parseISODate, todayIn } from '@/lib/finance';
 import type { Cents } from '@/lib/money';
 import { usePlan } from '@/lib/plan';
-import { FREE_LIMITS, canAddGoal } from '@/lib/planConfig';
+import { canAddGoal, freeGoalsLabel } from '@/lib/planConfig';
 
 const MONTHS = [0, 3, 6, 12, 24] as const;
 
@@ -26,7 +26,7 @@ export default function NuevaMeta() {
       <Screen edges={[]}>
         <ProLocked
           feature="metasIlimitadas"
-          body={`Con el plan gratis tienes hasta ${FREE_LIMITS.maxActiveGoals} metas activas. Archiva una o pásate a Pro.`}
+          body={`Con el plan gratis tienes hasta ${freeGoalsLabel()}. Archiva una o pásate a Pro.`}
         />
       </Screen>
     );

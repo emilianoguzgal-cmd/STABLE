@@ -3,21 +3,28 @@ import {
   PRO_FEATURES,
   PRO_PRICING,
   canAddGoal,
+  freeGoalsLabel,
   hasFeature,
   remainingFreeGoals,
   yearlySavings,
 } from '../planConfig';
 
 describe('configuración de planes', () => {
-  it('el plan gratis permite 2 metas activas', () => {
-    expect(FREE_LIMITS.maxActiveGoals).toBe(2);
+  it('el plan gratis permite 1 meta activa', () => {
+    expect(FREE_LIMITS.maxActiveGoals).toBe(1);
   });
 
   it('gratis: puede crear metas hasta el límite', () => {
     expect(canAddGoal('free', 0)).toBe(true);
-    expect(canAddGoal('free', 1)).toBe(true);
+    expect(canAddGoal('free', 1)).toBe(false);
     expect(canAddGoal('free', 2)).toBe(false);
     expect(canAddGoal('free', 5)).toBe(false);
+  });
+
+  it('texto del límite en singular o plural', () => {
+    expect(freeGoalsLabel()).toBe('1 meta activa');
+    expect(freeGoalsLabel(3)).toBe('3 metas activas');
+    expect(PRO_FEATURES.metasIlimitadas.description).toBe('En Gratis tienes hasta 1 meta activa.');
   });
 
   it('pro: metas ilimitadas', () => {
@@ -26,8 +33,8 @@ describe('configuración de planes', () => {
   });
 
   it('metas gratis restantes nunca es negativo', () => {
-    expect(remainingFreeGoals(0)).toBe(2);
-    expect(remainingFreeGoals(2)).toBe(0);
+    expect(remainingFreeGoals(0)).toBe(1);
+    expect(remainingFreeGoals(1)).toBe(0);
     expect(remainingFreeGoals(4)).toBe(0);
   });
 

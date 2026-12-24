@@ -60,5 +60,6 @@ Sigue [docs/MULTIMONEDA.md](MULTIMONEDA.md). En corto:
 2. Guárdalo en Supabase → Edge Functions → Secrets como `BANXICO_TOKEN` (o `npx supabase secrets set BANXICO_TOKEN=<token>` en tu terminal). Nunca en la app ni en el chat.
 3. `npx supabase functions deploy banxico-fx`
 4. Supabase → Integrations → Cron → nuevo job diario `0 19 * * 1-5` que llame a la Edge Function `banxico-fx`.
+5. **Revisa la serie del euro con datos reales.** Corre la función una vez (Edge Functions → banxico-fx → Test). Luego, en Table Editor → `exchange_rates`, la fila `EUR` debe tener un `rate_micro` igual al euro de https://www.banxico.org.mx/tipcamb/otrasDivAction.do?idioma=sp por un millón (por ejemplo, 21.2237 → `21223700`). Si no coincide, o si la respuesta no trae `EUR`, avísame para corregir la serie en `supabase/functions/_shared/banxico.ts`. El 24/12/2026 ya revisé `SF46410` en el catálogo oficial de Banxico y aparece como "Euro". Lo que falta es probarla con tu token.
 
 Mientras no lo hagas, capturar en USD/EUR funciona escribiendo el tipo de cambio a mano.

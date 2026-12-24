@@ -29,7 +29,7 @@ import {
   todayIn,
 } from '@/lib/finance';
 import { usePlan } from '@/lib/plan';
-import { FREE_LIMITS, canAddGoal } from '@/lib/planConfig';
+import { canAddGoal, freeGoalsLabel } from '@/lib/planConfig';
 import { fontSize, spacing, useTheme } from '@/theme';
 
 export default function Metas() {
@@ -67,7 +67,7 @@ export default function Metas() {
         <ProLocked
           feature="metasIlimitadas"
           compact
-          body={`Con el plan gratis tienes hasta ${FREE_LIMITS.maxActiveGoals} metas activas.`}
+          body={`Con el plan gratis tienes hasta ${freeGoalsLabel()}.`}
         />
       ) : null}
       {active.length === 0 ? (

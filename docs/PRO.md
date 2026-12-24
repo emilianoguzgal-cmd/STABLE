@@ -14,7 +14,7 @@
 - **"Simular Pro"** solo aparece en desarrollo (`npx expo start`) y en la rama `preview` de EAS Update.
   `npm run publicar` pone `STABL_PUBLICAR=1` y `app.config.js` escribe `extra.stablCanal = "preview"`.
   En una build de tiendas el interruptor no existe y el plan siempre es `"free"` hasta conectar RevenueCat.
-- Cambiar un límite = cambiar un número en `FREE_LIMITS` (por ejemplo `maxActiveGoals: 2`).
+- Cambiar un límite = cambiar un número en `FREE_LIMITS` (por ejemplo `maxActiveGoals: 1`).
 - El botón de suscribirse dice **"Próximamente"** y no hace nada.
 
 ## Conectar RevenueCat después
