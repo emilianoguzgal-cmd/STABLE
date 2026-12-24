@@ -2,47 +2,31 @@
 
 La moneda base es **MXN**. Un gasto o ingreso se puede capturar en **USD** o **EUR**: se guarda el monto original, la moneda y el tipo de cambio usado, y el monto en pesos (con el que se hacen todos los totales). El tipo de cambio se puede cambiar en ese momento o después en el detalle del movimiento (solo cambia ese movimiento; el historial nunca se recalcula).
 
-El tipo de cambio sugerido es el **FIX del dólar** (serie `SF43718`) y el **euro** (serie `SF46410`) de la API SIE de Banxico. Lo trae una vez al día la Edge Function `banxico-fx` y lo guarda en la tabla `exchange_rates`. Si todavía no hay datos, la app pide escribir el tipo de cambio a mano: todo sigue funcionando.
+El tipo de cambio sugerido es el **FIX del dólar** (serie `SF43718`) y el **euro** (serie `SF46410`) de la API SIE de Banxico. Lo trae cada día hábil la Edge Function `banxico-fx` y lo guarda en la tabla `exchange_rates`. Si todavía no hay datos, la app pide escribir el tipo de cambio a mano: todo sigue funcionando.
 
-## Lo que tienes que hacer tú (una sola vez)
+## Estado (24/12/2026)
 
-### 1. Sacar el token de Banxico (gratis)
+- El token `BANXICO_TOKEN` está en los secretos de Supabase.
+- La función `banxico-fx` está en la nube y ya se probó con la API real. Guardó USD 19.851000 y EUR 21.223700 del 24/12/2026; el euro es igual al que publica Banxico.
+- Series revisadas en el catálogo oficial de Banxico (https://www.banxico.org.mx/SieAPIRest/service/v1/doc/catalogoSeries): `SF43718` = "Pesos por Dólar. FIX." y `SF46410` = "Euro.".
+- Trabajo diario con pg_cron: `banxico-fx-diario`, `0 20 * * 1-5` (14:00 de CDMX, lunes a viernes). Lo crea la migración `20261224000001_banxico_cron.sql`. Lee de Supabase Vault la URL del proyecto (`project_url`) y la llave pública de la app (`banxico_cron_key`), así que ninguna llave queda escrita en el código.
 
-1. Abre https://www.banxico.org.mx/SieAPIRest/service/v1/token
-2. Escribe tu correo, resuelve el captcha y acepta los términos.
-3. Te muestra (y te manda por correo) un token largo de 64 caracteres. Guárdalo. **No lo pegues en el chat ni en el código.**
+### Si algún día cambias el token
 
-### 2. Guardarlo en los secretos de Supabase
+Supabase → **Edge Functions → Secrets** → edita `BANXICO_TOKEN`. No hace falta volver a subir la función.
 
-Opción A, en el panel: Supabase → tu proyecto → **Edge Functions → Secrets** → *Add new secret*
+### Para revisar que sigue funcionando
 
-- Name: `BANXICO_TOKEN`
-- Value: el token
+- Supabase → **Integrations → Cron → banxico-fx-diario**: historial de ejecuciones.
+- **Table Editor → exchange_rates**: una fila USD y una EUR por día hábil.
 
-Opción B, desde la terminal del proyecto (después de `npx supabase login`):
+### Si cambias la llave pública (anon) del proyecto
 
-```bash
-npx supabase secrets set BANXICO_TOKEN=<tu token>
+Actualiza el secreto de Vault en Supabase → **SQL Editor**:
+
+```sql
+select vault.update_secret((select id from vault.secrets where name = 'banxico_cron_key'), '<nueva llave anon>');
 ```
-
-### 3. Subir la base y la función
-
-```bash
-npx supabase db push                       # crea las columnas y la tabla exchange_rates
-npx supabase functions deploy banxico-fx   # sube la función
-```
-
-Pruébala una vez: Supabase → **Edge Functions → banxico-fx → Test** (o *Invoke*). Debe responder `{"ok":true,...}`. Si dice `Falta el secreto BANXICO_TOKEN`, revisa el paso 2.
-
-### 4. Programarla diario
-
-Supabase → **Integrations → Cron** → (actívalo si te lo pide) → **Create job**:
-
-- Name: `tipo-de-cambio`
-- Schedule: `0 19 * * 1-5` (13:00 de CDMX, lunes a viernes; Banxico publica el FIX alrededor de las 12:00)
-- Type: **Supabase Edge Function** → `banxico-fx`, método POST
-
-Listo: cada día hábil se guarda el FIX y la app lo sugiere al capturar en dólares o euros.
 
 ## Detalles técnicos
 

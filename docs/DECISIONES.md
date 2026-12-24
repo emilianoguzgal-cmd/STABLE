@@ -231,3 +231,9 @@ Cada decisión que el documento original no definía, con la razón.
 148. **Sin Pro la app se ve celeste**, pero se recuerda el tema elegido por si vuelve a Pro.
 149. **Íconos**: gratis, 12 íconos al crear una categoría (como antes). Con Pro, 56 íconos y cambiar el de cualquier categoría (incluidas las del sistema).
 150. **Plan gratis: 1 meta activa** (antes 2). Las metas que un usuario ya tenga nunca se bloquean: el límite solo impide crear una nueva mientras haya 1 o más activas. El texto se escribe en singular o plural según el número (`freeGoalsLabel`).
+
+## Paquete 3
+
+151. **Series de Banxico confirmadas con la API real** (24/12/2026): `SF43718` es el FIX del dólar y `SF46410` el euro. El euro guardado (21.2237) es igual al que publica Banxico ese día, así que no hubo que corregir nada.
+152. **Cron con pg_cron en una migración**, no a mano en el panel, para que quede en el repositorio. Corre lunes a viernes a las 20:00 UTC (14:00 de CDMX), dos horas después de que Banxico publica el FIX. Llama a la función con `pg_net`.
+153. **La URL del proyecto y la llave pública para el cron viven en Supabase Vault** (`project_url`, `banxico_cron_key`), no en la migración. Sin esos secretos (por ejemplo en la base local), el trabajo no hace nada.
