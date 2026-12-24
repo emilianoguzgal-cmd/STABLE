@@ -49,3 +49,4 @@ El botón aparece solo cuando Google ya está activado.
 | 0. Ajustes rápidos | ✅ 1 meta gratis · Banxico guarda dólar y euro a diario |
 | 1. Modo sin internet (17 pruebas + 3 de integración) | ✅ |
 | 2. Buscar y filtrar en Historial (14 pruebas) | ✅ |
+| 3. Alertas de presupuesto (11 pruebas + 4 del plan de avisos) | ✅ |

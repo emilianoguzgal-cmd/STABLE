@@ -48,6 +48,7 @@ import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { useHasFeature } from '@/lib/plan';
 import {
+  budgetTone,
   buildUpcoming,
   dayOfWeek,
   diffDays,
@@ -56,6 +57,7 @@ import {
   goalBalance,
   needsNudge,
   paidLabel,
+  percentUsed,
   periodLength,
   projectRunOut,
   suggestWithdrawal,
@@ -422,21 +424,46 @@ export default function Inicio() {
           <Card style={{ gap: spacing.lg }}>
             {summary.variables.map((v) => {
               const over = v.overBy > 0;
-              const tone = over || v.percent >= 80 ? colors.warning : colors.primary;
+              const pct = percentUsed(v.spent, v.budget);
+              // Ámbar al 80%, rojo suave al 100%; siempre con texto (el color no es la única señal)
+              const tone = budgetTone(pct);
+              const barColor =
+                tone === 'danger'
+                  ? colors.owed
+                  : tone === 'warning'
+                    ? colors.warning
+                    : colors.primary;
+              const textColor =
+                tone === 'danger'
+                  ? colors.owed
+                  : tone === 'warning'
+                    ? colors.warning
+                    : colors.textMuted;
+              const label = over
+                ? `Te pasaste por ${money(v.overBy)}`
+                : tone === 'danger'
+                  ? 'Ya usaste todo'
+                  : tone === 'warning'
+                    ? `Llevas ${pct}% · quedan ${money(v.remaining)}`
+                    : `Quedan ${money(v.remaining)}`;
               return (
                 <View key={v.templateId} style={{ gap: 6 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <T style={{ fontWeight: '600', flexShrink: 1 }}>{v.name}</T>
-                    <Row gap={4}>
-                      {over ? <Icon name="alert-circle" size={18} color={colors.warning} /> : null}
-                      <T variant="caption" color={over ? colors.warning : colors.textMuted}>
-                        {over
-                          ? `Te pasaste por ${money(v.overBy)}`
-                          : `Quedan ${money(v.remaining)}`}
+                    <Row gap={4} style={{ flexShrink: 1 }}>
+                      {tone !== 'normal' ? (
+                        <Icon
+                          name={tone === 'danger' ? 'alert-circle' : 'warning-outline'}
+                          size={18}
+                          color={textColor}
+                        />
+                      ) : null}
+                      <T variant="caption" color={textColor} style={{ flexShrink: 1 }}>
+                        {label}
                       </T>
                     </Row>
                   </Row>
-                  <ProgressBar percent={v.percent} color={tone} />
+                  <ProgressBar percent={pct} color={barColor} />
                 </View>
               );
             })}

@@ -77,7 +77,7 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:integration": "STABL_INTEGRATION=1 jest --config jest.integration.config.js",
     "check": "npm run typecheck && npm run lint && npm test -- --silent",
-    "publicar": "STABL_PUBLICAR=1 npx eas-cli@latest update --branch preview --environment preview --platform all --non-interactive"
+    "publicar": "rm -rf dist && STABL_PUBLICAR=1 CI=1 npx expo export --platform ios --platform android --output-dir dist && STABL_PUBLICAR=1 npx eas-cli@latest update --skip-bundler --input-dir dist --branch preview --environment preview --platform all --non-interactive"
   },
   "private": true,
   "jest": {

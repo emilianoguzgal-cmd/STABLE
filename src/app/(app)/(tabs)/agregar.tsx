@@ -29,10 +29,12 @@ import { useCards } from '@/features/cards/data';
 import { useCategories, useRecentTransactions, useTemplates } from '@/features/data/queries';
 import { addExpense, addIncome, deleteManualTx, type TxFx } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
+import { useBudgetAlertsEnabled } from '@/features/notifications/useNotifications';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import {
   addDays,
+  crossedBy,
   expenseImpact,
   formatShortDate,
   topShortcuts,
@@ -94,7 +96,12 @@ export default function Agregar() {
   const [dayOffset, setDayOffset] = useState(0);
   const [budgetChoice, setBudgetChoice] = useState<'auto' | 'ninguno' | string>('auto');
   const [warning, setWarning] = useState<{ draft: Draft; impact: ExpenseImpact } | null>(null);
-  const [saved, setSaved] = useState<{ tx: TransactionRow; label: string } | null>(null);
+  const [saved, setSaved] = useState<{
+    tx: TransactionRow;
+    label: string;
+    alert: { level: 80 | 100; text: string } | null;
+  } | null>(null);
+  const budgetAlertsOn = useBudgetAlertsEnabled();
   const [savedIncome, setSavedIncome] = useState<Cents | null>(null);
   const [savedIncomeTag, setSavedIncomeTag] = useState<IncomeTag | null>(null);
   const [incomeTag, setIncomeTag] = useState<IncomeTag | null>(null);
@@ -156,6 +163,11 @@ export default function Agregar() {
   const commit = async (draft: Draft, exceeded: boolean) => {
     setBusy(true);
     setError(null);
+    // ¿Este gasto lleva su presupuesto al 80% o al 100%? (se avisa en la app al guardar)
+    const usage = draft.templateId
+      ? cs.summary?.variables.find((v) => v.templateId === draft.templateId)
+      : undefined;
+    const budgetCrossing = budgetAlertsOn && usage ? crossedBy(usage, draft.amount) : null;
     try {
       const tx = await addExpense({
         userId,
@@ -179,7 +191,7 @@ export default function Agregar() {
         msi: draft.msiMonths >= 2,
         currency: draft.fx?.currency ?? 'MXN',
       });
-      setSaved({ tx, label: draft.category.name });
+      setSaved({ tx, label: draft.category.name, alert: budgetCrossing });
       setSavedIncome(null);
       reset();
       await qc.invalidateQueries({ queryKey: ['transactions'] });
@@ -318,6 +330,13 @@ export default function Agregar() {
                 <Button title="Deshacer" small variant="ghost" onPress={undo} />
               </Row>
             }
+          />
+        ) : null}
+        {saved?.alert ? (
+          <Banner
+            tone="warning"
+            icon={saved.alert.level === 100 ? 'alert-circle' : 'warning-outline'}
+            title={saved.alert.text}
           />
         ) : null}
         {savedIncome !== null ? (

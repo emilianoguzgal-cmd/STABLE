@@ -1,11 +1,26 @@
+import { useQuery } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import { useProfile } from '../data/queries';
+import { useCategories, useProfile, useRecentTransactions, useTemplates } from '../data/queries';
 import { useCurrentSummary } from '../data/useSummary';
-import { rescheduleNotifications } from './scheduler';
+import {
+  getRescheduleVersion,
+  isBudgetAlertsEnabled,
+  rescheduleNotifications,
+  subscribeReschedule,
+} from './scheduler';
+
+/** ¿Están prendidas las alertas de presupuesto? (Ajustes → Notificaciones) */
+export function useBudgetAlertsEnabled(): boolean {
+  const q = useQuery({
+    queryKey: ['notificationSettings', 'budget'],
+    queryFn: isBudgetAlertsEnabled,
+  });
+  return q.data ?? true;
+}
 
 const isNative = Platform.OS !== 'web';
 
@@ -41,15 +56,46 @@ function useNotificationRoutingNative() {
   }, [response, router]);
 }
 
-/** Reprograma cuando cambian los pagos del periodo (pagar, agregar, editar). */
+/**
+ * Reprograma cuando cambian los pagos o los presupuestos del periodo (pagar, agregar, editar).
+ * Con los datos guardados en el celular: funciona sin internet.
+ */
 export function useNotificationScheduler() {
   const profile = useProfile();
   const cs = useCurrentSummary();
-  const key = cs.transactions.map((t) => `${t.id}:${t.status}:${t.date}`).join('|');
+  const templates = useTemplates();
+  const recent = useRecentTransactions();
+  const categories = useCategories();
+  const variables = cs.summary?.variables;
+  const version = useSyncExternalStore(
+    subscribeReschedule,
+    getRescheduleVersion,
+    getRescheduleVersion,
+  );
+  const key = [
+    version,
+    cs.transactions.map((t) => `${t.id}:${t.status}:${t.date}:${t.amount}`).join('|'),
+    (variables ?? []).map((v) => `${v.templateId}:${v.spent}:${v.budget}`).join('|'),
+    recent.dataUpdatedAt,
+  ].join('#');
+  const ref = useRef({ cs, templates, recent, categories });
+  useEffect(() => {
+    ref.current = { cs, templates, recent, categories };
+  });
   useEffect(() => {
     if (!profile.data || !isNative) return;
     const timer = setTimeout(() => {
-      if (profile.data) rescheduleNotifications(profile.data).catch(() => undefined);
+      const { cs: c, templates: t, recent: r, categories: cat } = ref.current;
+      if (!profile.data || !t.data || !r.data || !cat.data) return;
+      rescheduleNotifications(profile.data, {
+        templates: t.data,
+        transactions: r.data,
+        categories: cat.data,
+        budget:
+          c.period && c.summary
+            ? { periodStart: c.period.start_date, variables: c.summary.variables }
+            : undefined,
+      }).catch(() => undefined);
     }, 1500);
     return () => clearTimeout(timer);
   }, [profile.data, key]);
