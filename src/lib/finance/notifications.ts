@@ -5,6 +5,7 @@ import type { ISODate } from './types';
  * Plan de notificaciones locales. MÁXIMO 1 al día: si hay varias, se juntan en una.
  * Prioridad (mayor a menor):
  *  1. Pagos que vencen hoy (9:00)
+ *  1.2 Préstamos con fecha esperada hoy (9:00)
  *  1.5 Alertas de presupuesto 80% / 100% (en cuanto pasan; si hoy ya hubo aviso, mañana 9:00)
  *  2. Suscripción que se cobra en 3 días (9:00)
  *  3. Faltan 3 días para cerrar el periodo y hay pendientes (9:00)
@@ -36,6 +37,8 @@ export interface NotificationPlanInput {
   budgetAlerts?: readonly { text: string; keys: readonly string[] }[];
   /** Hoy ya salió una notificación: no se manda otra hasta mañana */
   todayUsed?: boolean;
+  /** Préstamos con fecha esperada de pago */
+  loanReminders?: readonly { date: ISODate; text: string }[];
 }
 
 export interface PlannedNotification {
@@ -67,6 +70,15 @@ function candidatesFor(day: ISODate, input: NotificationPlanInput): Candidate[] 
   const today = input.dues.filter((d) => d.date === day).map((d) => d.name);
   if (today.length) {
     c.push({ priority: 1, hour: 9, title: 'Pagos de hoy', text: `Hoy vence ${joinNames(today)}.` });
+  }
+  const loans = (input.loanReminders ?? []).filter((l) => l.date === day);
+  if (loans.length) {
+    c.push({
+      priority: 1.2,
+      hour: 9,
+      title: 'Préstamos',
+      text: loans.map((l) => l.text).join(' '),
+    });
   }
   const in3 = addDays(day, 3);
   const subs = input.dues.filter((d) => d.isSubscription && d.date === in3).map((d) => d.name);

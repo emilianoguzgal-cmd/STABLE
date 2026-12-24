@@ -21,3 +21,4 @@ export * from './analysis';
 export * from './fx';
 export * from './search';
 export * from './budgetAlerts';
+export * from './loans';

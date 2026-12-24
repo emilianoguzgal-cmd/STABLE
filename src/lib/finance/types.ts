@@ -120,6 +120,10 @@ export interface SummaryInput {
   annualDue?: Cents;
   /** Movimientos de apartados anuales del periodo (+ apartar, − usar al pagar) */
   annualNet?: Cents;
+  /** Préstamos: cuánto movieron "En tu cuenta" este periodo (prestar −, cobrar +, me prestaron +, abonar −) */
+  loansNet?: Cents;
+  /** Lo que falta pagar de lo que te prestaron con fecha dentro del periodo */
+  loansDue?: Cents;
 }
 
 export interface VariableUsage {
@@ -144,7 +148,9 @@ export interface PeriodSummary {
   goalsNet: Cents;
   /** Apartados anuales netos del periodo */
   annualNet: Cents;
-  /** Tengo = ingresos + sobrante ± ajustes − gastos pagados − apartados netos */
+  /** Préstamos del periodo (no son gasto ni ingreso) */
+  loansNet: Cents;
+  /** Tengo = ingresos + sobrante ± ajustes − gastos pagados − apartados netos ± préstamos */
   tengo: Cents;
   committedFixed: Cents;
   committedVariable: Cents;
@@ -152,6 +158,8 @@ export interface PeriodSummary {
   committedCards: Cents;
   /** Lo que falta apartar este periodo para gastos anuales */
   committedAnnual: Cents;
+  /** Préstamos que te hicieron y vencen en el periodo */
+  committedLoans: Cents;
   /** Comprometido = fijos pendientes y vencidos + Σ max(0, presupuesto − gastado) */
   comprometido: Cents;
   /** Saldo libre = Tengo − Comprometido */

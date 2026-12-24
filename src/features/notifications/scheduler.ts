@@ -80,6 +80,8 @@ export interface ScheduleData {
   categories: readonly Pick<Category, 'id' | 'slug'>[];
   /** Presupuestos del periodo actual */
   budget?: { periodStart: string; variables: readonly VariableUsage[] };
+  /** Préstamos con fecha esperada (sin montos) */
+  loanReminders?: readonly { date: string; text: string }[];
 }
 
 export async function isWeeklyReviewEnabled(): Promise<boolean> {
@@ -166,6 +168,7 @@ export async function rescheduleNotifications(
     periodNoun: periodNoun(config),
     budgetAlerts,
     todayUsed,
+    loanReminders: data.loanReminders,
   });
 
   const planned: { date: string; at: string }[] = [];

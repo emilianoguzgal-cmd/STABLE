@@ -76,6 +76,12 @@ export default function AppLayout() {
         options={{ ...header, title: 'Pagar tarjeta', presentation: 'modal' }}
       />
       <Stack.Screen name="tarjetas/msi" options={{ ...header, title: 'Meses sin intereses' }} />
+      <Stack.Screen name="prestamos/index" options={{ ...header, title: 'Préstamos' }} />
+      <Stack.Screen
+        name="prestamos/nuevo"
+        options={{ ...header, title: 'Nuevo préstamo', presentation: 'modal' }}
+      />
+      <Stack.Screen name="prestamos/[id]" options={{ ...header, title: 'Préstamo' }} />
       <Stack.Screen name="exportar" options={{ ...header, title: 'Exportar' }} />
       <Stack.Screen name="analisis" options={{ ...header, title: 'Análisis' }} />
       <Stack.Screen name="anuales/index" options={{ ...header, title: 'Gastos anuales' }} />

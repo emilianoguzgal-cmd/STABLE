@@ -44,6 +44,7 @@ import {
 import { syncPeriods } from '@/features/data/sync';
 import { markPaid, revertToPending } from '@/features/data/txMutations';
 import { useCurrentSummary } from '@/features/data/useSummary';
+import { useLoans } from '@/features/loans/hooks';
 import { useMoneyText } from '@/features/privacy';
 import { track } from '@/lib/analytics';
 import { useHasFeature } from '@/lib/plan';
@@ -71,6 +72,7 @@ export default function Inicio() {
   const qc = useQueryClient();
   const { colors } = useTheme();
   const cs = useCurrentSummary();
+  const loans = useLoans();
   const money = useMoneyText();
   const templates = useTemplates();
   const categories = useCategories();
@@ -469,6 +471,39 @@ export default function Inicio() {
             })}
           </Card>
         </>
+      ) : null}
+
+      {loans.teDeben > 0 || loans.debes > 0 ? (
+        <Card style={{ paddingVertical: 0 }}>
+          <Pressable
+            onPress={() => router.push('/prestamos')}
+            accessibilityRole="button"
+            accessibilityLabel="Préstamos"
+            style={({ pressed }) => [
+              { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60 },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Icon name="people-outline" size={22} color={colors.link} />
+            <View
+              style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg }}
+            >
+              {loans.teDeben > 0 ? (
+                <Row gap={4}>
+                  <T color={colors.textMuted}>Te deben</T>
+                  <Money cents={loans.teDeben} weight="700" />
+                </Row>
+              ) : null}
+              {loans.debes > 0 ? (
+                <Row gap={4}>
+                  <T color={colors.textMuted}>Debes</T>
+                  <Money cents={loans.debes} weight="700" />
+                </Row>
+              ) : null}
+            </View>
+            <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+        </Card>
       ) : null}
 
       {derived.paidFixed.length > 0 ? (

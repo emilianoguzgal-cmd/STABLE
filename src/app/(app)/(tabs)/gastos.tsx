@@ -190,6 +190,13 @@ export default function Gastos() {
           onPress={() => router.push('/anuales')}
           chevron
         />
+        <Divider />
+        <ListItem
+          title="Préstamos"
+          left={<CategoryIcon icon="people" color={colors.primary} />}
+          onPress={() => router.push('/prestamos')}
+          chevron
+        />
       </Card>
     </Screen>
   );

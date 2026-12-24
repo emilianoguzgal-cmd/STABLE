@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useAnnualState } from '@/features/annual/data';
 import { duesFor, useCardsState } from '@/features/cards/data';
+import { loansForSummary, useLoans } from '@/features/loans/hooks';
 import {
   computePeriodSummary,
   todayIn,
@@ -47,6 +48,7 @@ export function useCurrentSummary(): CurrentSummary {
   const cards = useCardsState(today);
   const annualPro = useHasFeature('gastosAnuales');
   const annual = useAnnualState(profile.data, period, today);
+  const loans = useLoans();
 
   return useMemo(() => {
     const loading =
@@ -56,7 +58,8 @@ export function useCurrentSummary(): CurrentSummary {
       templates.isLoading ||
       movements.isLoading ||
       cards.loading ||
-      annual.loading;
+      annual.loading ||
+      loans.loading;
     if (!profile.data || !period || !txs.data || !templates.data || !movements.data) {
       return { loading, transactions: [], today, cardDues: [] };
     }
@@ -73,6 +76,7 @@ export function useCurrentSummary(): CurrentSummary {
       // Lo ya apartado siempre cuenta (es dinero separado); lo que falta apartar, solo con Pro
       annualNet: annual.netThisPeriod,
       annualDue: annualPro ? annual.due : 0,
+      ...loansForSummary(loans, period.id, { start: period.start_date, end: period.end_date }),
     });
     return {
       loading,
@@ -98,6 +102,7 @@ export function useCurrentSummary(): CurrentSummary {
     cards,
     annual,
     annualPro,
+    loans,
     today,
   ]);
 }

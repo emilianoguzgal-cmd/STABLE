@@ -29,6 +29,10 @@ export function buildSummaryInput(args: {
   annualDue?: Cents;
   /** Apartados anuales netos del periodo */
   annualNet?: Cents;
+  /** Préstamos: movimiento en la cuenta del periodo */
+  loansNet?: Cents;
+  /** Préstamos que debes con fecha dentro del periodo (lo que falta) */
+  loansDue?: Cents;
 }): SummaryInput {
   return {
     period: rangeOf(args.period),
@@ -47,5 +51,7 @@ export function buildSummaryInput(args: {
     cardDues: args.cardDues ?? 0,
     annualDue: args.annualDue ?? 0,
     annualNet: args.annualNet ?? 0,
+    loansNet: args.loansNet ?? 0,
+    loansDue: args.loansDue ?? 0,
   };
 }

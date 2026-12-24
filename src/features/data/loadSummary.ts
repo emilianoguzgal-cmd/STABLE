@@ -3,6 +3,8 @@ import { sumCents } from '@/lib/money';
 import { supabase } from '@/lib/supabase/client';
 import { must } from '@/lib/supabase/result';
 
+import { loadLoansNet } from '../loans/data';
+
 import { periodConfigOf, type PeriodRow, type Profile } from './mappers';
 import { buildSummaryInput } from './summaryInput';
 
@@ -12,7 +14,7 @@ export async function loadPeriodSummary(
   period: PeriodRow,
   opts: { ignoreEstimate?: boolean; today?: string } = {},
 ): Promise<PeriodSummary> {
-  const [transactions, templates, movements, annualNet] = await Promise.all([
+  const [transactions, templates, movements, annualNet, loansNet] = await Promise.all([
     supabase.from('transactions').select('*').eq('period_id', period.id).then(must),
     supabase.from('expense_templates').select('*').then(must),
     supabase.from('goal_movements').select('*').eq('period_id', period.id).then(must),
@@ -22,6 +24,9 @@ export async function loadPeriodSummary(
       .select('amount')
       .eq('period_id', period.id)
       .then((r) => (r.error || !r.data ? 0 : sumCents(r.data.map((x) => x.amount)))),
+    // Préstamos: lo prestado no es sobrante; lo que te prestaron sí está en la cuenta.
+    // Lo que debes no se resta aquí: cuenta en "Por pagar" del periodo donde vence.
+    loadLoansNet(period.id),
   ]);
   return computePeriodSummary(
     buildSummaryInput({
@@ -33,6 +38,7 @@ export async function loadPeriodSummary(
       today: opts.today,
       ignoreEstimate: opts.ignoreEstimate,
       annualNet,
+      loansNet,
     }),
   );
 }

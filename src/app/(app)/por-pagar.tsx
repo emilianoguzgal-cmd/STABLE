@@ -138,6 +138,21 @@ export default function PorPagar() {
         </>
       ) : null}
 
+      {summary.committedLoans > 0 ? (
+        <>
+          <SectionTitle>Préstamos</SectionTitle>
+          <Card style={{ paddingVertical: 0 }}>
+            <ListItem
+              title="Lo que debes pagar"
+              left={<CategoryIcon icon="people" color={colors.primary} />}
+              right={<Money cents={summary.committedLoans} />}
+              onPress={() => router.push('/prestamos')}
+              chevron
+            />
+          </Card>
+        </>
+      ) : null}
+
       {budgets.length > 0 ? (
         <>
           <SectionTitle>Presupuestos</SectionTitle>
@@ -163,7 +178,8 @@ export default function PorPagar() {
       {pending.length === 0 &&
       budgets.length === 0 &&
       cs.cardDues.length === 0 &&
-      summary.committedAnnual === 0 ? (
+      summary.committedAnnual === 0 &&
+      summary.committedLoans === 0 ? (
         <T variant="caption" align="center">
           Nada por pagar
         </T>

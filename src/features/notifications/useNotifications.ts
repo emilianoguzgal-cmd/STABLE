@@ -6,6 +6,9 @@ import { Platform } from 'react-native';
 
 import { useCategories, useProfile, useRecentTransactions, useTemplates } from '../data/queries';
 import { useCurrentSummary } from '../data/useSummary';
+import { useLoans } from '@/features/loans/hooks';
+import { loanReminders } from '@/lib/finance';
+
 import {
   getRescheduleVersion,
   isBudgetAlertsEnabled,
@@ -67,6 +70,7 @@ export function useNotificationScheduler() {
   const recent = useRecentTransactions();
   const categories = useCategories();
   const variables = cs.summary?.variables;
+  const loans = useLoans();
   const version = useSyncExternalStore(
     subscribeReschedule,
     getRescheduleVersion,
@@ -77,15 +81,17 @@ export function useNotificationScheduler() {
     cs.transactions.map((t) => `${t.id}:${t.status}:${t.date}:${t.amount}`).join('|'),
     (variables ?? []).map((v) => `${v.templateId}:${v.spent}:${v.budget}`).join('|'),
     recent.dataUpdatedAt,
+    loans.loans.map((l) => `${l.id}:${l.dueDate}:${l.amount}`).join('|'),
+    loans.payments.length,
   ].join('#');
-  const ref = useRef({ cs, templates, recent, categories });
+  const ref = useRef({ cs, templates, recent, categories, loans });
   useEffect(() => {
-    ref.current = { cs, templates, recent, categories };
+    ref.current = { cs, templates, recent, categories, loans };
   });
   useEffect(() => {
     if (!profile.data || !isNative) return;
     const timer = setTimeout(() => {
-      const { cs: c, templates: t, recent: r, categories: cat } = ref.current;
+      const { cs: c, templates: t, recent: r, categories: cat, loans: l } = ref.current;
       if (!profile.data || !t.data || !r.data || !cat.data) return;
       rescheduleNotifications(profile.data, {
         templates: t.data,
@@ -95,6 +101,7 @@ export function useNotificationScheduler() {
           c.period && c.summary
             ? { periodStart: c.period.start_date, variables: c.summary.variables }
             : undefined,
+        loanReminders: loanReminders(l.loans, l.payments),
       }).catch(() => undefined);
     }, 1500);
     return () => clearTimeout(timer);

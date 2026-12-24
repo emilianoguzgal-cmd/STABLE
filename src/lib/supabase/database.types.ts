@@ -191,6 +191,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"loan_payments": {
+                  Row: {
+                    "amount": number,"created_at": string,"date": string,"id": string,"loan_id": string,"period_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"date": string,"id"?: string,"loan_id": string,"period_id": string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"date"?: string,"id"?: string,"loan_id"?: string,"period_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "loan_payments_loan_id_fkey"
+      columns: ["loan_id"]
+isOneToOne: false
+      referencedRelation: "loans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "loan_payments_period_id_fkey"
+      columns: ["period_id"]
+isOneToOne: false
+      referencedRelation: "periods"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"loans": {
+                  Row: {
+                    "amount": number,"created_at": string,"date": string,"direction": string,"due_date": string | null,"id": string,"note": string | null,"period_id": string,"person": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"date": string,"direction": string,"due_date"?: string | null,"id"?: string,"note"?: string | null,"period_id": string,"person": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"date"?: string,"direction"?: string,"due_date"?: string | null,"id"?: string,"note"?: string | null,"period_id"?: string,"person"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "loans_period_id_fkey"
+      columns: ["period_id"]
+isOneToOne: false
+      referencedRelation: "periods"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"periods": {
                   Row: {
                     "carryover_amount": number,"close_reviewed": boolean,"closed_at": string | null,"created_at": string,"end_date": string,"id": string,"start_date": string,"status": Database["public"]['Enums']["period_status"],"user_id": string
