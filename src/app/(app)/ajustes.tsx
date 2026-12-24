@@ -22,6 +22,7 @@ import {
 import { AccentPicker } from '@/components/AccentPicker';
 import { deleteAccount, exportCsv } from '@/features/account/service';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useGuides } from '@/features/guides/GuideProvider';
 import { useOfflineStatus } from '@/features/offline/OfflineProvider';
 import { useProfile } from '@/features/data/queries';
 import { usePlanControls } from '@/lib/plan';
@@ -67,6 +68,8 @@ export default function Ajustes() {
   const [deleteText, setDeleteText] = useState('');
   const [confirmOut, setConfirmOut] = useState(false);
   const offline = useOfflineStatus();
+  const guides = useGuides();
+  const [guidesReset, setGuidesReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -177,6 +180,15 @@ export default function Ajustes() {
             href: '/config/notificaciones',
           },
         ]}
+      />
+      <Button
+        title={guidesReset ? 'Las verás al entrar a cada pantalla' : 'Ver guías otra vez'}
+        icon={guidesReset ? 'checkmark' : 'help-circle-outline'}
+        variant="secondary"
+        onPress={async () => {
+          await guides.reset();
+          setGuidesReset(true);
+        }}
       />
       <SectionTitle>Tu cuenta</SectionTitle>
       {session?.user.email ? <T variant="caption">{session.user.email}</T> : null}

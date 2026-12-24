@@ -55,6 +55,7 @@ import {
 } from '@/lib/finance';
 import { useHasFeature } from '@/lib/plan';
 import { fontSize, radius, spacing, useTheme } from '@/theme';
+import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
 
 type View_ = 'calendario' | 'resumen' | 'movimientos';
 
@@ -143,6 +144,7 @@ export default function Historial() {
     movements.data,
   ]);
 
+  useGuide('historial', !!periods.data && !!categories.data && !!templates.data && !!profile.data);
   if (!periods.data || !categories.data || !templates.data || !profile.data) return <LoadState />;
   if (!period) {
     return (
@@ -172,27 +174,29 @@ export default function Historial() {
 
   const periodViews = (
     <>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <IconButton
-          icon="chevron-back"
-          label="Periodo anterior"
-          onPress={() => {
-            setIndex((i) => Math.min(list.length - 1, i + 1));
-            setSelectedDay(null);
-          }}
-          disabled={index >= list.length - 1}
-        />
-        <T style={{ fontWeight: '700' }}>{formatRange(period.start_date, period.end_date)}</T>
-        <IconButton
-          icon="chevron-forward"
-          label="Periodo siguiente"
-          onPress={() => {
-            setIndex((i) => Math.max(0, i - 1));
-            setSelectedDay(null);
-          }}
-          disabled={index === 0}
-        />
-      </Row>
+      <GuideTarget id="historial.periodo">
+        <Row style={{ justifyContent: 'space-between' }}>
+          <IconButton
+            icon="chevron-back"
+            label="Periodo anterior"
+            onPress={() => {
+              setIndex((i) => Math.min(list.length - 1, i + 1));
+              setSelectedDay(null);
+            }}
+            disabled={index >= list.length - 1}
+          />
+          <T style={{ fontWeight: '700' }}>{formatRange(period.start_date, period.end_date)}</T>
+          <IconButton
+            icon="chevron-forward"
+            label="Periodo siguiente"
+            onPress={() => {
+              setIndex((i) => Math.max(0, i - 1));
+              setSelectedDay(null);
+            }}
+            disabled={index === 0}
+          />
+        </Row>
+      </GuideTarget>
       <Segmented
         options={[
           { value: 'resumen', label: 'Resumen' },
@@ -487,12 +491,14 @@ export default function Historial() {
           onPress={() => router.push('/analisis')}
         />
       </Row>
-      <SearchBar
-        filters={filters}
-        onChange={setFilters}
-        filtersOpen={filtersOpen}
-        onToggleFilters={() => setFiltersOpen((o) => !o)}
-      />
+      <GuideTarget id="historial.buscar">
+        <SearchBar
+          filters={filters}
+          onChange={setFilters}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen((o) => !o)}
+        />
+      </GuideTarget>
       {filtersOpen ? (
         <FilterPanel
           filters={filters}

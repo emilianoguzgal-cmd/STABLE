@@ -31,6 +31,7 @@ import {
 } from '@/lib/finance';
 import { useIsPro } from '@/lib/plan';
 import { spacing, useTheme } from '@/theme';
+import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
 
 /**
  * Pestaña Gastos: administrar fijos, recibos variables, presupuestos y grupos.
@@ -47,6 +48,7 @@ export default function Gastos() {
   const [kind, setKind] = useState<TemplateKind>('fijo');
   const isPro = useIsPro();
 
+  useGuide('gastos', !!templates.data && !!categories.data && !!groups.data && !!profile.data);
   if (!templates.data || !categories.data || !groups.data || !profile.data) return <LoadState />;
 
   const p = profile.data;
@@ -120,14 +122,16 @@ export default function Gastos() {
     <Screen>
       <T variant="title">Gastos</T>
 
-      <Segmented<TemplateKind>
-        options={KIND_OPTIONS.map((o) => ({
-          value: o.value,
-          label: o.label,
-        }))}
-        value={kind}
-        onChange={setKind}
-      />
+      <GuideTarget id="gastos.tipos">
+        <Segmented<TemplateKind>
+          options={KIND_OPTIONS.map((o) => ({
+            value: o.value,
+            label: o.label,
+          }))}
+          value={kind}
+          onChange={setKind}
+        />
+      </GuideTarget>
 
       <Button
         title={`Nuevo ${KIND_SINGULAR[kind].toLowerCase()}`}
@@ -160,51 +164,53 @@ export default function Gastos() {
       )}
 
       <SectionTitle>Organizar</SectionTitle>
-      <Card style={{ paddingVertical: 0 }}>
-        <ListItem
-          title="Grupos de gastos"
-          left={<CategoryIcon icon="albums" color={colors.primary} />}
-          onPress={() => router.push('/config/grupos')}
-          chevron
-        />
-        <Divider />
-        <ListItem
-          title="Suscripciones"
-          left={<CategoryIcon icon="sync" color={colors.primary} />}
-          onPress={() => router.push('/suscripciones')}
-          chevron
-        />
-        <Divider />
-        <ListItem
-          title="Tarjetas de crédito"
-          left={<CategoryIcon icon="card" color={colors.primary} />}
-          right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
-          onPress={() => router.push('/tarjetas')}
-          chevron
-        />
-        <Divider />
-        <ListItem
-          title="Gastos anuales"
-          left={<CategoryIcon icon="calendar-number" color={colors.primary} />}
-          right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
-          onPress={() => router.push('/anuales')}
-          chevron
-        />
-        <Divider />
-        <ListItem
-          title="Préstamos"
-          left={<CategoryIcon icon="people" color={colors.primary} />}
-          onPress={() => router.push('/prestamos')}
-          chevron
-        />
-        <Divider />
-        <ListItem
-          title="Compartidos"
-          left={<CategoryIcon icon="people-circle" color={colors.primary} />}
-          onPress={() => router.push('/compartidos')}
-          chevron
-        />
-      </Card>
+      <GuideTarget id="gastos.organizar">
+        <Card style={{ paddingVertical: 0 }}>
+          <ListItem
+            title="Grupos de gastos"
+            left={<CategoryIcon icon="albums" color={colors.primary} />}
+            onPress={() => router.push('/config/grupos')}
+            chevron
+          />
+          <Divider />
+          <ListItem
+            title="Suscripciones"
+            left={<CategoryIcon icon="sync" color={colors.primary} />}
+            onPress={() => router.push('/suscripciones')}
+            chevron
+          />
+          <Divider />
+          <ListItem
+            title="Tarjetas de crédito"
+            left={<CategoryIcon icon="card" color={colors.primary} />}
+            right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
+            onPress={() => router.push('/tarjetas')}
+            chevron
+          />
+          <Divider />
+          <ListItem
+            title="Gastos anuales"
+            left={<CategoryIcon icon="calendar-number" color={colors.primary} />}
+            right={isPro ? undefined : <Chip label="Pro" tone="primary" />}
+            onPress={() => router.push('/anuales')}
+            chevron
+          />
+          <Divider />
+          <ListItem
+            title="Préstamos"
+            left={<CategoryIcon icon="people" color={colors.primary} />}
+            onPress={() => router.push('/prestamos')}
+            chevron
+          />
+          <Divider />
+          <ListItem
+            title="Compartidos"
+            left={<CategoryIcon icon="people-circle" color={colors.primary} />}
+            onPress={() => router.push('/compartidos')}
+            chevron
+          />
+        </Card>
+      </GuideTarget>
     </Screen>
   );
 }

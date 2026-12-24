@@ -67,6 +67,7 @@ import {
   type CardDue,
 } from '@/lib/finance';
 import { fontSize, spacing, useTheme } from '@/theme';
+import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
 
 export default function Inicio() {
   const router = useRouter();
@@ -110,6 +111,7 @@ export default function Inicio() {
     return { pending, upcoming, paidFixed };
   }, [cs.summary, cs.period, cs.transactions, templates.data, groups.data]);
 
+  useGuide('inicio', !!cs.summary && !!cs.period);
   if (cs.loading && !cs.summary) return <LoadState />;
   if (!cs.summary || !cs.period || !cs.profile || !derived || !categories.data || !templates.data) {
     const p = cs.profile ?? profileQuery.data;
@@ -285,55 +287,59 @@ export default function Inicio() {
         </Row>
       }
     >
-      <SaldoCard
-        summary={summary}
-        periodEnd={period.end_date}
-        footer={
-          <Pressable
-            onPress={() => router.push('/por-pagar')}
-            accessibilityRole="button"
-            accessibilityLabel={`En tu cuenta ${money(summary.tengo)}. Por pagar ${money(summary.comprometido)}`}
-            accessibilityHint="Muestra qué falta pagar"
-            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-          >
-            <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T variant="label" numberOfLines={1}>
-                  En tu cuenta
-                </T>
-                <Money cents={summary.tengo} size={fontSize.lg} weight="700" showIcon fit />
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T variant="label" numberOfLines={1}>
-                  Por pagar
-                </T>
-                <Row gap={4}>
-                  <Money
-                    cents={-summary.comprometido}
-                    size={fontSize.lg}
-                    weight="700"
-                    fit
-                    style={summary.comprometido > 0 ? { color: colors.owed } : undefined}
-                  />
-                  <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+      <GuideTarget id="inicio.saldo">
+        <SaldoCard
+          summary={summary}
+          periodEnd={period.end_date}
+          footer={
+            <GuideTarget id="inicio.cuenta">
+              <Pressable
+                onPress={() => router.push('/por-pagar')}
+                accessibilityRole="button"
+                accessibilityLabel={`En tu cuenta ${money(summary.tengo)}. Por pagar ${money(summary.comprometido)}`}
+                accessibilityHint="Muestra qué falta pagar"
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Row gap={spacing.lg} style={{ alignItems: 'flex-start' }}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T variant="label" numberOfLines={1}>
+                      En tu cuenta
+                    </T>
+                    <Money cents={summary.tengo} size={fontSize.lg} weight="700" showIcon fit />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T variant="label" numberOfLines={1}>
+                      Por pagar
+                    </T>
+                    <Row gap={4}>
+                      <Money
+                        cents={-summary.comprometido}
+                        size={fontSize.lg}
+                        weight="700"
+                        fit
+                        style={summary.comprometido > 0 ? { color: colors.owed } : undefined}
+                      />
+                      <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+                    </Row>
+                  </View>
                 </Row>
-              </View>
-            </Row>
-          </Pressable>
-        }
-      >
-        <View
-          accessible
-          accessibilityLabel={`Día ${elapsed} de ${total} del periodo`}
-          accessibilityRole="progressbar"
-          style={{ gap: 6 }}
+              </Pressable>
+            </GuideTarget>
+          }
         >
-          <T variant="caption">
-            Día {elapsed} de {total}
-          </T>
-          <ProgressBar percent={(elapsed * 100) / total} height={6} />
-        </View>
-      </SaldoCard>
+          <View
+            accessible
+            accessibilityLabel={`Día ${elapsed} de ${total} del periodo`}
+            accessibilityRole="progressbar"
+            style={{ gap: 6 }}
+          >
+            <T variant="caption">
+              Día {elapsed} de {total}
+            </T>
+            <ProgressBar percent={(elapsed * 100) / total} height={6} />
+          </View>
+        </SaldoCard>
+      </GuideTarget>
 
       {payError ? (
         <Banner

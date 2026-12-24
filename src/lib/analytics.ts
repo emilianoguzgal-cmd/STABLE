@@ -11,6 +11,7 @@ export type AnalyticsEvent =
   | 'weekly_review_opened'
   | 'card_statement_paid'
   | 'loan_created'
+  | 'guide_completed'
   | 'group_created';
 
 /** Solo propiedades no sensibles (tipos, conteos, banderas). */

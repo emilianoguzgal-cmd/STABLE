@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
+import { GuideTarget } from '@/features/guides/GuideProvider';
 import { useTheme } from '@/theme';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -48,19 +49,21 @@ export default function TabsLayout() {
           tabBarLabel: () => null,
           tabBarAccessibilityLabel: 'Agregar gasto',
           tabBarIcon: () => (
-            <View
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 26,
-                backgroundColor: colors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: 14,
-              }}
-            >
-              <Ionicons name="add" size={32} color={colors.primaryText} />
-            </View>
+            <GuideTarget id="tab.agregar">
+              <View
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 26,
+                  backgroundColor: colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: 14,
+                }}
+              >
+                <Ionicons name="add" size={32} color={colors.primaryText} />
+              </View>
+            </GuideTarget>
           ),
         }}
       />

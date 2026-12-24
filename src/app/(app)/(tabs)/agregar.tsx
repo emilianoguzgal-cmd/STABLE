@@ -44,6 +44,7 @@ import {
 import type { Cents } from '@/lib/money';
 import { useIsPro } from '@/lib/plan';
 import { fontSize, radius, spacing, touch, useTheme } from '@/theme';
+import { GuideTarget, useGuide } from '@/features/guides/GuideProvider';
 
 const EXTRA_TAGS: { tag: IncomeTag; label: string }[] = [
   { tag: 'bono', label: 'Bono' },
@@ -126,6 +127,10 @@ export default function Agregar() {
     [recent.data],
   );
 
+  useGuide(
+    'agregar',
+    !!categories.data && !!templates.data && !!cs.period && !!cs.input && tab === 'gasto',
+  );
   if (!categories.data || !templates.data || !cs.period || !cs.input || !cs.profile)
     return <LoadState />;
   const period = cs.period;
@@ -364,18 +369,20 @@ export default function Agregar() {
         ) : null}
         {error ? <Banner tone="warning" icon="alert-circle" title={error} /> : null}
 
-        <MoneyInput
-          big
-          value={amount}
-          onChange={(v) => {
-            setAmount(v);
-            setError(null);
-            setWarning(null);
-          }}
-          autoFocus
-          placeholder="0"
-          symbol={fxCapture.foreign === 'USD' ? 'US$' : fxCapture.foreign === 'EUR' ? '€' : '$'}
-        />
+        <GuideTarget id="agregar.monto">
+          <MoneyInput
+            big
+            value={amount}
+            onChange={(v) => {
+              setAmount(v);
+              setError(null);
+              setWarning(null);
+            }}
+            autoFocus
+            placeholder="0"
+            symbol={fxCapture.foreign === 'USD' ? 'US$' : fxCapture.foreign === 'EUR' ? '€' : '$'}
+          />
+        </GuideTarget>
         <CurrencyPicker fx={fxCapture} amount={amount} />
 
         {warning ? (
@@ -453,28 +460,32 @@ export default function Agregar() {
                 <T style={{ fontWeight: '600' }} color={hasAmount ? colors.text : colors.textMuted}>
                   {hasAmount ? 'Toca la categoría para guardar' : 'Escribe cuánto gastaste'}
                 </T>
-                <CategoryGrid
-                  categories={categories.data}
-                  onSelect={onCategory}
-                  disabled={!hasAmount || busy}
-                />
+                <GuideTarget id="agregar.categorias">
+                  <CategoryGrid
+                    categories={categories.data}
+                    onSelect={onCategory}
+                    disabled={!hasAmount || busy}
+                  />
+                </GuideTarget>
               </>
             ) : null}
 
-            <Pressable
-              onPress={() => setShowMore((s) => !s)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showMore }}
-            >
-              <Row style={{ justifyContent: 'center', minHeight: touch }}>
-                <T variant="caption">Más opciones</T>
-                <Icon
-                  name={showMore ? 'chevron-up' : 'chevron-down'}
-                  size={16}
-                  color={colors.textMuted}
-                />
-              </Row>
-            </Pressable>
+            <GuideTarget id="agregar.mas">
+              <Pressable
+                onPress={() => setShowMore((s) => !s)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showMore }}
+              >
+                <Row style={{ justifyContent: 'center', minHeight: touch }}>
+                  <T variant="caption">Más opciones</T>
+                  <Icon
+                    name={showMore ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={colors.textMuted}
+                  />
+                </Row>
+              </Pressable>
+            </GuideTarget>
             {payCard && !showMore ? (
               <T variant="caption" align="center">
                 Con {payCard.name}
